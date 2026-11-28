@@ -341,15 +341,10 @@ function lookupOf(list: PatternLike[]): Lookup {
     exact.get(dashes(name)) ?? anyCase.get(dashes(name).toLowerCase());
 }
 const CATALOGUE = lookupOf(PATTERNS);
-// a catalogue of the option is indexed once per array
-const LOOKUPS = new WeakMap<PatternLike[], Lookup>();
-function lookup(options?: PatternOptions): Lookup {
-  const list = options?.patterns;
-  if (!Array.isArray(list)) return CATALOGUE;
-  let found = LOOKUPS.get(list);
-  if (!found) LOOKUPS.set(list, (found = lookupOf(list)));
-  return found;
-}
+// a catalogue of the option is indexed on each call (it's small), so a list
+// changed after a call is read as it is
+const lookup = (options?: PatternOptions): Lookup =>
+  Array.isArray(options?.patterns) ? lookupOf(options.patterns) : CATALOGUE;
 
 /** A pattern by name or alias, or its numerals (a string with spaces, or an array). */
 function patternOf(

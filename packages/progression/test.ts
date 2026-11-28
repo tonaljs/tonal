@@ -353,6 +353,11 @@ describe("named progressions", () => {
       "Bbmaj7",
     ]);
     expect(fromPattern("three-four", "F")).toEqual([]);
+    // a list changed after a call is read as it is
+    const growing = [threeFour];
+    expect(find(chords, "ii–V–I", { patterns: growing })).toEqual([]);
+    growing.push({ name: "ii–V–I", numerals: ["IIm7", "V7", "Imaj7"] });
+    expect(find(chords, "ii–V–I", { patterns: growing })).toHaveLength(1);
   });
 
   test("fromPattern", () => {
