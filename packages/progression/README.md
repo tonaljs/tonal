@@ -202,7 +202,7 @@ The rules:
 4. **Spelling.** A key is spelled as a chord on its tonic spells it (Gbmaj7 gives "Gb major"); otherwise with flats for majors (Db, Gb, Ab) and the usual minors (C#, F#, G#).
 5. A chord repeated right after itself counts once; a symbol that isn't a chord takes the key of the chord before (`""` before the first chord).
 
-It's a model of functional harmony. On a corpus of 1,454 jazz standards, the most common key is the one written on the chart for 76% of them (and its relative for 5%), and for 82% of its 12-bar blues. Its limits: modal tunes (there are no cadences to find); a ii–V to the IV reads as a move to the IV key, where some analyses keep the key (Cherokee's first bars, in Eb); a tonic held at the start counts once, so a cadence elsewhere right after can take it.
+It's a model of functional harmony. How often the most common key is the annotated key of a tune, on jazz data the scores weren't tuned on: 80% of 276 tunes of the Weimar Jazz Database (their chord changes), 83% of 110 recordings of JAAH (their chords as played). The scores were chosen on a corpus of 1,454 lead sheets of jazz standards, where it's the key written on the chart for 76% (82% of their 12-bar blues). On classical scores with expert analyses (the DCML corpora: Beethoven, Mozart, Chopin, Dvořák), the key of each chord is the expert's local key for 69% of the chords; there I7 is more often a V of IV. Its limits: modal tunes (there are no cadences to find); a ii–V to the IV reads as a move to the IV key, where some analyses keep the key (Cherokee's first bars, in Eb); a tonic held at the start counts once, so a cadence elsewhere right after can take it.
 
 ## References
 
