@@ -130,6 +130,52 @@ describe("@tonal/chord-detect", () => {
     ]);
   });
 
+  test("chord types with tensions over the bass", () => {
+    expect(detect(["C", "Eb", "G", "Bb", "Db"])).toEqual([
+      "Eb7add6/C",
+      "Cm7b9",
+    ]);
+    expect(detect(["C", "Eb", "G", "B", "D", "F#"])).toEqual(["CmM9#11"]);
+    // natural tensions in parentheses
+    expect(detect(["C", "E", "G", "Bb", "F#", "A"])).toEqual(["C7#11(13)"]);
+    expect(detect(["Ab", "C", "Eb", "G", "F"])).toEqual([
+      "Fm9/Ab",
+      "Abmaj7(13)",
+    ]);
+    // all in parentheses when running them on starts another chord type:
+    // 9b13 is a chord type without its fifth
+    expect(detect(["C", "E", "G", "Bb", "D", "Ab"])).toEqual([
+      "Bb13b5/C",
+      "E7#9#11b13no5/C",
+      "C9(b13)",
+    ]);
+  });
+
+  test("tensions go after every other reading, only over the bass", () => {
+    // the notes of chord types, in every inversion, keep their names in order
+    expect(detect(["A", "C", "E", "G", "Bb"])).toEqual(["C7add6/A", "Am7b9"]);
+    expect(detect(["E", "G", "Bb", "C"])).toEqual(["C7/E"]);
+    // a chord type's notes over another bass: no tensions over the root
+    expect(detect(["E", "G", "Bb", "C", "Db"])).toEqual([
+      "C7b9/E",
+      "Dbo7M7/E",
+      "Edim7b13",
+    ]);
+  });
+
+  test("tensions that a symbol can't name", () => {
+    // b9 and 9 together: b9 is written instead of the 9
+    expect(detect(["C", "Db", "D", "E", "G", "Bb"])).toEqual([]);
+    // a note that isn't a tension (a major 7th over a minor 7th)
+    expect(detect(["C", "E", "G", "Bb", "B", "D"])).toEqual([]);
+  });
+
+  test("compose: false leaves out chord types with tensions", () => {
+    expect(detect(["C", "Eb", "G", "Bb", "Db"], { compose: false })).toEqual([
+      "Eb7add6/C",
+    ]);
+  });
+
   test("edge cases", () => {
     expect(detect([])).toEqual([]);
   });
