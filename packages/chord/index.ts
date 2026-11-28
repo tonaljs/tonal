@@ -946,14 +946,20 @@ export function fitDegree(
  * Fit a note from one chord to another: the note keeps its role (the 3rd
  * goes to the new 3rd, see `Chord.fitDegree`) and stays near its place. Use
  * it to play a pattern written over one chord (a bass line over C7) over any
- * other chord.
+ * other chord. To a chord of the same type every note keeps its role, so a
+ * line transposes and comes back exactly.
  *
  * 1. Its role in `from`: `Chord.degreeOf(from, note)`.
  * 2. The role in `to`: `Chord.fitDegree(role, to, { scale })`. With
  *    `bass: true`, the root role goes to the slash bass of `to`.
+ *    When `to` has the same type as `from` (the same chord, or the chord
+ *    transposed), every note keeps its role, chord tone or not, so
+ *    `fitNote(n, c, c)` is `n` (as written) and a transposition goes back
+ *    to the same note.
  *    With `keep: "non-chord"`, a note that isn't a chord tone of `from` keeps
- *    its role as it is (its interval from the root): `C Db D` over C7 gives
- *    `F Gb G` over Fmaj7 instead of `F G G`.
+ *    its role as it is (its interval from the root) on any chord: `C Db D`
+ *    over C7 gives `F Gb G` over Fmaj7 instead of `F G G`. Use it to move
+ *    melodic lines; without it, passing notes snap to the tensions of `to`.
  * 3. Its octave: the note moves with the root, the nearest way (a tritone
  *    goes up), and the fitted note is the one nearest that, ties up.
  *
@@ -975,6 +981,7 @@ export function fitDegree(
  * ["C3", "E3", "G3", "A3"].map((n) => Chord.fitNote(n, "C7", "Ebm7")); // => ["Eb3", "Gb3", "Bb3", "C4"]
  * ["C3", "Db3", "D3"].map((n) => Chord.fitNote(n, "C7", "Fmaj7")); // => ["F3", "G3", "G3"]
  * ["C3", "Db3", "D3"].map((n) => Chord.fitNote(n, "C7", "Fmaj7", { keep: "non-chord" })); // => ["F3", "Gb3", "G3"]
+ * Chord.fitNote("F3", "C7", "F7"); // => "Bb3"
  */
 export function fitNote(
   noteName: NoteName,
@@ -990,13 +997,17 @@ export function fitNote(
   if (n.empty || source.empty || target.empty || fromRoot.empty || toRoot.empty)
     return "";
   const role = degreeOf(from, n.name);
-  const kept = options.keep === "non-chord" && !formula(from).includes(role);
-  const degree = kept ? role : fitDegree(role, to, options);
-  if (!degree) return "";
-  const pc =
-    options.bass && degree === "1" && target.bass
-      ? target.bass
-      : noteOf(to, degree);
+  const fromFormula = formula(from);
+  const sameType = fromFormula.join(" ") === formula(to).join(" ");
+  const kept =
+    sameType || (options.keep === "non-chord" && !fromFormula.includes(role));
+  const fitted = fitDegree(role, to, options);
+  if (!fitted) return "";
+  const degree = kept ? role : fitted;
+  const toBass = options.bass && degree === "1" && target.bass;
+  // the same chord: the note as written
+  if (sameType && fromRoot.name === toRoot.name && !toBass) return n.name;
+  const pc = toBass ? target.bass : noteOf(to, degree);
   if (!pc || n.height === undefined || n.oct === undefined) return pc;
 
   // the root motion, the nearest way: -5 to +6 semitones
