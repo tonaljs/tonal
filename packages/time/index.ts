@@ -39,8 +39,84 @@ const NO_METER: Meter = {
   pulses: [],
 };
 
-const gcd = (a: number, b: number): number =>
-  b === 0 ? Math.abs(a) : gcd(b, a % b);
+function gcd(a: number, b: number): number {
+  while (b !== 0) {
+    const t = a % b;
+    a = b;
+    b = t;
+  }
+  return Math.abs(a);
+}
+
+// The fast path: an array that is already a reduced fraction (safe integers,
+// a positive denominator, no common factor, and not -0) is used as it is,
+// without a copy
+function isReduced(value: unknown): value is Fraction {
+  if (!Array.isArray(value) || value.length !== 2) return false;
+  const [n, d] = value;
+  return (
+    Number.isSafeInteger(n) &&
+    Number.isSafeInteger(d) &&
+    d > 0 &&
+    (n === 0 ? d === 1 && !Object.is(n, -0) : gcd(n, d) === 1)
+  );
+}
+
+// The terms of a fraction with a positive denominator, not reduced, for the
+// arithmetic that reduces its result anyway: an array of two safe integers
+// skips the gcd; anything else goes through frac()
+function terms(value: TimeValue): Fraction | null {
+  if (Array.isArray(value) && value.length === 2) {
+    const [n, d] = value;
+    if (Number.isSafeInteger(n) && Number.isSafeInteger(d) && d !== 0) {
+      return d > 0 ? value : [-n, -d];
+    }
+  }
+  return frac(value);
+}
+
+// The sign of a - b from the cross products of two arrays, without reducing
+// them, or null when they aren't both arrays of safe integers or a product
+// isn't exact
+function cross(a: TimeValue, b: TimeValue): number | null {
+  if (!Array.isArray(a) || !Array.isArray(b)) return null;
+  if (a.length !== 2 || b.length !== 2) return null;
+  const [an, ad] = a;
+  const [bn, bd] = b;
+  if (
+    !Number.isSafeInteger(an) ||
+    !Number.isSafeInteger(ad) ||
+    !Number.isSafeInteger(bn) ||
+    !Number.isSafeInteger(bd) ||
+    ad === 0 ||
+    bd === 0
+  ) {
+    return null;
+  }
+  const l = an * bd;
+  const r = bn * ad;
+  if (!Number.isSafeInteger(l) || !Number.isSafeInteger(r)) return null;
+  return Math.sign(l - r) * Math.sign(ad) * Math.sign(bd) + 0;
+}
+
+// x + y, or null if a product isn't exact (an inexact product could still
+// sum to a safe integer)
+function addTerms(x: Fraction | null, y: Fraction | null): Fraction | null {
+  if (!x || !y) return null;
+  const p = x[0] * y[1];
+  const q = y[0] * x[1];
+  if (!Number.isSafeInteger(p) || !Number.isSafeInteger(q)) return null;
+  return reduce(p + q, x[1] * y[1]);
+}
+
+// x * y; its terms are checked by reduce()
+function mulTerms(x: Fraction | null, y: Fraction | null): Fraction | null {
+  return x && y ? reduce(x[0] * y[0], x[1] * y[1]) : null;
+}
+
+function invert(x: Fraction | null): Fraction | null {
+  return x && [x[1], x[0]];
+}
 
 // A reduced fraction with a positive denominator, or null if it isn't one or
 // its terms aren't safe integers
@@ -93,6 +169,12 @@ export function fraction(value: TimeValue): Fraction | null {
   return null;
 }
 
+// fraction() without the copy of an already reduced input, for the
+// arithmetic below: the result of every function is a new array anyway
+function frac(value: TimeValue): Fraction | null {
+  return isReduced(value) ? value : fraction(value);
+}
+
 /**
  * Add two time values. It returns `null` if one isn't valid.
  *
@@ -101,8 +183,11 @@ export function fraction(value: TimeValue): Fraction | null {
  * Time.add(4, "1/3") // => [13, 3]
  */
 export function add(a: TimeValue, b: TimeValue): Fraction | null {
-  const x = fraction(a);
-  const y = fraction(b);
+  // unreduced terms first; reduced ones if a product overflows
+  const fast = addTerms(terms(a), terms(b));
+  if (fast) return fast;
+  const x = frac(a);
+  const y = frac(b);
   return x && y ? reduce(x[0] * y[1] + y[0] * x[1], x[1] * y[1]) : null;
 }
 
@@ -113,7 +198,7 @@ export function add(a: TimeValue, b: TimeValue): Fraction | null {
  * Time.sub(4, [1, 3]) // => [11, 3]
  */
 export function sub(a: TimeValue, b: TimeValue): Fraction | null {
-  const y = fraction(b);
+  const y = terms(b);
   return y ? add(a, [-y[0], y[1]]) : null;
 }
 
@@ -126,9 +211,7 @@ export function sub(a: TimeValue, b: TimeValue): Fraction | null {
  * Time.mul([3, 2], 4) // => [6, 1]
  */
 export function mul(a: TimeValue, b: TimeValue): Fraction | null {
-  const x = fraction(a);
-  const y = fraction(b);
-  return x && y ? reduce(x[0] * y[0], x[1] * y[1]) : null;
+  return mulTerms(terms(a), terms(b)) ?? mulTerms(frac(a), frac(b));
 }
 
 /**
@@ -139,9 +222,9 @@ export function mul(a: TimeValue, b: TimeValue): Fraction | null {
  * Time.div(4, [1, 3]) // => [12, 1]
  */
 export function div(a: TimeValue, b: TimeValue): Fraction | null {
-  const x = fraction(a);
-  const y = fraction(b);
-  return x && y ? reduce(x[0] * y[1], x[1] * y[0]) : null;
+  const x = terms(a);
+  const y = terms(b);
+  return (y && mulTerms(x, [y[1], y[0]])) ?? mulTerms(frac(a), invert(frac(b)));
 }
 
 /**
@@ -154,8 +237,10 @@ export function div(a: TimeValue, b: TimeValue): Fraction | null {
  * [[3, 2], [1, 3], 1].sort(Time.compare) // => [[1, 3], 1, [3, 2]]
  */
 export function compare(a: TimeValue, b: TimeValue): number {
-  const x = fraction(a);
-  const y = fraction(b);
+  const sign = cross(a, b);
+  if (sign !== null) return sign;
+  const x = frac(a);
+  const y = frac(b);
   return x && y ? Math.sign(x[0] * y[1] - y[0] * x[1]) : 0;
 }
 
@@ -167,8 +252,10 @@ export function compare(a: TimeValue, b: TimeValue): number {
  * Time.equal([2, 4], 0.5) // => true
  */
 export function equal(a: TimeValue, b: TimeValue): boolean {
-  const x = fraction(a);
-  const y = fraction(b);
+  const sign = cross(a, b);
+  if (sign !== null) return sign === 0;
+  const x = frac(a);
+  const y = frac(b);
   return !!x && !!y && x[0] === y[0] && x[1] === y[1];
 }
 
@@ -180,8 +267,10 @@ export function equal(a: TimeValue, b: TimeValue): boolean {
  * Time.toNumber([3, 2]) // => 1.5
  */
 export function toNumber(value: TimeValue): number | null {
-  const x = fraction(value);
-  return x ? x[0] / x[1] : null;
+  // n / d of unreduced terms is the same number: the division of two exact
+  // integers is rounded once
+  const x = terms(value);
+  return x ? x[0] / x[1] + 0 : null;
 }
 
 /**
@@ -193,7 +282,7 @@ export function toNumber(value: TimeValue): number | null {
  * Time.toString(4) // => "4"
  */
 export function toString(value: TimeValue): string {
-  const x = fraction(value);
+  const x = frac(value);
   if (!x) return "";
   return x[1] === 1 ? `${x[0]}` : `${x[0]}/${x[1]}`;
 }
@@ -249,10 +338,10 @@ function isMeter(value: unknown): value is Meter {
   }
   const { bar, beat, pulses } = value as Meter;
   return (
-    !!fraction(bar) &&
-    !!fraction(beat) &&
+    !!frac(bar) &&
+    !!frac(beat) &&
     Array.isArray(pulses) &&
-    pulses.every(fraction)
+    pulses.every((p) => frac(p))
   );
 }
 
@@ -332,7 +421,7 @@ export function toBarBeat(
   timeSignature: TimeSignatureLiteral | Meter,
 ): string {
   const m = meter(timeSignature);
-  const pos = fraction(position);
+  const pos = frac(position);
   if (m.empty || !pos || pos[0] < 0) return "";
   const bars = div(pos, m.bar);
   if (!bars) return "";
@@ -365,8 +454,8 @@ export function onsets(
   step: TimeValue,
   start: TimeValue = 0,
 ): Fraction[] {
-  const size = fraction(step);
-  const from = fraction(start);
+  const size = frac(step);
+  const from = frac(start);
   if (!Array.isArray(pattern) || !size || !from) return [];
   if (!pattern.every((x) => x === 0 || x === 1)) return [];
   const positions: Fraction[] = [];

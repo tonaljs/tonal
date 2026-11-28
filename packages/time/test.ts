@@ -38,6 +38,172 @@ describe("@tonaljs/time", () => {
     });
   });
 
+  describe("reduced and unreduced inputs give the same results", () => {
+    // every value as a reduced fraction, the same fraction unreduced (times
+    // 3/3, with a negative denominator), a number and a string
+    const values: Time.Fraction[] = [
+      [0, 1],
+      [1, 1],
+      [-1, 1],
+      [1, 3],
+      [-5, 6],
+      [7, 2],
+      [13, 3],
+      [-1, 1024],
+      [255, 4],
+    ];
+    const forms = (x: Time.Fraction): Time.TimeValue[] => [
+      x,
+      [x[0] * 3, x[1] * 3],
+      [-x[0] * 3, -x[1] * 3],
+      `${x[0]}/${x[1]}`,
+      ...(Number.isInteger(x[0] * (1024 / x[1])) ? [x[0] / x[1]] : []),
+    ];
+    type Op = (a: Time.TimeValue, b: Time.TimeValue) => unknown;
+    const ops: Record<string, Op> = {
+      add: Time.add,
+      sub: Time.sub,
+      mul: Time.mul,
+      div: Time.div,
+      compare: Time.compare,
+      equal: Time.equal,
+    };
+    for (const [name, op] of Object.entries(ops)) {
+      test(name, () => {
+        for (const a of values) {
+          for (const b of values) {
+            const expected = op(a, b);
+            for (const fa of forms(a)) {
+              for (const fb of forms(b)) {
+                expect(op(fa, fb)).toEqual(expected);
+              }
+            }
+          }
+        }
+      });
+    }
+    test("the same results as the reference, on random values", () => {
+      // the functions before the fast path, as the reference
+      const gcd = (a: number, b: number): number =>
+        b === 0 ? Math.abs(a) : gcd(b, a % b);
+      const reduce = (n: number, d: number): Time.Fraction | null => {
+        if (!Number.isSafeInteger(n) || !Number.isSafeInteger(d) || d === 0)
+          return null;
+        const g = gcd(n, d) || 1;
+        const sign = d < 0 ? -1 : 1;
+        return [(sign * n) / g + 0, (sign * d) / g];
+      };
+      const f = (x: Time.Fraction) => reduce(x[0], x[1]);
+      type F = Time.Fraction | null;
+      const ref: Record<string, (x: F, y: F) => unknown> = {
+        add: (x: F, y: F) =>
+          x && y && reduce(x[0] * y[1] + y[0] * x[1], x[1] * y[1]),
+        sub: (x: F, y: F) =>
+          x && y && reduce(x[0] * y[1] - y[0] * x[1], x[1] * y[1]),
+        mul: (x: F, y: F) => x && y && reduce(x[0] * y[0], x[1] * y[1]),
+        div: (x: F, y: F) => x && y && reduce(x[0] * y[1], x[1] * y[0]),
+        compare: (x: F, y: F) =>
+          x && y ? Math.sign(x[0] * y[1] - y[0] * x[1]) : 0,
+        equal: (x: F, y: F) => !!x && !!y && x[0] === y[0] && x[1] === y[1],
+      };
+      // a seeded generator: small terms, common factors, large terms
+      let seed = 7;
+      const rnd = () => (seed = (seed * 16807) % 2147483647) / 2147483647;
+      const int = (max: number) =>
+        Math.floor(rnd() * max) * (rnd() < 0.3 ? -1 : 1);
+      const scales = [1, 2, 3, 12, 1024, 2 ** 20, 2 ** 26];
+      const value = (): Time.Fraction => {
+        const k = scales[Math.floor(rnd() * scales.length)];
+        const d = (Math.floor(rnd() * 12) + 1) * (rnd() < 0.1 ? -1 : 1);
+        return [int(64) * k, d * k];
+      };
+      for (let i = 0; i < 20000; i++) {
+        const a = value();
+        const b = value();
+        for (const [name, op] of Object.entries(ref)) {
+          const expected = op(f(a), f(b)) || (name === "compare" ? 0 : null);
+          expect(ops[name](a, b)).toEqual(
+            name === "equal" ? !!expected : expected,
+          );
+        }
+        expect(Time.toNumber(a)).toBe(f(a) ? f(a)![0] / f(a)![1] : null);
+        expect(Time.fraction(a)).toEqual(f(a));
+      }
+    });
+    test("compare matches exact arithmetic", () => {
+      const big = Number.MAX_SAFE_INTEGER;
+      const pairs: [Time.Fraction, Time.Fraction][] = [
+        [
+          [1, 3],
+          [1, 2],
+        ],
+        [
+          [-1, 3],
+          [-1, 2],
+        ],
+        [
+          [2, 4],
+          [1, 2],
+        ],
+        [
+          [1, -2],
+          [-1, 2],
+        ],
+        [
+          [big, 1],
+          [big - 1, 1],
+        ],
+        [
+          [big, 3],
+          [big, 2],
+        ],
+      ];
+      const positive = ([n, d]: Time.Fraction) => (d < 0 ? [-n, -d] : [n, d]);
+      for (const [a, b] of pairs) {
+        const [an, ad] = positive(a);
+        const [bn, bd] = positive(b);
+        const l = BigInt(an) * BigInt(bd);
+        const r = BigInt(bn) * BigInt(ad);
+        expect(Time.compare(a, b)).toBe(l === r ? 0 : l < r ? -1 : 1);
+      }
+    });
+    test("invalid values stay invalid", () => {
+      const invalid = [
+        [1, 0],
+        [1.5, 2],
+        [NaN, 1],
+        [1, Infinity],
+        [1],
+        [1, 2, 3],
+        ["1", 2],
+        [2 ** 53, 1],
+      ];
+      for (const x of invalid as unknown as Time.Fraction[]) {
+        expect(Time.fraction(x)).toBe(null);
+        expect(Time.add(x, [1, 1])).toBe(null);
+        expect(Time.compare(x, [1, 1])).toBe(0);
+        expect(Time.compare([1, 1], x)).toBe(0);
+        expect(Time.equal(x, x)).toBe(false);
+        expect(Time.toNumber(x)).toBe(null);
+        expect(Time.toString(x)).toBe("");
+      }
+    });
+    test("-0 and zero", () => {
+      expect(Object.is(Time.fraction([-0, 1])![0], 0)).toBe(true);
+      expect(Object.is(Time.add([-0, 1], [-0, 1])![0], 0)).toBe(true);
+      expect(Time.fraction([0, 5])).toEqual([0, 1]);
+      expect(Object.is(Time.compare([0, 1], [-0, 1]), 0)).toBe(true);
+      expect(Object.is(Time.compare([-1, 2], [-1, 2]), 0)).toBe(true);
+    });
+    test("results are new arrays", () => {
+      const x: Time.Fraction = [3, 2];
+      expect(Time.fraction(x)).not.toBe(x);
+      expect(Time.fraction(x)).toEqual(x);
+      expect(Time.add(x, 0)).not.toBe(x);
+      expect(Time.mul(x, 1)).not.toBe(x);
+    });
+  });
+
   describe("arithmetic", () => {
     test("add, sub, mul, div", () => {
       expect(Time.add([1, 3], [1, 6])).toEqual([1, 2]);
