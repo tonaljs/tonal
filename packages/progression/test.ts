@@ -410,6 +410,13 @@ describe("keys", () => {
       "Bb Bb Bb Bb Gm Gm Gm",
     );
   });
+  test("blues: I7 and IV7 are in the key", () => {
+    expect(short("F7 Bb7 F7 F7 Bb7 Bb7 F7 D7 Gm7 C7 F7 C7")).toBe(
+      "F F F F F F F F F F F F",
+    );
+    // a dominant a fifth above still resolves
+    expect(short("C7 Fmaj7 Bb7 Ebmaj7")).toBe("F F Eb Eb");
+  });
   test("changing key costs `change`", () => {
     // a backdoor dominant: in C, unless changing key is cheap
     expect(short("Cmaj7 Fm7 Bb7 Cmaj7")).toBe("C C C C");

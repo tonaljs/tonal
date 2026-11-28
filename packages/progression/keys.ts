@@ -27,7 +27,7 @@ function classOf(intervals: string[]): string {
 const MAJOR: Record<string, number> = {
   "0Δ": 3,
   "0-Δ": 1,
-  "07": 1,
+  "07": 3,
   "0-": 0.5,
   "1o": 1,
   "17": 1,
@@ -42,7 +42,8 @@ const MAJOR: Record<string, number> = {
   "4ø": 0.5,
   "5Δ": 2,
   "5-": 1,
-  "57": 1,
+  "57": 2.5,
+  "5-Δ": 1,
   "6ø": 0.5,
   "6o": 0.5,
   "77": 3,
@@ -151,9 +152,10 @@ const isTwo = (a: Change | null, b: Change | null) =>
  *
  * - Each chord scores each of the 24 keys by what it can be in it: its degree
  *   from the tonic and its class (major, minor, a minor tonic as m6 or mMaj7,
- *   dominant, sus dominant, half-diminished, diminished). In a major key, I 3,
- *   V7 3, ii and vi 2, IV 2, VI7 1.5, other secondary dominants and borrowed
- *   chords 0.5 to 1; in a minor key, i 3, V7 3, iiø 2.5, bIII, bVI and iv 2.
+ *   dominant, sus dominant, half-diminished, diminished). In a major key, I,
+ *   I7 and V7 3, IV7 2.5 (I7 and IV7 as in the blues), ii, iii, vi and IV 2,
+ *   VI7 1.5, other secondary dominants and borrowed chords 0.5 to 1; in a
+ *   minor key, i 3, V7 3, iiø 2.5, bIII, bVI and iv 2.
  *   A chord the key can't explain scores -1 (the README has the table).
  * - A cadence (a dominant resolving down a fifth to a major or minor chord)
  *   adds 2 to the key it lands in, on the dominant, the landing and the ii
@@ -169,8 +171,8 @@ const isTwo = (a: Change | null, b: Change | null) =>
  * - A chord repeated right after itself counts once; a symbol that isn't a
  *   chord takes the key of the chord before.
  *
- * It's a model of functional harmony: blues, where I7 is a tonic, and modal
- * tunes, with no cadences, aren't read well.
+ * It's a model of functional harmony: modal tunes, with no cadences, aren't
+ * read well, and a ii–V to the IV reads as a move to the IV key.
  *
  * @param chords - chord symbols, as `Chart.chords(chart).map((c) => c.value)` gives them
  * @param options - `change`: what changing key costs (4)
