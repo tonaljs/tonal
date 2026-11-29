@@ -523,6 +523,18 @@ BeatMap.toPosition(map, 5); // => 9
 BeatMap.tempos(BeatMap.fromBeats([0, 0.5, 1.5])); // => [{ position: [0, 1], qpm: 120 }, { position: [1, 1], qpm: 60 }]
 ```
 
+To put played positions on a grid, `BeatMap.quantize(positions, { divisions })`
+chooses a division per beat (default `[1, 2, 3, 4]`; pass the ones the style
+has) and returns `{ position, offset, division }` per position, with the
+offset (what was played beyond the step) kept. Don't round to one fine grid:
+it puts swung eighths on triplets.
+
+Swing and feel are groove templates, `{ division, beat, offsets, velocities? }`
+(an offset in quarter notes per step of the beat): `BeatMap.swing(ratio)` (2 is
+a triplet swing), `BeatMap.grooveFrom(quantized)` from a performance,
+`BeatMap.applyGroove(groove, position)` to play a written position (a number)
+and `BeatMap.straighten(groove, played)` to undo it before quantizing.
+
 Notes and chords in time are events, plain objects `{ value, start, duration }`
 in quarter notes, with any other field kept (`velocity`, `voice`…). `Events`
 queries and changes lists of them, and never mutates them. Spans are

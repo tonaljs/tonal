@@ -205,4 +205,274 @@ describe("@tonaljs/beat-map", () => {
       expect(BeatMap.tempos(null as never)).toEqual([]);
     });
   });
+  describe("quantize", () => {
+    const positions = (qs: (BeatMap.Quantized | null)[]) =>
+      qs.map((q) => q?.position ?? null);
+
+    test("a division per beat, the remainder as offset", () => {
+      expect(BeatMap.quantize([0.0625, 0.5625, 1, 1.3125, 1.6875])).toEqual([
+        { position: [0, 1], offset: 0.0625, division: 2 },
+        { position: [1, 2], offset: 0.0625, division: 2 },
+        { position: [1, 1], offset: 0, division: 3 },
+        { position: [4, 3], offset: expect.closeTo(-1 / 48, 12), division: 3 },
+        { position: [5, 3], offset: expect.closeTo(1 / 48, 12), division: 3 },
+      ]);
+    });
+
+    test("positions on the grid stay where they are", () => {
+      const exact = [0, 1 / 4, 1 / 2, 1, 4 / 3, 5 / 3, 2, 2.5, 3, 19 / 6];
+      const q = BeatMap.quantize(exact, { divisions: [1, 2, 3, 4, 6] });
+      q.forEach((r, i) => {
+        expect(r?.offset).toBeCloseTo(0, 12);
+        expect(r && r.position[0] / r.position[1]).toBeCloseTo(exact[i], 12);
+      });
+      expect(q.map((r) => r?.division)).toEqual([4, 4, 4, 3, 3, 3, 2, 2, 6, 6]);
+    });
+
+    test("the smallest division that fits", () => {
+      expect(BeatMap.quantize([0.05, 0.45])[0]?.division).toBe(2);
+      expect(BeatMap.quantize([0.02])[0]?.division).toBe(1);
+    });
+
+    test("two notes on one step only if played together", () => {
+      // four loose sixteenths: 2 or 3 a beat would put two on one step
+      expect(
+        BeatMap.quantize([0, 0.27, 0.52, 0.74]).map((q) => q?.division),
+      ).toEqual([4, 4, 4, 4]);
+      // a chord played a little spread: one step
+      expect(positions(BeatMap.quantize([0.5, 0.51, 0.52]))).toEqual([
+        [1, 2],
+        [1, 2],
+        [1, 2],
+      ]);
+    });
+
+    test("when no division fits, the least largest distance", () => {
+      const q = BeatMap.quantize([0, 0.27, 0.52, 0.74], { divisions: [1, 3] });
+      expect(q.map((r) => r?.division)).toEqual([3, 3, 3, 3]);
+      expect(positions(q)).toEqual([
+        [0, 1],
+        [1, 3],
+        [2, 3],
+        [2, 3],
+      ]);
+    });
+
+    test("divisions given by the caller", () => {
+      // a swung off-beat: an eighth with [1, 2, 4], a triplet with [1, 3]
+      expect(
+        positions(BeatMap.quantize([0, 0.6], { divisions: [1, 2, 4] })),
+      ).toEqual([
+        [0, 1],
+        [1, 2],
+      ]);
+      expect(
+        positions(BeatMap.quantize([0, 0.6], { divisions: [3, 1] })),
+      ).toEqual([
+        [0, 1],
+        [2, 3],
+      ]);
+    });
+
+    test("an early note goes to the next beat", () => {
+      expect(BeatMap.quantize([0.97])).toEqual([
+        { position: [1, 1], offset: expect.closeTo(-0.03, 12), division: 1 },
+      ]);
+    });
+
+    test("beat length and tolerance", () => {
+      expect(
+        positions(BeatMap.quantize([0.1, 1.6, 2.3], { beat: [3, 2] })),
+      ).toEqual([
+        [0, 1],
+        [3, 2],
+        [9, 4],
+      ]);
+      expect(
+        BeatMap.quantize([0.3], { divisions: [1, 2], tolerance: 0.35 })[0]
+          ?.division,
+      ).toBe(1);
+      expect(
+        BeatMap.quantize([0.3], { divisions: [1, 2], tolerance: 0.25 })[0]
+          ?.division,
+      ).toBe(2);
+    });
+
+    test("negative positions", () => {
+      expect(positions(BeatMap.quantize([-0.98, -0.5]))).toEqual([
+        [-1, 1],
+        [-1, 2],
+      ]);
+    });
+
+    test("invalid", () => {
+      expect(BeatMap.quantize([0, NaN, Infinity, "1" as never])).toEqual([
+        { position: [0, 1], offset: 0, division: 1 },
+        null,
+        null,
+        null,
+      ]);
+      expect(BeatMap.quantize([0], { divisions: [] })).toEqual([null]);
+      expect(BeatMap.quantize([0], { divisions: [0, 1.5] })).toEqual([null]);
+      expect(BeatMap.quantize([0], { beat: 0 })).toEqual([null]);
+      expect(BeatMap.quantize([0], { tolerance: -1 })).toEqual([null]);
+      expect(BeatMap.quantize([0], { tolerance: 0.6 })).toEqual([null]);
+      expect(BeatMap.quantize(null as never)).toEqual([]);
+    });
+  });
+  describe("groove", () => {
+    const g: BeatMap.Groove = {
+      division: 2,
+      beat: [1, 1],
+      offsets: [0.05, 0.12],
+    };
+
+    test("swing", () => {
+      expect(BeatMap.swing(2)).toEqual({
+        division: 2,
+        beat: [1, 1],
+        offsets: [0, expect.closeTo(1 / 6, 12)],
+      });
+      expect(BeatMap.swing(1)?.offsets).toEqual([0, 0]);
+      expect(BeatMap.swing(3, { beat: [1, 2] })).toEqual({
+        division: 2,
+        beat: [1, 2],
+        offsets: [0, 0.125],
+      });
+      expect(BeatMap.swing(0)).toBeNull();
+      expect(BeatMap.swing(NaN)).toBeNull();
+      expect(BeatMap.swing(2, { beat: 0 })).toBeNull();
+    });
+
+    test("applyGroove: the step's offset, in proportion between steps", () => {
+      expect(BeatMap.applyGroove(g, 0)).toBeCloseTo(0.05, 12);
+      expect(BeatMap.applyGroove(g, [1, 2])).toBeCloseTo(0.62, 12);
+      expect(BeatMap.applyGroove(g, [1, 4])).toBeCloseTo(0.335, 12);
+      expect(BeatMap.applyGroove(g, "3")).toBeCloseTo(3.05, 12);
+      expect(BeatMap.applyGroove(g, -0.5)).toBeCloseTo(-0.38, 12);
+      expect(BeatMap.applyGroove(BeatMap.swing(2)!, [3, 2])).toBeCloseTo(
+        5 / 3,
+        12,
+      );
+    });
+
+    test("straighten is the inverse of applyGroove", () => {
+      for (const p of [-1.3, -0.5, 0, 0.1, 0.5, 0.97, 0.99, 1, 2.25, 7.75]) {
+        const played = BeatMap.applyGroove(g, p) as number;
+        expect(BeatMap.straighten(g, played)).toBeCloseTo(p, 12);
+      }
+      const late = { division: 4, beat: [3, 2], offsets: [0.1, -0.05, 0.2, 0] };
+      for (const p of [0, 0.3, 1.4, 1.5, 2.9, 4.4]) {
+        const played = BeatMap.applyGroove(late as BeatMap.Groove, p) as number;
+        expect(BeatMap.straighten(late as BeatMap.Groove, played)).toBeCloseTo(
+          p,
+          12,
+        );
+      }
+    });
+
+    test("straighten a swung eighth before quantize", () => {
+      const swung = BeatMap.swing(1.8)!;
+      const played = [0, 0.64, 1, 1.64];
+      expect(BeatMap.quantize(played).map((q) => q?.position)).toEqual([
+        [0, 1],
+        [2, 3],
+        [1, 1],
+        [5, 3],
+      ]);
+      const straight = played.map(
+        (p) => BeatMap.straighten(swung, p) as number,
+      );
+      expect(BeatMap.quantize(straight).map((q) => q?.position)).toEqual([
+        [0, 1],
+        [1, 2],
+        [1, 1],
+        [3, 2],
+      ]);
+    });
+
+    test("velocityAt", () => {
+      const v = { ...g, velocities: [1, 0.8] };
+      expect(BeatMap.velocityAt(v, 0)).toBe(1);
+      expect(BeatMap.velocityAt(v, [1, 2])).toBe(0.8);
+      expect(BeatMap.velocityAt(v, [5, 2])).toBe(0.8);
+      expect(BeatMap.velocityAt(v, -0.5)).toBe(0.8);
+      expect(BeatMap.velocityAt(g, [1, 2])).toBe(1);
+    });
+
+    test("grooveFrom: the median offset of each step", () => {
+      expect(
+        BeatMap.grooveFrom(
+          BeatMap.quantize([0.0625, 0.5625, 1.03125, 1.59375]),
+        ),
+      ).toEqual({ division: 2, beat: [1, 1], offsets: [0.046875, 0.078125] });
+    });
+
+    test("grooveFrom: steps with no notes in proportion, velocities", () => {
+      expect(
+        BeatMap.grooveFrom(BeatMap.quantize([0, 0.25, 0.5, 1, 1.5]), {
+          division: 4,
+          velocities: [100, 60, 80, 100, 80],
+        }),
+      ).toEqual({
+        division: 4,
+        beat: [1, 1],
+        offsets: [0, 0, 0, 0],
+        velocities: [1.25, 0.75, 1, 1],
+      });
+      const q = [
+        { position: [0, 1], offset: 0.1, division: 4 },
+        { position: [1, 2], offset: 0.2, division: 4 },
+      ] as BeatMap.Quantized[];
+      expect(BeatMap.grooveFrom(q, { division: 4 })?.offsets).toEqual([
+        0.1,
+        expect.closeTo(0.15, 12),
+        0.2,
+        expect.closeTo(0.15, 12),
+      ]);
+    });
+
+    test("grooveFrom leaves out notes off its steps", () => {
+      const q = [
+        { position: [0, 1], offset: 0.1, division: 1 },
+        { position: [1, 3], offset: 0.3, division: 3 },
+      ] as BeatMap.Quantized[];
+      expect(BeatMap.grooveFrom(q)?.offsets).toEqual([0.1, 0.1]);
+      expect(BeatMap.grooveFrom([])?.offsets).toEqual([0, 0]);
+    });
+
+    test("grooveFrom: null if the groove would change the order of the notes", () => {
+      const q = [
+        { position: [0, 1], offset: 0.4, division: 4 },
+        { position: [1, 4], offset: -0.1, division: 4 },
+      ] as BeatMap.Quantized[];
+      expect(BeatMap.grooveFrom(q, { division: 4 })).toBeNull();
+    });
+
+    test("invalid", () => {
+      const bad = {
+        division: 2,
+        beat: [1, 1],
+        offsets: [0, 0.6],
+      } as BeatMap.Groove;
+      expect(BeatMap.applyGroove(bad, 0)).toBeNull();
+      expect(BeatMap.straighten(bad, 0)).toBeNull();
+      expect(BeatMap.velocityAt(bad, 0)).toBeNull();
+      const short = {
+        division: 2,
+        beat: [1, 1],
+        offsets: [0],
+      } as BeatMap.Groove;
+      expect(BeatMap.applyGroove(short, 0)).toBeNull();
+      expect(BeatMap.applyGroove(null as never, 0)).toBeNull();
+      expect(BeatMap.applyGroove(g, "x")).toBeNull();
+      expect(BeatMap.straighten(g, NaN)).toBeNull();
+      expect(BeatMap.grooveFrom(null as never)).toBeNull();
+      expect(
+        BeatMap.grooveFrom(["x", { position: [0, 1] }] as never)?.offsets,
+      ).toEqual([0, 0]);
+      expect(BeatMap.grooveFrom([], { division: 0 })).toBeNull();
+      expect(BeatMap.grooveFrom([], { beat: -1 })).toBeNull();
+    });
+  });
 });
