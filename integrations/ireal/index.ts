@@ -639,7 +639,8 @@ const unescapeHtml = (s: string) =>
  *
  * Chords are placed by their cell: a 4/4 bar has 4 cells, one per beat. The
  * symbols become tonal's (see `IReal.chord`); what the reader can't read is
- * in `chart.problems`. Alternate chords and staff text that isn't a
+ * in `chart.problems`: a chord tonal can't read stays in its cell (an empty
+ * chord for `Chord.get`), a token that isn't a chord is left out. Alternate chords and staff text that isn't a
  * directive are kept beside the chart, with their bar.
  *
  * It returns an empty playlist (with `problems`) if the text isn't an iReal

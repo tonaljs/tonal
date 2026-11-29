@@ -309,5 +309,13 @@ describe("@tonaljs/ireal", () => {
       ]);
       expect(s.chart.bars.length).toBe(3);
     });
+    test("a chord tonal can't read stays in its cell", () => {
+      const s = song(irealbook("[C-7b511 G7 |C Z"));
+      expect(s.chart.problems).toEqual(['bar 1: unknown chord "C-7b511"']);
+      expect(s.chart.bars[0].chords.map((c) => c.value)).toEqual([
+        "Cm7b511",
+        "G7",
+      ]);
+    });
   });
 });

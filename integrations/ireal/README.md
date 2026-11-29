@@ -19,7 +19,9 @@ const url =
 const song = IReal.parse(url).songs[0];
 [song.title, song.style, song.key, song.keyName];
 // => ["Blues In F", "Medium Swing", "F", "F major"]
-Chart.chords(song.chart).slice(0, 3).map((c) => [c.value, c.start, c.duration]);
+Chart.chords(song.chart)
+  .slice(0, 3)
+  .map((c) => [c.value, c.start, c.duration]);
 // => [["F7", [0, 1], [4, 1]], ["Bb7", [4, 1], [4, 1]], ["F7", [8, 1], [4, 1]]]
 ```
 
@@ -39,15 +41,15 @@ const playlist = IReal.parse(
 
 A playlist has its `name` (`""` for a single song), its `songs` and its `problems`. A song has:
 
-| Field | |
-| --- | --- |
-| `title`, `composer`, `style` | As written (the composer last name first: "Ellington Duke") |
-| `key` | As written: `"Eb"`, `"C-"` |
-| `keyName` | As tonal names it: `"Eb major"`, `"C minor"` (`""` if none) |
-| `chart` | The written chart: bars with chords, sections, meters, repeats, endings and jumps |
-| `transpose`, `groove`, `tempo`, `repeats` | The player's settings (`irealb://` only; `0` or `""` when not set) |
-| `alternates` | Chords written small above a bar, `(Db^7/F)`, with their bar |
-| `comments` | Staff text that isn't a directive ("Solos", "AABA"…), with its bar |
+| Field                                     |                                                                                   |
+| ----------------------------------------- | --------------------------------------------------------------------------------- |
+| `title`, `composer`, `style`              | As written (the composer last name first: "Ellington Duke")                       |
+| `key`                                     | As written: `"Eb"`, `"C-"`                                                        |
+| `keyName`                                 | As tonal names it: `"Eb major"`, `"C minor"` (`""` if none)                       |
+| `chart`                                   | The written chart: bars with chords, sections, meters, repeats, endings and jumps |
+| `transpose`, `groove`, `tempo`, `repeats` | The player's settings (`irealb://` only; `0` or `""` when not set)                |
+| `alternates`                              | Chords written small above a bar, `(Db^7/F)`, with their bar                      |
+| `comments`                                | Staff text that isn't a directive ("Solos", "AABA"…), with its bar                |
 
 It returns an empty playlist with `problems` if the text isn't an iReal Pro link:
 
@@ -61,11 +63,12 @@ IReal.parse("https://example.com");
 - **Chords by cell.** iReal Pro writes a bar as cells: a chord or a blank takes one, a comma none, and a 4/4 bar usually has 4. A bar with as many cells as beats puts each chord on its cell's beat, so `C^7  G7` has G7 on beat 4; otherwise a lone chord is on beat 1, or chords go on their cell's share of the bar, or (when that isn't a beat) by `Chart`'s split rule.
 
   ```js
-  IReal.parse("irealbook://Cells=A=Funk=C=n=[T44C^7  G7|C^7 Z").songs[0].chart.bars[0].chords;
+  IReal.parse("irealbook://Cells=A=Funk=C=n=[T44C^7  G7|C^7 Z").songs[0].chart
+    .bars[0].chords;
   // => [{ value: "Cmaj7", at: [0, 1] }, { value: "G7", at: [3, 1] }]
   ```
 
-- **Chord symbols** become tonal's: see `IReal.chord`. A symbol tonal can't read is left out and listed in `chart.problems`.
+- **Chord symbols** become tonal's: see `IReal.chord`. A chord tonal can't read (`C-7b511`) stays in its cell, so the chords around it keep their place, and is listed in `chart.problems`: `Chord.get` gives an empty chord for it. A token that isn't a chord is left out and listed too.
 - **Bar lines**: `[` `]` double bars, `{` `}` repeats (`<3x>` in the repeat for three passes), `Z` the final bar. Blanks after a closing bar line are row alignment, not a bar.
 - **Sections** (`*A`, `*B`, `*i` intro, `*v` verse) start their bar. **Meters** (`T44`, `T34`, `T68`, `T12`…) change from their bar on.
 - **Repeated bars**: `x` repeats the bar before; `r` the two before, over its bar and the next.
