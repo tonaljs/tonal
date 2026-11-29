@@ -62,6 +62,7 @@ New functions that place things in time follow the conventions of `Chart`:
 - `at` is a position inside a container (a chord in its bar: `ChartChord.at`), and `start` a position from the start of the piece or the played form (`PlayedBar.start`, `PlayedChord.start`).
 - What is played has a `start` and a `duration`, and what it holds is its `value`: a played chord is `{ value, start, duration, bar }`, with the chord symbol as `value`. The other fields say where it comes from (`bar`), and a function that changes when something is played keeps them.
 - A span is half-open: a chord that starts at 0 and lasts 4 quarters covers `[0, 4)`, so at 4 the next one plays (`Chart.chordAt`, `Chart.barAt`). A query for what's in a range takes what starts in it, so two ranges next to each other never give the same thing twice.
+- Events (`@tonaljs/events`) reserve four field names, so readers and apps name them the same: `staff` and `voice` (numbers from 1; a voice is a layer of notation and can hold chords), `tie` (`"start"`, `"continue"` or `"end"`, on segments not yet merged) and `grace` (`"before"` or `"after"`, with duration 0). A reader merges ties by default (`Events.mergeTies`).
 
 ## Documentation
 

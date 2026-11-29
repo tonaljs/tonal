@@ -747,6 +747,108 @@ type DurationValue = {
   names: string[];
 }
 
+## Events
+
+import { Events } from "tonal"; // or: import * as Events from "@tonaljs/events";
+
+Events.byChord<C extends Timed, E extends Timed>(events: E[], chords: C[]): ChordSpan<C, E>[]
+  Group events by the chord they're played over: one span per chord (from `Chart.chords`, or any list of events), with the events that start while it plays. Each span is the chord with its fields and `events`, each with `at`, where it starts from the chord's start. An event that started under the chord before is in that one's span only. Chords and events are taken in order of start.
+  const chords = Chart.chords(Chart.parse("| Dm7 G7 |"));
+  const melody = [
+  { value: "F4", start: [0, 1], duration: [1, 1] },
+
+Events.end(event: Timed): Fraction | null
+  Get where an event ends: its start plus its duration, in quarter notes. It returns `null` if the event isn't valid.
+  Events.end({ value: "C4", start: [1, 1], duration: [1, 2] }) // => [3, 2]
+
+Events.inRange<E extends Timed>(events: E[], start: TimeValue, end: TimeValue): E[]
+  Get the events that start in a range of positions, from `start` (included) to `end` (not included), so two ranges next to each other never give the same event twice. An event that started before the range isn't in it, even if it's still sounding (see `Events.soundingAt`). Grace notes (duration 0) are found by their start. It returns `[]` if a position isn't valid.
+  const events = [
+  { value: "C4", start: [0, 1], duration: [2, 1] },
+  { value: "E4", start: [2, 1], duration: [2, 1] },
+
+Events.merge<E extends Timed>(...lists: E[][]): E[]
+  Join several lists of events (voices, tracks, parts) into one, sorted by start. Events that start together keep the order of the lists, then their order in their list.
+  const melody = [{ value: "E4", start: [0, 1], duration: [2, 1] }];
+  const bass = [
+  { value: "C3", start: [0, 1], duration: [1, 1] },
+
+Events.mergeTies<E extends Timed & { value?: unknown; tie?: string; }>(events: E[]): E[]
+  Join tied segments into one event. A segment with `tie: "start"` (or `"continue"`) is joined to the next event with the same `value` that starts where it ends, if that event has `tie: "continue"` or `"end"`; the joined event has the first segment's fields, the whole duration and no `tie`. A tie with no partner (the next note is another pitch, or there's a gap) is kept as written, with its `tie`. The result is sorted by start.
+  Events.mergeTies([
+  { value: "C4", start: [3, 1], duration: [1, 1], tie: "start" },
+  { value: "C4", start: [4, 1], duration: [2, 1], tie: "end" },
+
+Events.shift<E extends Timed>(events: E[], amount: TimeValue): E[]
+  Move events in time: every start plus an amount of quarter notes (negative moves them earlier). Durations and the other fields are kept. It returns `[]` if the amount isn't valid.
+  Events.shift([{ value: "C4", start: [0, 1], duration: [1, 1] }], [3, 2])
+
+Events.slice<E extends Timed>(events: E[], start: TimeValue, end: TimeValue): E[]
+  Cut a range out of events: the events that start in it (as `Events.inRange`), moved so the range starts at 0, and cut where it ends (an event that lasts past the end is shortened). It returns `[]` if a position isn't valid.
+  const events = [
+  { value: "C4", start: [0, 1], duration: [4, 1] },
+  { value: "E4", start: [4, 1], duration: [4, 1] },
+
+Events.sort<E extends Timed>(events: E[]): E[]
+  Sort events by start. Events that start together keep their order, so sorting twice gives the same list. It returns a new list; events that aren't valid (no start, or a negative duration) are left out.
+  Events.sort([
+  { value: "E4", start: [1, 1], duration: [1, 1] },
+  { value: "C4", start: [0, 1], duration: [1, 1] },
+
+Events.soundingAt<E extends Timed>(events: E[], position: TimeValue): E[]
+  Get the events sounding at a position: those that started at it or before, and end after it. A span is half-open, so an event that ends at the position isn't sounding, and a grace note (duration 0) never is. It returns `[]` if the position isn't valid.
+  const events = [
+  { value: "C4", start: [0, 1], duration: [2, 1] },
+  { value: "E4", start: [1, 1], duration: [2, 1] },
+
+Events.unroll<E extends Timed>(events: E[], chart: Chart, options?: UnrollOptions): PlayedEvent<E>[]
+  Play events written over a chart's bars on its played form (repeats, endings, D.C., choruses), as `Chart.unroll` plays the bars. The events are written once, with `start` counted through the written bars one after another (bar 2 of a 4/4 chart starts at 4). Each played bar gets the events that start in its written bar, moved to where it's played, with `bar`, its index in the played form (it replaces a `bar` the events had, as in `Chart.chords`); the other fields are kept. A bar lasts what its meter says, so in a bar written with more notes than its meter holds, the extra notes fall in the next bar. An event that lasts past its bar keeps its duration. With the chart's chords from `Chart.chords` (same options), the melody and the chords are a lead sheet in played time. It returns `[]` if the chart is empty or can't be played.
+  const chart = Chart.parse("|: C | G :|");
+  const melody = [
+  { value: "E4", start: [0, 1], duration: [4, 1] },
+
+Types:
+
+type Chart = {
+  empty: boolean;
+  bars: ChartBar[];
+  problems: string[];
+}
+
+type ChartBar = {
+  meter: string;
+  chords: ChartChord[];
+  section?: string | undefined;
+  repeatStart?: true | undefined;
+  repeatEnd?: number | undefined;
+  ending?: number[] | undefined;
+  doubleBar?: true | undefined;
+  segno?: true | undefined;
+  coda?: true | undefined;
+  toCoda?: true | undefined;
+  fine?: true | undefined;
+  jump?: Jump | undefined;
+}
+
+type ChartChord = {
+  value: string;
+  at: Fraction;
+  rest?: true | undefined;
+}
+
+type TimeValue = string | number | Fraction
+  A time value as input: a fraction (`[3, 2]`), an exact number (`1.5`) or a string (`"3/2"`, `"1.5"`). Numbers must be multiples of 1/1024, so `0.1` and `1 / 3` aren't accepted: write `[1, 3]` or `"1/3"`.
+
+type Timed = {
+  start: Fraction;
+  duration: Fraction;
+}
+
+type UnrollOptions = {
+  choruses?: number | undefined;
+  repeatsOnJump?: boolean | undefined;
+}
+
 ## Interval
 
 import { Interval } from "tonal"; // or: import * as Interval from "@tonaljs/interval";

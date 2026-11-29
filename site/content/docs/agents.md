@@ -23,7 +23,7 @@ import { Chord, Interval, Key, Note, Scale } from "tonal";
 `tonal` exports one namespace per module (`Note`, `Interval`, `Chord`,
 `ChordType`, `Scale`, `ScaleType`, `Key`, `Mode`, `Chart`, `Midi`, `Pcset`,
 `Progression`, `RomanNumeral`, `Range`, `Collection`, `Voicing`,
-`VoiceLeading`, `Time`, `TimeSignature`, `DurationValue`,
+`VoiceLeading`, `Time`, `Events`, `TimeSignature`, `DurationValue`,
 `RhythmPattern`, `Pattern`, `AbcNotation`) and a few top-level functions (`note`,
 `interval`, `transpose`, `distance`). Each namespace is also its own npm package:
 `import * as Chord from "@tonaljs/chord"`. Use `tonal`: every module is
@@ -508,6 +508,31 @@ Time.onsets([1, 0, 0, 1, 0, 0, 1, 0], [1, 2]); // => [[0, 1], [3, 2], [3, 1]]
 ```
 
 For seconds, convert at the end: `Time.toNumber(position) * 60 / bpm`.
+
+Notes and chords in time are events, plain objects `{ value, start, duration }`
+in quarter notes, with any other field kept (`velocity`, `voice`…). `Events`
+queries and changes lists of them, and never mutates them. Spans are
+half-open, and `inRange` takes what starts in the range:
+
+```js
+const melody = [
+  { value: "F4", start: [0, 1], duration: [1, 1] },
+  { value: "B4", start: [5, 2], duration: [3, 2] },
+];
+const chords = Chart.chords(Chart.parse("| Dm7 G7 |"));
+Events.byChord(melody, chords).map((s) => [s.value, s.events.map((e) => e.value)]);
+// => [["Dm7", ["F4"]], ["G7", ["B4"]]]
+Events.soundingAt(melody, 3); // B4
+Events.inRange(melody, 0, 2); // F4
+```
+
+`Events.shift`, `slice` and `merge` move, cut and join lists; `mergeTies` joins
+segments marked `tie: "start" | "continue" | "end"`. A melody written over a
+chart's bars (start counted through the written bars) is played on the form
+with `Events.unroll(melody, chart, options)`, the counterpart of
+`Chart.chords(chart, options)`: together they're a lead sheet. Reserved fields:
+`staff` and `voice` (numbers from 1), `tie`, `grace` (`"before" | "after"`,
+duration 0).
 
 A rhythm pattern is an array of 0s and 1s, one per step, read as a loop.
 Build one from durations or onset positions (counted from 0), and read them
