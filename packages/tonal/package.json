@@ -20,6 +20,7 @@
   "dependencies": {
     "@tonaljs/abc-notation": "4.9.8",
     "@tonaljs/array": "4.8.10",
+    "@tonaljs/beat-map": "0.0.0",
     "@tonaljs/chart": "1.2.0",
     "@tonaljs/chord-type": "5.4.3",
     "@tonaljs/chord": "6.8.1",

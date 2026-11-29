@@ -23,7 +23,7 @@ import { Chord, Interval, Key, Note, Scale } from "tonal";
 `tonal` exports one namespace per module (`Note`, `Interval`, `Chord`,
 `ChordType`, `Scale`, `ScaleType`, `Key`, `Mode`, `Chart`, `Midi`, `Pcset`,
 `Progression`, `RomanNumeral`, `Range`, `Collection`, `Voicing`,
-`VoiceLeading`, `Time`, `Events`, `TimeSignature`, `DurationValue`,
+`VoiceLeading`, `Time`, `Events`, `BeatMap`, `TimeSignature`, `DurationValue`,
 `RhythmPattern`, `Pattern`, `AbcNotation`) and a few top-level functions (`note`,
 `interval`, `transpose`, `distance`). Each namespace is also its own npm package:
 `import * as Chord from "@tonaljs/chord"`. Use `tonal`: every module is
@@ -488,9 +488,9 @@ is `"F#2"`.
 
 tonal describes where things are in musical time: `Time`, `TimeSignature`,
 `DurationValue`, `RhythmPattern` and `Chart` cover positions, meters, note
-values, rhythm patterns and chord charts. When they play (tempo, seconds) isn't
-in tonal yet; it's planned, step by step. Playback, clocks and scheduling stay
-outside: use an audio or scheduling library for those.
+values, rhythm patterns and chord charts. `BeatMap` says when they're played,
+in seconds. Playback, clocks and scheduling stay outside: use an audio or
+scheduling library for those.
 
 `Time` measures in quarter notes and returns exact fractions,
 `[numerator, denominator]`: a dotted quarter is `[3, 2]`, a triplet eighth
@@ -512,7 +512,33 @@ on the downbeat and half per level below (in 4/4 beat 3 is 0.5, beats 2 and 4
 0.25, an eighth off the beat 0.125; in 6/8 the second dotted quarter is 0.5).
 For a chart, whose meter can change, pass the position in its bar.
 
-For seconds, convert at the end: `Time.toNumber(position) * 60 / bpm`.
+For seconds, use a beat map: a sorted list of `{ position, time }`
+(quarter notes, seconds), at a constant rate between entries. Build it from
+tempo changes (`qpm`, quarter notes per minute, not beats: a 6/8 at 60
+dotted quarters is `qpm: 90`) or from the beat times of a recording; `toPosition` returns a number, not
+a fraction, because what's played isn't on a grid:
+
+```js
+const map = BeatMap.fromTempos([
+  { position: 0, qpm: 120 },
+  { position: 8, qpm: 60 },
+]);
+BeatMap.toSeconds(map, 9); // => 5
+BeatMap.toPosition(map, 5); // => 9
+BeatMap.tempos(BeatMap.fromBeats([0, 0.5, 1.5])); // => [{ position: [0, 1], qpm: 120 }, { position: [1, 1], qpm: 60 }]
+```
+
+To put played positions on a grid, `BeatMap.quantize(positions, { divisions })`
+chooses a division per beat (default `[1, 2, 3, 4]`; pass the ones the style
+has) and returns `{ position, offset, division }` per position, with the
+offset (what was played beyond the step) kept. Don't round to one fine grid:
+it puts swung eighths on triplets.
+
+Swing and feel are groove templates, `{ division, beat, offsets, velocities? }`
+(an offset in quarter notes per step of the beat): `BeatMap.swing(ratio)` (2 is
+a triplet swing), `BeatMap.grooveFrom(quantized)` from a performance,
+`BeatMap.applyGroove(groove, position)` to play a written position (a number)
+and `BeatMap.straighten(groove, played)` to undo it before quantizing.
 
 Notes and chords in time are events, plain objects `{ value, start, duration }`
 in quarter notes, with any other field kept (`velocity`, `voice`…). `Events`

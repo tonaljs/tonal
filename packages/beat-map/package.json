@@ -1,0 +1,32 @@
+{
+  "name": "@tonaljs/beat-map",
+  "version": "0.0.0",
+  "description": "From musical time to seconds and back: beat maps from tempo changes or beats, quantize and groove",
+  "keywords": [
+    "beat map",
+    "tempo",
+    "tempo map",
+    "seconds",
+    "time",
+    "music",
+    "theory"
+  ],
+  "main": "dist/index.js",
+  "module": "dist/index.mjs",
+  "files": [
+    "dist"
+  ],
+  "types": "dist/index.d.ts",
+  "sideEffects": false,
+  "dependencies": {
+    "@tonaljs/time": "1.0.1"
+  },
+  "author": "danigb@gmail.com",
+  "license": "MIT",
+  "publishConfig": {
+    "access": "public"
+  },
+  "scripts": {
+    "build": "tsdown"
+  }
+}

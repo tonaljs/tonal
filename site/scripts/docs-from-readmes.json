@@ -119,6 +119,12 @@
     "description": "Notes and chords in time: query, move, cut, join, and play a melody on a chart's form"
   },
   {
+    "page": "time/beat-map.md",
+    "readme": "beat-map",
+    "title": "Beat map",
+    "description": "From positions to seconds and back, with tempo changes or the beats of a recording; quantize and groove"
+  },
+  {
     "page": "time/duration.md",
     "readme": "duration-value",
     "title": "Time duration"
