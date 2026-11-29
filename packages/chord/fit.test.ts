@@ -211,6 +211,42 @@ describe("Chord.fitNote", () => {
     }
   });
 
+  test("the same type keeps every note's role, chord tone or not", () => {
+    const chromatic = "C Db D Eb E F F# G Ab A Bb B".split(" ");
+    for (const type of TYPES) {
+      const from = "C" + type;
+      for (const pc of chromatic) {
+        const n = pc + "4";
+        // the same chord: the note itself
+        expect(fitNote(n, from, from), `${n} on ${from}`).toBe(n);
+        // a transposition and back: the note itself
+        for (const root of ROOTS) {
+          const to = root + type;
+          const there = fitNote(n, from, to);
+          expect(degreeOf(to, there), `${n} from ${from} to ${to}`).toBe(
+            degreeOf(from, n),
+          );
+          // back the nearest way: the same note, an octave up after a
+          // tritone (a tritone goes up both ways)
+          const tritone = note(root).chroma === 6 ? 12 : 0;
+          expect(
+            note(fitNote(there, to, from)).height,
+            `${n} from ${from} to ${to} and back`,
+          ).toBe(note(n).height + tritone);
+        }
+      }
+    }
+    // the 11 of C7 stays an 11 on C7 and F7 (an avoid note, on purpose)
+    expect(fitNote("F3", "C7", "C7")).toBe("F3");
+    expect(fitNote("F3", "C7", "F7")).toBe("Bb3");
+    // b9 stays b9 on a minor seventh
+    expect(fitNote("Db3", "Cm7", "Cm7")).toBe("Db3");
+    // a slash bass doesn't change the type
+    expect(fitNote("F3", "C7", "F7/Eb")).toBe("Bb3");
+    // another type still fits the role: 11 → #11
+    expect(fitNote("F3", "C7", "Fmaj7")).toBe("B3");
+  });
+
   test("every fitted note is a chord tone, a tension or a kept degree, near its place", () => {
     const chromatic = "C Db D Eb E F F# G Ab A Bb B".split(" ");
     for (const fromType of ["7", "maj7", "m7"]) {
@@ -229,7 +265,7 @@ describe("Chord.fitNote", () => {
             const n = pc + "4";
             const fitted = fitNote(n, from, to);
             const role = degreeOf(from, n);
-            const kept = fitDegree(role, to) === role;
+            const kept = fitDegree(role, to) === role || type === fromType;
             expect(
               allowed.has(note(fitted).chroma) || kept,
               `${n} from ${from} to ${to}: ${fitted}`,

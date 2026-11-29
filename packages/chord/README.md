@@ -393,7 +393,15 @@ Chord.fitNote("C3", "C7", "F7/Eb"); // => "F3"
 Chord.fitNote("C3", "C7", "F7/Eb", { bass: true }); // => "Eb3"
 ```
 
-Every note is fitted by its role, also the notes that aren't chord tones of the source chord, so a chromatic line can collapse. With `{ keep: "non-chord" }`, those notes keep their interval from the root (passing and approach notes move with the root) and only the chord tones are fitted:
+To a chord of the same type (the same chord, or the chord transposed), every note keeps its role, chord tone or not: a line over C7 played over C7 is the same line, and over F7 it's the line transposed, so going back gives the same notes. The 11 of C7 stays an 11, though it's an avoid note:
+
+```js
+Chord.fitNote("F3", "C7", "C7"); // => "F3"
+Chord.fitNote("F3", "C7", "F7"); // => "Bb3"
+Chord.fitNote("F3", "C7", "Fmaj7"); // => "B3" (11 → #11)
+```
+
+To another type, every note is fitted by its role, also the notes that aren't chord tones of the source chord, so a chromatic line can collapse and passing notes snap to the tensions of the new chord. With `{ keep: "non-chord" }`, those notes keep their interval from the root (passing and approach notes move with the root) and only the chord tones are fitted. Use it to move melodic lines (a solo, a bass line with approach notes); leave it out to clean a pattern up:
 
 ```js
 const line = ["C3", "Db3", "D3"];

@@ -447,7 +447,7 @@ Chord.fitDegree(degree: ChordDegreeName, to: ChordNameOrTokens, options?: Pick<F
   Chord.fitDegree("9", "Fm7b5"); // => "9"
 
 Chord.fitNote(noteName: NoteName, from: ChordNameOrTokens, to: ChordNameOrTokens, options?: FitOptions): NoteName
-  Fit a note from one chord to another: the note keeps its role (the 3rd goes to the new 3rd, see `Chord.fitDegree`) and stays near its place. Use it to play a pattern written over one chord (a bass line over C7) over any other chord.
+  Fit a note from one chord to another: the note keeps its role (the 3rd goes to the new 3rd, see `Chord.fitDegree`) and stays near its place. Use it to play a pattern written over one chord (a bass line over C7) over any other chord. To a chord of the same type every note keeps its role, so a line transposes and comes back exactly.
   Chord.fitNote("E4", "C7", "Fm7b5"); // => "Ab4"
   Chord.fitNote("D4", "C7", "Fm7b5"); // => "G4"
   Chord.fitNote("D4", "C7", "Fm7b5", { scale: "F locrian" }); // => "Gb4"

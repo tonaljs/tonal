@@ -149,8 +149,10 @@ Chord.transpose("Dm7", "4P"); // => "Gm7"
   its place. Transposing by the root gets the 3rd wrong. A phrase is a `map`;
   pass `{ bass: true }` for the slash bass, `{ scale }` to let the chord's
   scale decide, `{ keep: "non-chord" }` so passing notes keep their interval
-  from the root (otherwise a chromatic line can collapse), and `Note.fold` to
-  keep the result in a range:
+  from the root (otherwise a chromatic line can collapse; use it to move
+  melodic lines), and `Note.fold` to keep the result in a range. To a chord of
+  the same type (`C7` to `C7` or `F7`) every note keeps its role, so a line
+  transposes and comes back exactly:
 
   ```js
   Chord.fitNote("E4", "C7", "Fm7b5"); // => "Ab4"
