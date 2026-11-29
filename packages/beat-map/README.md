@@ -1,6 +1,6 @@
 # @tonaljs/beat-map ![tonal](https://img.shields.io/badge/@tonaljs-beat_map-yellow.svg?style=flat-square) [![npm version](https://img.shields.io/npm/v/@tonaljs/beat-map.svg?style=flat-square)](https://www.npmjs.com/package/@tonaljs/beat-map)
 
-> From musical time to seconds and back: a beat map of positions and their times, from tempo changes or beats
+> From musical time to seconds and back: beat maps from tempo changes or beats, quantize and groove
 
 [`Time`](/packages/time) says where things are, in quarter notes. A beat map says when they're played, in seconds: a sorted list of positions and their times. It's plain data, so it comes from anywhere: tempo changes (a MIDI file, a score's tempo marks), the beats a beat tracker finds in a recording, or beats tapped by hand.
 
@@ -144,6 +144,52 @@ The result has an entry for each position, in the same order, and `null` for a p
 
 On recorded jazz solos it puts 64% of the notes where the transcription has them, against 60% with straight divisions only and 34% with a grid of 12 a beat. The rest is mostly swing and playing behind the beat: what a feel template straightens.
 
+## Groove
+
+A groove template says how each step of a beat is played: `{ division, beat, offsets, velocities? }`, one offset per step in quarter notes (positive is late, as `quantize` gives them) and, optionally, one velocity factor per step. The offsets are against the beat, the beat map's time: a soloist who plays behind the beat has a positive offset on the downbeat too. Between two steps the offset goes in proportion, so a groove is a warp of time that keeps the order of the notes.
+
+### `BeatMap.swing(ratio, options?)`
+
+The groove of a swing ratio: the first eighth of each beat long and the second short, `ratio` to 1. A ratio of 2 is a triplet swing, and 1 is straight; the ratios measured in jazz are mostly well under 2. With `beat`, the length of the swung pair (`[1, 2]` for swung sixteenths):
+
+```js
+BeatMap.swing(2);
+// => { division: 2, beat: [1, 1], offsets: [0, 0.16666666666666663] }
+```
+
+### `BeatMap.applyGroove(groove, position)`
+
+Where a written position is played with a groove, a number in quarter notes:
+
+```js
+BeatMap.applyGroove(BeatMap.swing(2), [3, 2]); // => 1.6666666666666665
+```
+
+### `BeatMap.straighten(groove, played)`
+
+The inverse: where a played position would be written without the groove. Straighten what was played before quantizing it, so a swung eighth isn't taken for a triplet:
+
+```js
+BeatMap.straighten(BeatMap.swing(2), 1.6666666666666665); // => 1.5
+```
+
+### `BeatMap.velocityAt(groove, position)`
+
+The velocity factor of a position: its nearest step's, or 1 if the groove has no velocities.
+
+### `BeatMap.grooveFrom(quantized, options?)`
+
+The groove of a performance: the median offset of each step, from what `quantize` gives (`division`, 2 by default, and `beat`). Notes off its steps are left out, and a step with no notes takes the offset in proportion between its neighbours. With `velocities` (one per note), the median velocity of each step over the median of all:
+
+```js
+BeatMap.grooveFrom(BeatMap.quantize([0.0625, 0.5625, 1.03125, 1.59375]));
+// => { division: 2, beat: [1, 1], offsets: [0.046875, 0.078125] }
+```
+
+It returns `null` if the groove would play a step after the next one, which happens with too few notes for that many steps.
+
+On recorded jazz solos, a groove of 4 steps a beat taken from the first half of a solo predicts where the notes of the second half are played better than playing them as written (a median error 14% smaller) and than a constant delay (6% smaller). Straightening before quantizing helps less: two points more notes where the transcription has them.
+
 ## Recipes
 
 Events (see [`Events`](/packages/events)) with their time and length in seconds:
@@ -166,6 +212,20 @@ const events = notes.map((n, i) => ({
   duration: [1, 4], // or quantize the ends too, or the time to the next note
   offset: placed[i].offset,
 }));
+```
+
+Written events played with a groove, in seconds:
+
+```js
+const groove = BeatMap.swing(1.6);
+melody.map((e) => {
+  const played = BeatMap.applyGroove(groove, e.start);
+  return {
+    ...e,
+    time: BeatMap.toSeconds(map, played),
+    velocity: e.velocity * BeatMap.velocityAt(groove, e.start),
+  };
+});
 ```
 
 A slower or faster performance of the same map, at a rate (2 is twice as fast):

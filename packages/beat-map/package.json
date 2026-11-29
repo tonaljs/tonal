@@ -1,7 +1,7 @@
 {
   "name": "@tonaljs/beat-map",
   "version": "0.0.0",
-  "description": "From musical time to seconds and back: a beat map of positions and their times, from tempo changes or beats",
+  "description": "From musical time to seconds and back: beat maps from tempo changes or beats, quantize and groove",
   "keywords": [
     "beat map",
     "tempo",

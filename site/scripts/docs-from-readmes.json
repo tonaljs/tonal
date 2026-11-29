@@ -116,7 +116,7 @@
     "page": "time/beat-map.md",
     "readme": "beat-map",
     "title": "Beat map",
-    "description": "From positions to seconds and back, with tempo changes or the beats of a recording"
+    "description": "From positions to seconds and back, with tempo changes or the beats of a recording; quantize and groove"
   },
   {
     "page": "time/duration.md",

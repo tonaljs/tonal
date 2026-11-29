@@ -328,6 +328,240 @@ function closest(xs: number[], divisions: number[]): number {
   return best;
 }
 
+/**
+ * A groove template: how each step of a beat is played. `offsets` has one
+ * entry per step of the beat's `division`, in quarter notes (positive is
+ * late), as `quantize` gives them; `velocities`, if given, one factor per
+ * step (1 is as written). The offsets are against the beat, the beat map's
+ * time: a soloist who plays behind the beat has a positive offset on the
+ * downbeat too.
+ */
+export type Groove = {
+  division: number;
+  /** The beat's length, in quarter notes */
+  beat: Fraction;
+  offsets: number[];
+  velocities?: number[];
+};
+
+/**
+ * The groove of a swing ratio: the first eighth of each beat long and the
+ * second short, `ratio` to 1 (2 is a triplet swing, 1 is straight). Swing
+ * ratios measured in jazz are mostly well under 2. With `beat` the length of
+ * the pair, `[1, 2]` for swung sixteenths. It returns `null` if the ratio
+ * isn't a positive number.
+ *
+ * @param ratio - the long to short ratio
+ * @param options - `beat`, the length of the swung pair in quarter notes (default 1)
+ * @returns the groove, or `null`
+ * @example
+ * BeatMap.swing(2)
+ * // => { division: 2, beat: [1, 1], offsets: [0, 0.16666666666666663] }
+ */
+export function swing(
+  ratio: number,
+  options: { beat?: TimeValue } = {},
+): Groove | null {
+  const beat = fraction(options.beat ?? 1);
+  if (typeof ratio !== "number" || !(ratio > 0) || ratio === Infinity)
+    return null;
+  if (!beat || beat[0] <= 0) return null;
+  return {
+    division: 2,
+    beat,
+    offsets: [0, (ratio / (1 + ratio) - 0.5) * num(beat)],
+  };
+}
+
+/**
+ * The groove of a performance: the median offset of each step of the beat,
+ * from what `quantize` gives. Notes that aren't on a step of `division` are
+ * left out; a step with no notes takes the offset in proportion between the
+ * steps around it that have some (0 if no step has notes). With `velocities` (one per
+ * entry, as the notes have them), each step's median velocity over the
+ * median of all, as a factor (1 for a step with no notes). It returns `null` if the options aren't valid,
+ * or if the groove would play a step after the next one (too few notes for
+ * that many steps).
+ *
+ * @param quantized - the result of `quantize`
+ * @param options - `division`, the steps per beat (default 2); `beat`, the
+ * beat's length in quarter notes (default 1); `velocities`, the velocity of
+ * each note
+ * @returns the groove, or `null`
+ * @example
+ * BeatMap.grooveFrom(BeatMap.quantize([0.0625, 0.5625, 1.03125, 1.59375]))
+ * // => { division: 2, beat: [1, 1], offsets: [0.046875, 0.078125] }
+ */
+export function grooveFrom(
+  quantized: (Quantized | null)[],
+  options: { division?: number; beat?: TimeValue; velocities?: number[] } = {},
+): Groove | null {
+  const division = options.division ?? 2;
+  const beat = fraction(options.beat ?? 1);
+  if (!Array.isArray(quantized) || !beat || beat[0] <= 0) return null;
+  if (!Number.isInteger(division) || division <= 0) return null;
+  const velocities = Array.isArray(options.velocities)
+    ? options.velocities
+    : undefined;
+  const offsets: number[][] = Array.from({ length: division }, () => []);
+  const vels: number[][] = Array.from({ length: division }, () => []);
+  const all: number[] = [];
+  quantized.forEach((q, i) => {
+    if (!q || typeof q !== "object") return;
+    const position = fraction(q.position);
+    if (!position || typeof q.offset !== "number" || !Number.isFinite(q.offset))
+      return;
+    const steps = (num(position) / num(beat)) * division;
+    const step = Math.round(steps);
+    if (Math.abs(steps - step) > 1e-9) return;
+    const k = ((step % division) + division) % division;
+    offsets[k].push(q.offset);
+    const v = velocities?.[i];
+    if (typeof v === "number" && Number.isFinite(v)) {
+      vels[k].push(v);
+      all.push(v);
+    }
+  });
+  const groove: Groove = { division, beat, offsets: fill(offsets.map(median)) };
+  if (velocities && all.length) {
+    const m = median(all);
+    groove.velocities = vels.map((xs) => (xs.length && m ? median(xs) / m : 1));
+  }
+  return grooveOf(groove) ? groove : null;
+}
+
+/**
+ * Where a written position is played with a groove, in quarter notes: the
+ * position plus its step's offset. Between two steps the offset goes in
+ * proportion, so the groove is a warp of time that keeps the order of the
+ * notes. It returns `null` if the position or the groove aren't valid (a
+ * groove is valid if no step is played after the next one).
+ *
+ * @param groove - the groove template
+ * @param position - a written position in quarter notes (a fraction, a number or a string)
+ * @returns the played position, a number, or `null`
+ * @example
+ * BeatMap.applyGroove(BeatMap.swing(2), [3, 2]) // => 1.6666666666666665
+ */
+export function applyGroove(
+  groove: Groove,
+  position: TimeValue,
+): number | null {
+  const p = anyNumber(position);
+  const g = grooveOf(groove);
+  if (p === null || !g) return null;
+  const u = p / g.beatLength;
+  const b = Math.floor(u);
+  const x = (u - b) * g.division;
+  const k = Math.min(Math.floor(x), g.division - 1);
+  const played = g.points[k] + (x - k) * (g.points[k + 1] - g.points[k]);
+  return (b + played) * g.beatLength;
+}
+
+/**
+ * Where a played position would be written without the groove: the inverse
+ * of `applyGroove`. Straighten what was played before `quantize` it, so a
+ * swung eighth isn't taken for a triplet. It returns `null` if the position
+ * or the groove aren't valid.
+ *
+ * @param groove - the groove template
+ * @param played - a played position in quarter notes
+ * @returns the straightened position, a number, or `null`
+ * @example
+ * BeatMap.straighten(BeatMap.swing(2), 1.6666666666666665) // => 1.5
+ */
+export function straighten(groove: Groove, played: number): number | null {
+  const p = anyNumber(played);
+  const g = grooveOf(groove);
+  if (p === null || !g) return null;
+  const u = p / g.beatLength;
+  // the beat whose played span [points[0], points[division]) holds u
+  const b = Math.floor(u - g.points[0]);
+  const y = u - b;
+  let k = 0;
+  while (k < g.division - 1 && y >= g.points[k + 1]) k++;
+  const x = k + (y - g.points[k]) / (g.points[k + 1] - g.points[k]);
+  return (b + x / g.division) * g.beatLength;
+}
+
+/**
+ * The velocity factor of a written position with a groove: its nearest
+ * step's, or 1 if the groove has no velocities. It returns `null` if the
+ * position or the groove aren't valid.
+ *
+ * @param groove - the groove template
+ * @param position - a written position in quarter notes
+ * @returns the velocity factor, or `null`
+ * @example
+ * const groove = { division: 2, beat: [1, 1], offsets: [0, 0], velocities: [1, 0.8] };
+ * BeatMap.velocityAt(groove, [1, 2]) // => 0.8
+ */
+export function velocityAt(groove: Groove, position: TimeValue): number | null {
+  const p = anyNumber(position);
+  const g = grooveOf(groove);
+  if (p === null || !g) return null;
+  if (!g.velocities) return 1;
+  const step = Math.round((p / g.beatLength) * g.division);
+  return g.velocities[((step % g.division) + g.division) % g.division];
+}
+
+/** A groove's played step points in beats (points[division] = 1 + points[0]), or null if it isn't valid. */
+function grooveOf(groove: Groove) {
+  if (!groove || typeof groove !== "object") return null;
+  const { division, offsets, velocities } = groove;
+  const beat = fraction(groove.beat);
+  if (!beat || beat[0] <= 0) return null;
+  if (!Number.isInteger(division) || division <= 0) return null;
+  if (!Array.isArray(offsets) || offsets.length !== division) return null;
+  if (!offsets.every((o) => typeof o === "number" && Number.isFinite(o)))
+    return null;
+  if (
+    velocities !== undefined &&
+    (!Array.isArray(velocities) ||
+      velocities.length !== division ||
+      !velocities.every((v) => typeof v === "number" && Number.isFinite(v)))
+  )
+    return null;
+  const beatLength = num(beat);
+  // the played place of each step in the beat, and of the next downbeat
+  const points = [...offsets, offsets[0]].map(
+    (o, k) => k / division + o / beatLength,
+  );
+  for (let k = 0; k < division; k++)
+    if (!(points[k + 1] > points[k])) return null;
+  return { division, beatLength, points, velocities };
+}
+
+/** Any finite number, or an exact time value. */
+function anyNumber(value: TimeValue): number | null {
+  if (typeof value === "number") return Number.isFinite(value) ? value : null;
+  return toNumber(value);
+}
+
+/** Steps without a value (NaN) in proportion between the nearest ones with a value, around the beat. */
+function fill(values: number[]): number[] {
+  const n = values.length;
+  const known = values.flatMap((v, k) => (Number.isNaN(v) ? [] : [k]));
+  if (!known.length) return values.map(() => 0);
+  return values.map((v, k) => {
+    if (!Number.isNaN(v)) return v;
+    // the known steps before and after k, going around the beat
+    const before =
+      [...known].reverse().find((j) => j < k) ?? known[known.length - 1];
+    const after = known.find((j) => j > k) ?? known[0];
+    const span = (after - before + n) % n || n;
+    const t = ((k - before + n) % n) / span;
+    return values[before] + t * (values[after] - values[before]);
+  });
+}
+
+function median(xs: number[]): number {
+  if (!xs.length) return NaN;
+  const s = [...xs].sort((a, b) => a - b);
+  const m = s.length >> 1;
+  return s.length % 2 ? s[m] : (s[m - 1] + s[m]) / 2;
+}
+
 const num = (f: Fraction) => f[0] / f[1];
 
 /** The index of the pair [i, i + 1] for a value: the last entry at or before it. */

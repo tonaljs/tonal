@@ -529,6 +529,12 @@ has) and returns `{ position, offset, division }` per position, with the
 offset (what was played beyond the step) kept. Don't round to one fine grid:
 it puts swung eighths on triplets.
 
+Swing and feel are groove templates, `{ division, beat, offsets, velocities? }`
+(an offset in quarter notes per step of the beat): `BeatMap.swing(ratio)` (2 is
+a triplet swing), `BeatMap.grooveFrom(quantized)` from a performance,
+`BeatMap.applyGroove(groove, position)` to play a written position (a number)
+and `BeatMap.straighten(groove, played)` to undo it before quantizing.
+
 A rhythm pattern is an array of 0s and 1s, one per step, read as a loop.
 Build one from durations or onset positions (counted from 0), and read them
 back with the `to` functions. Don't use the deprecated `onsets`, whose numbers
