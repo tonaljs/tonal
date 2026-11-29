@@ -191,5 +191,20 @@
         "url": "/docs/groups/scales"
       }
     ]
+  },
+  {
+    "slug": "song-roadmap",
+    "title": "Song roadmap",
+    "description": "Paste an iReal Pro link, a whole playlist, or a chart, and see the song as a roadmap: its key areas over time, the pivot chords between them, the named progressions (ii–V–I, turnarounds, the backdoor…) and every chord's numeral in its own key. A playlist shows every song at a glance, the odd ones first.",
+    "docs": [
+      {
+        "title": "Progressions",
+        "url": "/docs/harmony/progressions"
+      },
+      {
+        "title": "Chord charts",
+        "url": "/docs/harmony/charts"
+      }
+    ]
   }
 ]
