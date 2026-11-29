@@ -132,34 +132,49 @@ describe("@tonal/chord-detect", () => {
 
   test("chord types with tensions over the bass", () => {
     expect(detect(["C", "Eb", "G", "Bb", "Db"])).toEqual([
-      "Eb7add6/C",
       "Cm7b9",
+      "Eb7add6/C",
     ]);
     expect(detect(["C", "Eb", "G", "B", "D", "F#"])).toEqual(["CmM9#11"]);
     // natural tensions in parentheses
     expect(detect(["C", "E", "G", "Bb", "F#", "A"])).toEqual(["C7#11(13)"]);
     expect(detect(["Ab", "C", "Eb", "G", "F"])).toEqual([
-      "Fm9/Ab",
       "Abmaj7(13)",
+      "Fm9/Ab",
     ]);
     // all in parentheses when running them on starts another chord type:
     // 9b13 is a chord type without its fifth
     expect(detect(["C", "E", "G", "Bb", "D", "Ab"])).toEqual([
+      "C9(b13)",
       "Bb13b5/C",
       "E7#9#11b13no5/C",
-      "C9(b13)",
     ]);
   });
 
-  test("tensions go after every other reading, only over the bass", () => {
-    // the notes of chord types, in every inversion, keep their names in order
-    expect(detect(["A", "C", "E", "G", "Bb"])).toEqual(["C7add6/A", "Am7b9"]);
+  test("one tension goes before the inversions, more go after them", () => {
+    // one tension over the bass: the bass is the root
+    expect(detect(["A", "C", "E", "G", "Bb"])).toEqual(["Am7b9", "C7add6/A"]);
+    expect(detect(["C", "Eb", "F", "Gb", "Bb"])[0]).toBe("Cm7b5(11)");
+    expect(detect(["C", "F", "G", "Ab", "Bb"])[0]).toBe("C7sus4b13");
+    // a diminished seventh with a tension is a 7b9 without its root
+    expect(detect(["C", "D", "Eb", "Gb", "A"])[0]).toBe("D7b9/C");
+    // a sixth chord with a tension is another chord's inversion
+    expect(detect(["C", "Eb", "F", "G", "A"])[0]).toBe("F9/C");
+    // an augmented chord too
+    expect(detect(["C", "D", "F", "Ab", "Bb"])[0]).toBe("Bb9/C");
+    // two tensions: an inversion with every note goes first
+    expect(detect(["C", "Eb", "F", "G", "Ab", "Bb"])[0]).toBe("Fm11/C");
+    expect(detect(["C", "Eb", "F", "G", "Ab", "Bb"])).toContain("C7sus4#9b13");
+  });
+
+  test("tensions only over the bass", () => {
     expect(detect(["E", "G", "Bb", "C"])).toEqual(["C7/E"]);
-    // a chord type's notes over another bass: no tensions over the root
+    // a chord type's notes over another bass: the inversion first, then the
+    // diminished seventh with a tension, then the unusual reading
     expect(detect(["E", "G", "Bb", "C", "Db"])).toEqual([
       "C7b9/E",
-      "Dbo7M7/E",
       "Edim7b13",
+      "Dbo7M7/E",
     ]);
   });
 

@@ -131,8 +131,9 @@ Chord.transpose("Dm7", "4P"); // => "Gm7"
   (`Chord.detect(["C", "E", "B"])` is `["Cmaj7no5"]`). Pass
   `{ missingFifth: false }` for names of listed chord types only, or
   `{ assumePerfectFifth: true }` to get `"Cmaj7"`. Notes with no chord type
-  over the bass are named as a chord type plus tensions, after every other
-  name (`Chord.detect(["C", "Eb", "G", "B", "D", "F#"])` is `["CmM9#11"]`);
+  over the bass are named as a chord type plus tensions: with one tension
+  before the inversions, with more (or on a diminished, sixth or augmented
+  chord) after them (`Chord.detect(["C", "Eb", "G", "B", "D", "F#"])` is `["CmM9#11"]`);
   `{ compose: false }` leaves them out.
 
 - Chord degrees by name (counted from the major scale of the root, as in chord

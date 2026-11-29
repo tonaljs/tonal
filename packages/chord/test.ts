@@ -742,10 +742,10 @@ describe("tonal-chord", () => {
               note(inversion[0]).chroma,
             );
           }
-        }, 30_000);
+        });
       }
     }
-  });
+  }, 30_000);
 
   test("every chord type with tensions that detect names parses back", () => {
     // every set of pitch classes over three basses (6,144 sets)
@@ -761,9 +761,9 @@ describe("tonal-chord", () => {
         const notes = [bass, ...others.filter((_, i) => mask & (1 << i))];
         const names = Chord.detect(notes);
         const plain = Chord.detect(notes, { compose: false });
-        // the other readings keep their order, tensions go last
-        expect(names.slice(0, plain.length)).toEqual(plain);
-        for (const name of names.slice(plain.length)) {
+        // the other readings keep their order, tensions go in between
+        expect(names.filter((name) => plain.includes(name))).toEqual(plain);
+        for (const name of names.filter((name) => !plain.includes(name))) {
           composed++;
           const chord = Chord.get(name);
           expect(chroma(chord.notes), name).toEqual(chroma(notes));

@@ -78,9 +78,11 @@ type DetectOptions = {
  * returns `[]` if no chord matches or no note is valid.
  *
  * The first note is the bass, or the lowest note if every note has an octave.
- * Names over the bass come first, then inversions (`"CM/E"`), then chords
- * without their fifth (`"Cmaj7no5"`), then unusual readings (Em#5 for E G C),
- * then a chord type with tensions over the bass (`"Cm7b9"`).
+ * Names over the bass come first, then a chord type with one tension over the
+ * bass (`"Cm7b9"`), then inversions (`"CM/E"`), then a chord type with more
+ * tensions, or a diminished, sixth or augmented chord with a tension, over the
+ * bass (`"C7sus4#9b13"`, `"Edim7b13"` after `"C7b9/E"`), then chords without their fifth
+ * (`"Cmaj7no5"`), then unusual readings (Em#5 for E G C).
  * Among names with the same notes and root, the one whose intervals spell the
  * given notes comes first.
  *
@@ -97,8 +99,7 @@ type DetectOptions = {
  * (`C9(b13)`, since `9b13` has no fifth). Every note left must be one of
  * those tensions, and an altered tension can't be there with the natural one
  * of its degree (`b9` and `9`); chord types with an added tone (`7add6`)
- * aren't used. These readings go
- * last, so the names of chord types never move.
+ * aren't used. The names of chord types keep their order among themselves.
  *
  * Options: `assumePerfectFifth` names those chords without `no5`,
  * `missingFifth: false` leaves them out, `compose: false` leaves out chord
@@ -108,7 +109,7 @@ type DetectOptions = {
  * @example
  * Chord.detect(["D", "F#", "A", "C"]); // => ["D7"]
  * Chord.detect(["E4", "G4", "C5"]); // => ["CM/E", "Em#5"]
- * Chord.detect(["C", "Eb", "G", "Bb", "Db"]); // => ["Eb7add6/C", "Cm7b9"]
+ * Chord.detect(["C", "Eb", "G", "Bb", "Db"]); // => ["Cm7b9", "Eb7add6/C"]
  * Chord.detect(["C", "Eb", "G", "B", "D", "F#"]); // => ["CmM9#11"]
  * Chord.detect(["C", "E", "B"]); // => ["Cmaj7no5"]
  * Chord.detect(["C", "E", "B"], { assumePerfectFifth: true }); // => ["Cmaj7"]
@@ -185,8 +186,24 @@ function addPerfectFifth(chroma: string): string {
 // A reading without its perfect fifth goes after the inversions that have
 // every note, and before the unusual readings
 const NO_FIFTH = 0.4;
-// A chord type with tensions over the bass goes after every other reading
-const COMPOSED = 0.01;
+// A chord type with tensions over the bass: with one tension on a chord of one
+// root (Cm7b9) it goes before the inversions, since the bass is the root by
+// default; with more tensions (C7sus4#9b13), or on a chord that is usually an
+// inversion of another (see `isRootless`), after the inversions that have
+// every note (Fm11/C, C7b9/E), and before the readings without a fifth and the
+// unusual ones
+const COMPOSED_ONE = 0.6;
+const COMPOSED_MORE = 0.45;
+
+// Chords that are usually read as another chord's inversion or upper notes:
+// the diminished seventh (the 7b9 without its root: E G Bb Db C is C7b9/E),
+// sixth chords (C Eb G A is Am7b5/C) and augmented ones (C E G# is also E+/C)
+function isRootless(chordType: ChordType): boolean {
+  const ivls = simpleIntervals(chordType);
+  const has = (ivl: string) => ivls.includes(ivl);
+  const seventh = has("7M") || has("7m");
+  return has("7d") || has("5A") || (has("6M") && !seventh);
+}
 
 // The tensions a chord type can add, by semitones over the root: altered ones
 // are written bare (C7b9), natural ones in parentheses (C7(13)), as
@@ -232,10 +249,18 @@ function isComposable(chordType: ChordType): boolean {
 function composedName(
   mode: string,
   isExcluded: (chordType: ChordType) => boolean,
-): string | undefined {
+): { name: string; tensions: number; rootless: boolean } | undefined {
   const notes = parseInt(mode, 2);
   const size = (chordType: ChordType) => chordType.chroma.split("1").length - 1;
-  let best: { name: string; size: number; natural: number } | undefined;
+  let best:
+    | {
+        name: string;
+        size: number;
+        natural: number;
+        tensions: number;
+        rootless: boolean;
+      }
+    | undefined;
   for (const chordType of all()) {
     if (isExcluded(chordType) || !isComposable(chordType)) continue;
     const chroma = parseInt(chordType.chroma, 2);
@@ -246,6 +271,8 @@ function composedName(
       name: written(chordType.aliases[0], tensions),
       size: size(chordType),
       natural: tensions.natural.length,
+      tensions: tensions.all.length,
+      rootless: isRootless(chordType),
     };
     if (
       !best ||
@@ -255,7 +282,13 @@ function composedName(
       best = candidate;
     }
   }
-  return best?.name;
+  return (
+    best && {
+      name: best.name,
+      tensions: best.tensions,
+      rootless: best.rootless,
+    }
+  );
 }
 
 // A chord type and its tensions as `Chord.get` reads them: altered tensions
@@ -410,9 +443,16 @@ function findMatches(
       chordTypes.length === 0 &&
       withoutFifthCount === 0
     ) {
-      const name = composedName(mode, isExcluded);
-      if (name) {
-        found.push({ weight: COMPOSED * weight, name: `${tonic}${name}` });
+      const composed = composedName(mode, isExcluded);
+      if (composed) {
+        const reading =
+          composed.tensions === 1 && !composed.rootless
+            ? COMPOSED_ONE
+            : COMPOSED_MORE;
+        found.push({
+          weight: reading * weight,
+          name: `${tonic}${composed.name}`,
+        });
       }
     }
   });

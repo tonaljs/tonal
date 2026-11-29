@@ -53,7 +53,7 @@ When the notes over the bass have no chord type, they're named as a chord type p
 ```js
 Chord.detect(["C", "Eb", "G", "B", "D", "F#"]); // => ["CmM9#11"]
 Chord.detect(["C", "E", "G", "Bb", "F#", "A"]); // => ["C7#11(13)"]
-Chord.detect(["C", "Eb", "G", "Bb", "Db"]); // => ["Eb7add6/C", "Cm7b9"]
+Chord.detect(["C", "Eb", "G", "Bb", "Db"]); // => ["Cm7b9", "Eb7add6/C"]
 ```
 
 Names are ranked:
@@ -67,7 +67,12 @@ Chord.detect(["E", "G", "B", "C"]); // => ["Cmaj7/E", "Emb6"]
 Chord.detect(["C", "F", "Bb", "Eb"]); // => ["F7sus4/C", "Bbsus24/C", "Cquartal"]
 ```
 
-3. A chord type with tensions goes after every other name, so the names of listed chord types keep their order.
+3. A chord type with tensions over the bass (only over the bass) goes before the inversions when it has one tension, since the bass is the root by default, and after the inversions that have every note when it has more, or when its chord type is usually another chord's inversion or upper notes: a diminished seventh (C D Eb Gb A is `D7b9/C`, not `Cdim7(9)`), a sixth chord (C Eb F G A is `F9/C`) or an augmented one; the names of listed chord types keep their order among themselves:
+
+```js
+Chord.detect(["C", "Eb", "G", "Bb", "Db"]); // => ["Cm7b9", "Eb7add6/C"]
+Chord.detect(["C", "Eb", "F", "G", "Ab", "Bb"]).slice(0, 2); // => ["Fm11/C", "Abmaj13/C"]
+```
 4. Among names with the same notes over the same root, the one whose intervals spell the given notes goes first:
 
 ```js
