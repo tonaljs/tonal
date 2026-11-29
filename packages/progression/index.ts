@@ -147,8 +147,8 @@ export function toRomanNumerals(
 }
 
 export { find, fromPattern, patterns } from "./patterns";
-export { keys } from "./keys";
-export type { KeysOptions } from "./keys";
+export { keyAreas, keys } from "./keys";
+export type { KeyArea, KeyChord, KeysOptions } from "./keys";
 export type {
   FindOptions,
   Pattern,

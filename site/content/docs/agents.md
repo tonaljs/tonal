@@ -288,6 +288,20 @@ Progression.find(["Em7", "A7", "Dm7", "G7", "Cmaj7"], "ii–V–I"); // => [{ na
 Progression.fromPattern("POT", "Eb"); // => ["Ebmaj7", "C7", "Fm7", "Bb7"]
 ```
 
+`Progression.keys(chords)` gives the key of each chord ("C major", "G minor";
+`""` before the first chord): a secondary dominant keeps its key, a cadence
+elsewhere moves it, and the most common key is the song's. Pass the chords
+in time, `Progression.keys(Chart.chords(chart))`, and how long a chord lasts
+counts too (a held tonic more than a passing chord; a dominant never more).
+`Progression.keyAreas(chords)` gives the same reading as areas,
+`{ key, start, end }` (end exclusive), that overlap on a pivot chord, one in
+both keys:
+
+```js
+Progression.keys(["Cm7", "F7", "Bbmaj7", "Ebmaj7", "Am7b5", "D7", "Gm6"]); // => ["Bb major", "Bb major", "Bb major", "Bb major", "G minor", "G minor", "G minor"]
+Progression.keyAreas(["Cm7", "F7", "Bbmaj7", "Ebmaj7", "Am7b5", "D7", "Gm6"]); // => [{ key: "Bb major", start: 0, end: 4 }, { key: "G minor", start: 3, end: 7 }]
+```
+
 ## Chord charts
 
 `Chart.parse` reads a chart from text: bars between `|`, chords separated by

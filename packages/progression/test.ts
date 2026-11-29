@@ -2,7 +2,13 @@ import { get as getChord } from "@tonaljs/chord";
 import { all as allChordTypes, get as getChordType } from "@tonaljs/chord-type";
 import { majorKey } from "@tonaljs/key";
 import { describe, expect, test } from "vitest";
-import Progression, { find, fromPattern, keys, patterns } from "./index";
+import Progression, {
+  find,
+  fromPattern,
+  keyAreas,
+  keys,
+  patterns,
+} from "./index";
 
 const $ = (str: string) => str.split(" ");
 
@@ -382,6 +388,19 @@ describe("named progressions", () => {
   });
 });
 
+// chords in time, as Chart.chords gives them: bars of "|"-separated
+// symbols, a bar of 4/4 split equally among its chords
+const timed = (bars: string) =>
+  bars
+    .split("|")
+    .map((b) => b.trim().split(" ").filter(Boolean))
+    .filter((b) => b.length)
+    .flatMap((b, bar) =>
+      b.map((value) => ({ value, duration: [4 / b.length, 1], bar })),
+    ) as { value: string; duration: [number, number]; bar: number }[];
+const shortKeys = (ks: string[]) =>
+  ks.map((k) => k.replace(" major", "").replace(" minor", "m")).join(" ");
+
 describe("keys", () => {
   // the keys of a progression, short: "C" major, "Gm" minor
   const short = (chords: string, options?: { change?: number }) =>
@@ -432,5 +451,73 @@ describe("keys", () => {
     expect(keys([])).toEqual([]);
     expect(keys("Dm7 G7" as unknown as string[])).toEqual([]);
     expect(keys($("Xyz"))).toEqual([""]);
+  });
+  test("in time: a held chord weighs by its duration", () => {
+    const bars = "Bb6 | Bb6 | Bb6 | Bb6 | Fm7 Bb7 | Ebmaj7";
+    expect(shortKeys(keys(timed(bars)))).toBe("Bb Bb Bb Bb Eb Eb Eb");
+    // the symbols alone: the Bb6 is the V of Eb
+    expect(shortKeys(keys(timed(bars).map((c) => c.value)))).toBe(
+      "Eb Eb Eb Eb Eb Eb Eb",
+    );
+  });
+  test("in time: a long dominant is still a dominant", () => {
+    const bars =
+      "F7 | F7 | F7 | F7 | Bb7 | Bb7 | Bb7 | Bb7 | Eb7 | Eb7 | Eb7 | Eb7 | Abmaj7 | Abmaj7 | Bbm7 Eb7 | Abmaj7";
+    expect(new Set(keys(timed(bars)))).toEqual(new Set(["Ab major"]));
+  });
+  test("in time: without durations or bars, as symbols", () => {
+    const chords = $("Cm7 F7 Bbmaj7 Ebmaj7 Am7b5 D7 Gm6");
+    expect(keys(chords.map((value) => ({ value })))).toEqual(keys(chords));
+    expect(
+      keys(
+        chords.map((value) => ({
+          value,
+          duration: [0, 1] as [number, number],
+        })),
+      ),
+    ).toEqual(keys(chords));
+  });
+});
+
+describe("keyAreas", () => {
+  test("a pivot chord is in both areas", () => {
+    // Ebmaj7: IV of Bb, bVI of G minor
+    expect(keyAreas($("Cm7 F7 Bbmaj7 Ebmaj7 Am7b5 D7 Gm6"))).toEqual([
+      { key: "Bb major", start: 0, end: 4 },
+      { key: "G minor", start: 3, end: 7 },
+    ]);
+    // Em7: iii of C, ii of D
+    expect(keyAreas($("Cmaj7 Am7 Dm7 G7 Cmaj7 Em7 A7 Dmaj7"))).toEqual([
+      { key: "C major", start: 0, end: 6 },
+      { key: "D major", start: 5, end: 8 },
+    ]);
+  });
+  test("no pivot: straight into a cadence, or where a cadence lands", () => {
+    expect(keyAreas($("Bbmaj7 Abm7 Db7 Gbmaj7"))).toEqual([
+      { key: "Bb major", start: 0, end: 1 },
+      { key: "Gb major", start: 1, end: 4 },
+    ]);
+    // Bbmaj7, where the cadence lands, is III of G minor but not a pivot
+    expect(keyAreas($("Cm7 F7 Bbmaj7 Am7b5 D7 Gm6"))).toEqual([
+      { key: "Bb major", start: 0, end: 3 },
+      { key: "G minor", start: 3, end: 6 },
+    ]);
+  });
+  test("one key, in time, N.C. and invalid input", () => {
+    expect(keyAreas($("Dm7 G7 Cmaj7"))).toEqual([
+      { key: "C major", start: 0, end: 3 },
+    ]);
+    expect(keyAreas(timed("Bb6 | Bb6 | Bb6 | Bb6 | Fm7 Bb7 | Ebmaj7"))).toEqual(
+      [
+        { key: "Bb major", start: 0, end: 4 },
+        { key: "Eb major", start: 4, end: 7 },
+      ],
+    );
+    expect(keyAreas($("N.C. Dm7 G7 C N.C."))).toEqual([
+      { key: "C major", start: 1, end: 5 },
+    ]);
+    expect(keyAreas([])).toEqual([]);
+    expect(keyAreas($("Xyz"))).toEqual([]);
+    expect(keyAreas("Dm7 G7" as unknown as string[])).toEqual([]);
   });
 });

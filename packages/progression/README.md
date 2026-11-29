@@ -168,7 +168,7 @@ The option doesn't change the catalogue: each call says which one it uses.
 
 ### `Progression.keys`
 
-`keys(chords: string[], options?: { change?: number }) => string[]`
+`keys(chords: (string | { value, duration?, bar? })[], options?: { change?: number }) => string[]`
 
 The key of each chord of a progression: where it modulates, and where it only borrows. A secondary dominant keeps the key it's in; a cadence somewhere else moves.
 
@@ -179,7 +179,7 @@ Progression.keys(["Cm7", "F7", "Bbmaj7", "Ebmaj7", "Am7b5", "D7", "Gm6"]);
 // => ["Bb major", "Bb major", "Bb major", "Bb major", "G minor", "G minor", "G minor"]
 ```
 
-The most common key of a song is its reference key. To read a chart: `Progression.keys(Chart.chords(chart).map((c) => c.value))`.
+The chords are symbols, or chords in time as `Chart.chords(chart)` gives them (`{ value, duration, bar }`, a duration in quarter notes): then how long a chord lasts and where it falls in the bar count too. To read a chart: `Progression.keys(Chart.chords(chart))`. The most common key of a song is its reference key.
 
 The rules:
 
@@ -198,11 +198,36 @@ The rules:
    I7 and IV7 score as tonic and subdominant, as in the blues (a 12-bar blues in F reads all in F). The full table is in `keys.ts`.
 
 2. **Cadences.** A dominant resolving down a fifth to a major or minor chord adds 2 to the key it lands in, on the dominant, the landing and the ii before; not when the landing is a ii itself (a minor chord followed by its dominant).
-3. **Changing key costs `change`** (4 by default). The keys are the path through the chords with the highest total score, so one chord rarely moves the key and a cadence does. On a tie, a chord stays in the key before: a pivot chord belongs to the key it comes from.
-4. **Spelling.** A key is spelled as a chord on its tonic spells it (Gbmaj7 gives "Gb major"); otherwise with flats for majors (Db, Gb, Ab) and the usual minors (C#, F#, G#).
-5. A chord repeated right after itself counts once; a symbol that isn't a chord takes the key of the chord before (`""` before the first chord).
+3. **Time.** With durations, a chord's score is weighted by its duration against the song's median duration (at most 4 times): a tonic held for four bars counts more than a passing chord. A dominant's isn't: it's tension however long it lasts (four bars of F7 are still the V of Bb, not a key of F). A chord that isn't the first of its bar weighs 3/4. Symbols alone all weigh 1.
+4. **Changing key costs `change`** (4 by default). The keys are the path through the chords with the highest total score, so one chord rarely moves the key and a cadence does. On a tie, a chord stays in the key before: a pivot chord belongs to the key it comes from (`Progression.keyAreas` puts it in both).
+5. **Spelling.** A key is spelled as a chord on its tonic spells it (Gbmaj7 gives "Gb major"); otherwise with flats for majors (Db, Gb, Ab) and the usual minors (C#, F#, G#).
+6. A chord repeated right after itself counts once (with their durations added); a symbol that isn't a chord takes the key of the chord before (`""` before the first chord).
 
-It's a model of functional harmony. How often the most common key is the annotated key of a tune, on jazz data the scores weren't tuned on: 80% of 276 tunes of the Weimar Jazz Database (their chord changes), 83% of 110 recordings of JAAH (their chords as played). The scores were chosen on a corpus of 1,454 lead sheets of jazz standards, where it's the key written on the chart for 76% (82% of their 12-bar blues). On classical scores with expert analyses (the DCML corpora: Beethoven, Mozart, Chopin, Dvořák), the key of each chord is the expert's local key for 69% of the chords; there I7 is more often a V of IV. Its limits: modal tunes (there are no cadences to find); a ii–V to the IV reads as a move to the IV key, where some analyses keep the key (Cherokee's first bars, in Eb); a tonic held at the start counts once, so a cadence elsewhere right after can take it.
+It's a model of functional harmony. How often the most common key is the annotated key of a tune, on jazz data the scores and weights weren't chosen on:
+
+| Data                                                                          | Symbols | In time |
+| ----------------------------------------------------------------------------- | ------- | ------- |
+| Weimar Jazz Database, 276 tunes (their chord changes, each bar split equally) | 80%     | 84%     |
+| JAAH, 110 recordings (their chords as played)                                 | 83%     | 84.5%   |
+
+The scores and the time weights were chosen on a corpus of 1,454 lead sheets of jazz standards, where it's the key written on the chart for 76.5% of them as symbols and 78% in time (83% of their 12-bar blues), and checked against 16 songs analysed in Elliott's book. On classical scores with expert analyses (the DCML corpora: Beethoven, Mozart, Chopin, Dvořák), the key of each chord is the expert's local key for 69% of the chords (70% in time); there I7 is more often a V of IV. Its limits: modal tunes (there are no cadences to find); a ii–V to the IV reads as a move to the IV key, where some analyses keep the key (Cherokee's Fm7 Bb7 Ebmaj7, in Eb); as symbols, a tonic held at the start counts once, so a cadence elsewhere right after can take it.
+
+### `Progression.keyAreas`
+
+`keyAreas(chords: (string | { value, duration?, bar? })[], options?: { change?: number }) => { key: string, start: number, end: number }[]`
+
+The key areas of a progression, as `Progression.keys` reads them: each key with its chords, from `start` to `end` (exclusive). Where the music modulates through a pivot chord, a chord that belongs to both keys, the two areas overlap on it:
+
+```js
+Progression.keyAreas(["Cm7", "F7", "Bbmaj7", "Ebmaj7", "Am7b5", "D7", "Gm6"]);
+// => [{ key: "Bb major", start: 0, end: 4 }, { key: "G minor", start: 3, end: 7 }]
+// Ebmaj7 is the IV of Bb and the bVI of G minor
+Progression.keyAreas(["Bbmaj7", "Abm7", "Db7", "Gbmaj7"]);
+// => [{ key: "Bb major", start: 0, end: 1 }, { key: "Gb major", start: 1, end: 4 }]
+// straight into a cadence: no pivot
+```
+
+At each change of key, the chords next to it (walking back from the change, then forward) that score 2 or more in both keys (I, I7, V7, IV7, ii, iii, IV, vi in a major key; i, V7, iiø, bIII, iv, bVI in a minor key) are pivots, except a chord a cadence lands on, which belongs to its key. Jazz standards mostly modulate straight into a ii–V, so most areas don't overlap: in time, 5 of the 16 songs of the check above have pivots (Bbm7 in All the Things You Are, iv of F minor and ii of Ab; Cm7 and Ebmaj7 in Autumn Leaves; F7 in Honeysuckle Rose's bridge, I7 of F and V7 of Bb).
 
 ## References
 
