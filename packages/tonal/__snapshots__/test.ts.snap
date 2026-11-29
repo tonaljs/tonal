@@ -364,6 +364,7 @@ exports[`tonal > Modules exports functions 1`] = `
     "fraction",
     "fromBarBeat",
     "meter",
+    "metricWeight",
     "mul",
     "onsets",
     "sub",
