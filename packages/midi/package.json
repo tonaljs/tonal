@@ -1,6 +1,6 @@
 {
   "name": "@tonaljs/midi",
-  "version": "4.11.2",
+  "version": "4.11.3",
   "description": "Functions to work with midi numbers",
   "keywords": [
     "note",
@@ -17,7 +17,7 @@
   "types": "dist/index.d.ts",
   "sideEffects": false,
   "dependencies": {
-    "@tonaljs/pitch-note": "6.2.1"
+    "@tonaljs/pitch-note": "6.2.2"
   },
   "author": "danigb@gmail.com",
   "license": "MIT",

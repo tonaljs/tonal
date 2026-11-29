@@ -1,5 +1,15 @@
 # @tonaljs/time
 
+## 1.0.1
+
+### Patch Changes
+
+- d2ce858: Declare every package side-effect free (`"sideEffects": false`), so bundlers can leave out the modules an app doesn't use: `import { Note } from "tonal"` bundles to about 8 KB instead of 44 KB.
+- 0e796a2: Faster arithmetic on fractions: `add`, `sub`, `mul`, `div`, `compare`, `equal` and `toNumber` skip normalising inputs that are arrays of integers (1.2–1.6× faster each; sorting and slicing events about 2× faster). The results are the same as before.
+- Updated dependencies [d2ce858]
+  - @tonaljs/duration-value@4.9.3
+  - @tonaljs/time-signature@4.10.4
+
 ## 1.0.0
 
 ### Major Changes

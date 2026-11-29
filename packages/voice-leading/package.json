@@ -1,6 +1,6 @@
 {
   "name": "@tonaljs/voice-leading",
-  "version": "5.2.4",
+  "version": "5.2.5",
   "description": "Voice leading logic for transitions between voicings",
   "keywords": [
     "chord",
@@ -18,7 +18,7 @@
   "types": "dist/index.d.ts",
   "sideEffects": false,
   "dependencies": {
-    "@tonaljs/note": "4.14.0"
+    "@tonaljs/note": "4.14.1"
   },
   "author": "felix91@gmail.com",
   "license": "MIT",

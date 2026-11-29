@@ -1,5 +1,11 @@
 # @tonaljs/pattern
 
+## 1.0.1
+
+### Patch Changes
+
+- d2ce858: Declare every package side-effect free (`"sideEffects": false`), so bundlers can leave out the modules an app doesn't use: `import { Note } from "tonal"` bundles to about 8 KB instead of 44 KB.
+
 ## 1.0.0
 
 ### Major Changes

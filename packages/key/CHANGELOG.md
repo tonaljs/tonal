@@ -1,5 +1,24 @@
 # @tonaljs/key
 
+## 4.14.1
+
+### Patch Changes
+
+- d2ce858: Declare every package side-effect free (`"sideEffects": false`), so bundlers can leave out the modules an app doesn't use: `import { Note } from "tonal"` bundles to about 8 KB instead of 44 KB.
+- Updated dependencies [c0d0604]
+- Updated dependencies [1c21022]
+- Updated dependencies [cefcae9]
+- Updated dependencies [609b89a]
+- Updated dependencies [d2ce858]
+  - @tonaljs/chord@6.8.1
+  - @tonaljs/pitch-interval@6.4.2
+  - @tonaljs/progression@4.12.0
+  - @tonaljs/note@4.14.1
+  - @tonaljs/pitch-distance@5.1.4
+  - @tonaljs/pitch-note@6.2.2
+  - @tonaljs/roman-numeral@4.10.4
+  - @tonaljs/scale-type@4.10.3
+
 ## 4.14.0
 
 ### Minor Changes

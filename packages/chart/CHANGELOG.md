@@ -1,5 +1,21 @@
 # @tonaljs/chart
 
+## 1.2.0
+
+### Minor Changes
+
+- a331f10: `Chart.unroll` reads the form conventions of real lead sheets: an ending can start a section; `<D.C. al 2nd ending>` (1st, 2nd or 3rd, D.C. or D.S.; also `2nd End.`) plays that ending after the jump, and an ending written after its group is played by a jump to it; a `<Coda>` alone (no To Coda, no jump) is played once, after the last chorus; a `<Segno>` without a D.S. and a `<Fine>` without any jump are only signs. They change charts that were problems before, and two readings that were wrong: a second ending that starts a section is no longer skipped.
+
+### Patch Changes
+
+- d7732c7: `Chart.unroll` plays two forms of real lead sheets that unrolled to `[]` with no problem: a `:|` after a group of endings without its own `|:` (`|1 C :|2 D || E :|`) goes back to the bar after the group, not into it; and a jump al 1st ending plays the first ending and goes on past the group. 96 of 98 charts that played nothing in 13,870 lead sheets now play.
+- d2ce858: Declare every package side-effect free (`"sideEffects": false`), so bundlers can leave out the modules an app doesn't use: `import { Note } from "tonal"` bundles to about 8 KB instead of 44 KB.
+- Updated dependencies [c0d0604]
+- Updated dependencies [d2ce858]
+- Updated dependencies [0e796a2]
+  - @tonaljs/chord@6.8.1
+  - @tonaljs/time@1.0.1
+
 ## 1.1.1
 
 ### Patch Changes

@@ -1,6 +1,6 @@
 {
   "name": "@tonaljs/pitch-note",
-  "version": "6.2.1",
+  "version": "6.2.2",
   "description": "Parse intervals in shorthand notation",
   "keywords": [
     "note",
@@ -10,7 +10,7 @@
     "shorthand notation"
   ],
   "dependencies": {
-    "@tonaljs/pitch": "5.0.4"
+    "@tonaljs/pitch": "5.0.5"
   },
   "main": "dist/index.js",
   "module": "dist/index.mjs",

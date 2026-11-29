@@ -1,5 +1,20 @@
 # @tonaljs/modules
 
+## 4.8.29
+
+### Patch Changes
+
+- d2ce858: Declare every package side-effect free (`"sideEffects": false`), so bundlers can leave out the modules an app doesn't use: `import { Note } from "tonal"` bundles to about 8 KB instead of 44 KB.
+- Updated dependencies [a331f10]
+- Updated dependencies [d7732c7]
+- Updated dependencies [e159d9d]
+- Updated dependencies [0e35322]
+- Updated dependencies [cefcae9]
+- Updated dependencies [609b89a]
+- Updated dependencies [d2ce858]
+- Updated dependencies [b026e8f]
+  - tonal@6.19.0
+
 ## 4.8.28
 
 ### Patch Changes
