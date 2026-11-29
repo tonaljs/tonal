@@ -11,21 +11,22 @@
 // them into links to the site page of that package, or to the file on GitHub.
 //
 // A page can list `apps` (slugs of site/lib/apps.json): the page starts with a
-// link to try them.
+// link to try them. A page of an integration has `"folder": "integrations"`:
+// its README is in integrations/<readme>/ instead of packages/<readme>/.
 import { mkdirSync, readFileSync, writeFileSync } from "node:fs";
 import { dirname, join } from "node:path";
 import { fileURLToPath } from "node:url";
 
 const scripts = dirname(fileURLToPath(import.meta.url));
 const site = join(scripts, "..");
-const packages = join(site, "..", "packages");
+const repo = join(site, "..");
 const content = join(site, "content", "docs");
 const pages = JSON.parse(
   readFileSync(join(scripts, "docs-from-readmes.json"), "utf8"),
 );
 const apps = JSON.parse(readFileSync(join(site, "lib", "apps.json"), "utf8"));
 
-const GITHUB = "https://github.com/tonaljs/tonal/blob/main/packages";
+const GITHUB = "https://github.com/tonaljs/tonal/blob/main";
 
 // the site url of each documented package: the first page of its README
 const packageUrls = new Map();
@@ -37,7 +38,7 @@ for (const { page, readme } of pages) {
 
 // `](/packages/name#hash)` and `](../name#hash)` to the package page,
 // `](./file)` to the file on GitHub. Other links are kept.
-function siteLinks(line, folder) {
+function siteLinks(line, dir) {
   return line
     .replace(
       /\]\((?:\/packages\/|\.\.\/)([\w-]+)\/?(#[^)]*)?\)/g,
@@ -48,7 +49,7 @@ function siteLinks(line, folder) {
     )
     .replace(
       /\]\(\.\/([^)]+)\)/g,
-      (_, file) => `](${GITHUB}/${folder}/${file})`,
+      (_, file) => `](${GITHUB}/${dir}/${file})`,
     );
 }
 
@@ -65,7 +66,8 @@ function tryApps(slugs = []) {
 const NPM_ONLY_SECTIONS = /^(usage|install|installation)$/i;
 
 function pageFromReadme(readme, page) {
-  const { readme: folder, title, description } = page;
+  const { readme: name, title, description } = page;
+  const dir = `${page.folder ?? "packages"}/${name}`;
   const body = [];
   const intro = tryApps(page.apps);
   let skipping = false;
@@ -88,18 +90,18 @@ function pageFromReadme(readme, page) {
       if (h2) skipping = NPM_ONLY_SECTIONS.test(h2[1].trim());
     }
     if (line.trim()) started = true;
-    if (!skipping) body.push(inCode ? line : siteLinks(line, folder));
+    if (!skipping) body.push(inCode ? line : siteLinks(line, dir));
   }
 
   const frontmatter = [
     "---",
-    `# generated from packages/${folder}/README.md by site/scripts/docs-from-readmes.mjs`,
+    `# generated from ${dir}/README.md by site/scripts/docs-from-readmes.mjs`,
     "# don't edit this file: edit the README",
     `title: ${title}`,
   ];
   if (description) frontmatter.push(`description: ${description}`);
   // the npm badge of the page: the package is the README folder
-  frontmatter.push(`package: ${folder}`, "---");
+  frontmatter.push(`package: ${name}`, "---");
   const content = [intro.join("\n"), body.join("\n").trim()]
     .filter(Boolean)
     .join("\n\n");
@@ -107,7 +109,8 @@ function pageFromReadme(readme, page) {
 }
 
 for (const page of pages) {
-  const readme = readFileSync(join(packages, page.readme, "README.md"), "utf8");
+  const folder = page.folder ?? "packages";
+  const readme = readFileSync(join(repo, folder, page.readme, "README.md"), "utf8");
   const target = join(content, page.page);
   mkdirSync(dirname(target), { recursive: true });
   writeFileSync(target, pageFromReadme(readme, page));

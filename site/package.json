@@ -16,6 +16,7 @@
     "deploy:build": "npm run build"
   },
   "dependencies": {
+    "@tonaljs/ireal": "0.1.0",
     "fumadocs-core": "16.19.3",
     "fumadocs-mdx": "15.6.2",
     "fumadocs-ui": "16.19.3",
@@ -25,7 +26,7 @@
     "react": "^19.3.1",
     "react-dom": "^19.3.1",
     "smplr": "1.2.1",
-    "tonal": "6.18.0",
+    "tonal": "6.19.0",
     "zod": "^4.6.7"
   },
   "devDependencies": {

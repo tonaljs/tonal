@@ -130,3 +130,15 @@ npm i @tonaljs/note
 import { transpose } from "@tonaljs/note";
 transpose("A4", "P5");
 ```
+
+## Integrations
+
+Integrations read external formats into tonal's data. They aren't part of
+`tonal` (nor its browser build): install the ones you need beside it.
+
+- [@tonaljs/ireal](/docs/integrations/ireal): iReal Pro links (`irealb://`)
+  as playlists of songs, with a `Chart` each.
+
+```bash
+npm i tonal @tonaljs/ireal
+```
