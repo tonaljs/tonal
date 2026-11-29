@@ -55,8 +55,8 @@ Any other field is kept by every function, so an event carries what it needs (`v
 | ------- | ------------------------------------- | ---------------------------------------------------------- |
 | `staff` | number, from 1                        | The staff of a score it's written on                       |
 | `voice` | number, from 1                        | Its voice: a layer of notation, which can hold chords      |
-| `tie`   | `"start"`, `"continue"` or `"end"`    | A tied segment, before `mergeTies` joins it                |
-| `grace` | `"before"` or `"after"`               | A grace note (duration 0), played before or after its note |
+| `tie`   | `"start"`, `"continue"` or `"stop"`   | A tied segment, before `mergeTies` joins it                |
+| `grace` | `true`                                | A grace note (duration 0)                                  |
 
 Positions and durations are returned as `[n, d]` fractions; inputs also take exact numbers (`1.5`) and strings (`"1/3"`). Events that aren't valid (no start, or a negative duration) are left out. Every function returns a new list and never changes the events it's given.
 
@@ -138,12 +138,12 @@ To split a list by a field, use `Map.groupBy(events, (e) => e.voice)` (or `Objec
 
 ### `Events.mergeTies(events)`
 
-Tied segments joined into one event. A segment with `tie: "start"` or `"continue"` is joined to the next event of the same `value` that starts where it ends and has `tie: "continue"` or `"end"`. The joined event has the first segment's fields and no `tie`. A tie with no partner (the next note is another pitch, or there's a gap) stays as written:
+Tied segments joined into one event. A segment with `tie: "start"` or `"continue"` is joined to the next event of the same `value` that starts where it ends and has `tie: "continue"` or `"stop"`. The joined event has the first segment's fields and no `tie`. A tie with no partner (the next note is another pitch, or there's a gap) stays as written:
 
 ```js
 Events.mergeTies([
   { value: "C4", start: [3, 1], duration: [1, 1], tie: "start" },
-  { value: "C4", start: [4, 1], duration: [2, 1], tie: "end" },
+  { value: "C4", start: [4, 1], duration: [2, 1], tie: "stop" },
   { value: "D4", start: [6, 1], duration: [2, 1] },
 ]);
 // => [

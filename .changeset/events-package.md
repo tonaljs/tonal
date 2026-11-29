@@ -7,7 +7,7 @@ A new package, `@tonaljs/events` (`Events` in `tonal`): functions over lists of 
 
 - `end`, `sort`, `inRange(events, start, end)` (what starts in the half-open range) and `soundingAt(events, position)`.
 - `shift`, `slice` (moved to 0 and cut at the end) and `merge` (several voices as one, sorted by start, stable).
-- `mergeTies`: tied segments (`tie: "start" | "continue" | "end"`) joined into one event; a tie with no partner stays as written.
+- `mergeTies`: tied segments (`tie: "start" | "continue" | "stop"`) joined into one event; a tie with no partner stays as written.
 - `byChord(events, chords)`: one span per chord (from `Chart.chords`), with the events that start under it and their `at`.
 - `unroll(events, chart, options)`: a melody written over a chart's bars, played on its form (repeats, endings, jumps, choruses), the counterpart of `Chart.chords`. A lead sheet is a chart and a list of events.
 

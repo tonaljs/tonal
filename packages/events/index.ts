@@ -213,7 +213,7 @@ export function merge<E extends Timed>(...lists: E[][]): E[] {
 /**
  * Join tied segments into one event. A segment with `tie: "start"` (or
  * `"continue"`) is joined to the next event with the same `value` that starts
- * where it ends, if that event has `tie: "continue"` or `"end"`; the joined
+ * where it ends, if that event has `tie: "continue"` or `"stop"`; the joined
  * event has the first segment's fields, the whole duration and no `tie`. A
  * tie with no partner (the next note is another pitch, or there's a gap) is
  * kept as written, with its `tie`. The result is sorted by start.
@@ -223,7 +223,7 @@ export function merge<E extends Timed>(...lists: E[][]): E[] {
  * @example
  * Events.mergeTies([
  *   { value: "C4", start: [3, 1], duration: [1, 1], tie: "start" },
- *   { value: "C4", start: [4, 1], duration: [2, 1], tie: "end" },
+ *   { value: "C4", start: [4, 1], duration: [2, 1], tie: "stop" },
  *   { value: "D4", start: [6, 1], duration: [2, 1] },
  * ])
  * // => [
@@ -238,7 +238,7 @@ export function mergeTies<E extends Timed & { value?: unknown; tie?: string }>(
   const used = new Set<number>();
   const result: E[] = [];
   const tiesOn = (e: E) => e.tie === "start" || e.tie === "continue";
-  const takesTie = (e: E) => e.tie === "continue" || e.tie === "end";
+  const takesTie = (e: E) => e.tie === "continue" || e.tie === "stop";
   for (let i = 0; i < sorted.length; i++) {
     if (used.has(i)) continue;
     const first = sorted[i];

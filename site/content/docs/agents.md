@@ -527,11 +527,11 @@ Events.inRange(melody, 0, 2); // F4
 ```
 
 `Events.shift`, `slice` and `merge` move, cut and join lists; `mergeTies` joins
-segments marked `tie: "start" | "continue" | "end"`. A melody written over a
+segments marked `tie: "start" | "continue" | "stop"`. A melody written over a
 chart's bars (start counted through the written bars) is played on the form
 with `Events.unroll(melody, chart, options)`, the counterpart of
 `Chart.chords(chart, options)`: together they're a lead sheet. Reserved fields:
-`staff` and `voice` (numbers from 1), `tie`, `grace` (`"before" | "after"`,
+`staff` and `voice` (numbers from 1), `tie`, `grace` (`true`,
 duration 0).
 
 A rhythm pattern is an array of 0s and 1s, one per step, read as a loop.

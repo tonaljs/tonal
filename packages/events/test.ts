@@ -45,7 +45,7 @@ describe("@tonaljs/events", () => {
     const events = [
       ev("C4", [0, 1], [2, 1]),
       ev("E4", [2, 1], [2, 1]),
-      ev("G4", [4, 1], [0, 1], { grace: "before" }),
+      ev("G4", [4, 1], [0, 1], { grace: true }),
       ev("A4", [4, 1], [1, 1]),
     ];
     test("takes what starts in [start, end)", () => {
@@ -146,7 +146,7 @@ describe("@tonaljs/events", () => {
         Events.mergeTies([
           ev("C4", [3, 1], [1, 1], { tie: "start", staff: 1 }),
           ev("C4", [4, 1], [4, 1], { tie: "continue" }),
-          ev("C4", [8, 1], [1, 2], { tie: "end" }),
+          ev("C4", [8, 1], [1, 2], { tie: "stop" }),
           ev("D4", [17, 2], [1, 2]),
         ]),
       ).toEqual([
@@ -164,7 +164,7 @@ describe("@tonaljs/events", () => {
       // a gap
       const gap = [
         ev("C4", [0, 1], [1, 1], { tie: "start" }),
-        ev("C4", [2, 1], [1, 1], { tie: "end" }),
+        ev("C4", [2, 1], [1, 1], { tie: "stop" }),
       ];
       expect(Events.mergeTies(gap)).toEqual(gap);
       // the end of a chain with no partner stays open
@@ -180,8 +180,8 @@ describe("@tonaljs/events", () => {
         Events.mergeTies([
           ev("C4", [0, 1], [2, 1], { tie: "start" }),
           ev("E4", [0, 1], [2, 1], { tie: "start" }),
-          ev("E4", [2, 1], [1, 1], { tie: "end" }),
-          ev("C4", [2, 1], [1, 1], { tie: "end" }),
+          ev("E4", [2, 1], [1, 1], { tie: "stop" }),
+          ev("C4", [2, 1], [1, 1], { tie: "stop" }),
           ev("G4", [2, 1], [1, 1]),
         ]),
       ).toEqual([
