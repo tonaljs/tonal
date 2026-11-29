@@ -7,6 +7,10 @@ import * as Chord from "./index";
 const $ = (str: string) => str.split(" ");
 
 describe("tonal-chord", () => {
+  test("maj#11 is the major seventh sharp eleventh, as charts write it", () => {
+    expect(Chord.get("Cmaj#11").notes).toEqual(["C", "E", "G", "B", "F#"]);
+    expect(Chord.get("Bbmaj#11/D").notes).toEqual(["D", "F", "A", "E", "Bb"]);
+  });
   test("tokenize", () => {
     expect(Chord.tokenize("Cmaj7")).toEqual(["C", "maj7", ""]);
     expect(Chord.tokenize("c7")).toEqual(["C", "7", ""]);
