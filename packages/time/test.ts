@@ -389,6 +389,106 @@ describe("@tonaljs/time", () => {
     });
   });
 
+  describe("metricWeight", () => {
+    const weights = (ts: string, step: Time.TimeValue, count: number) =>
+      Array.from({ length: count }, (_, i) =>
+        Time.metricWeight(Time.mul(step, i) as Time.Fraction, ts),
+      );
+
+    test("simple meters", () => {
+      expect(weights("4/4", [1, 2], 8)).toEqual([
+        1,
+        1 / 8,
+        1 / 4,
+        1 / 8,
+        1 / 2,
+        1 / 8,
+        1 / 4,
+        1 / 8,
+      ]);
+      expect(weights("3/4", [1, 2], 6)).toEqual([
+        1,
+        1 / 4,
+        1 / 2,
+        1 / 4,
+        1 / 2,
+        1 / 4,
+      ]);
+      expect(weights("2/4", [1, 4], 4)).toEqual([1, 1 / 8, 1 / 4, 1 / 8]);
+      expect(weights("2/2", 1, 4)).toEqual([1, 1 / 4, 1 / 2, 1 / 4]);
+      expect(weights("8/4", 1, 8)).toEqual([
+        1,
+        1 / 8,
+        1 / 4,
+        1 / 8,
+        1 / 2,
+        1 / 8,
+        1 / 4,
+        1 / 8,
+      ]);
+      expect(weights("6/4", 1, 6)).toEqual([
+        1,
+        1 / 4,
+        1 / 4,
+        1 / 2,
+        1 / 4,
+        1 / 4,
+      ]);
+    });
+
+    test("compound meters", () => {
+      expect(weights("6/8", [1, 2], 6)).toEqual([
+        1,
+        1 / 4,
+        1 / 4,
+        1 / 2,
+        1 / 4,
+        1 / 4,
+      ]);
+      expect(weights("12/8", [3, 2], 4)).toEqual([1, 1 / 4, 1 / 2, 1 / 4]);
+      expect(weights("3/8", [1, 2], 3)).toEqual([1, 1 / 2, 1 / 2]);
+      expect(Time.metricWeight([1, 4], "6/8")).toBe(1 / 8);
+    });
+
+    test("additive and other meters", () => {
+      expect(weights("2+2+3/8", [1, 2], 7)).toEqual([
+        1,
+        1 / 4,
+        1 / 2,
+        1 / 4,
+        1 / 2,
+        1 / 4,
+        1 / 4,
+      ]);
+      expect(weights("7/8", [1, 2], 7)).toEqual([
+        1, 0.5, 0.5, 0.5, 0.5, 0.5, 0.5,
+      ]);
+      expect(weights("5/4", 1, 5)).toEqual([1, 0.5, 0.5, 0.5, 0.5]);
+    });
+
+    test("triplets and finer", () => {
+      expect(weights("4/4", [1, 3], 3)).toEqual([1, 1 / 8, 1 / 8]);
+      expect(Time.metricWeight([1, 4], "4/4")).toBe(1 / 16);
+      expect(Time.metricWeight([1, 8], "4/4")).toBe(1 / 32);
+      expect(Time.metricWeight([1, 6], "4/4")).toBe(1 / 16);
+      expect(Time.metricWeight([1, 5], "4/4")).toBe(1 / 8);
+    });
+
+    test("in its bar", () => {
+      expect(Time.metricWeight(6, "4/4")).toBe(0.5);
+      expect(Time.metricWeight(8, "4/4")).toBe(1);
+      expect(Time.metricWeight(-1, "4/4")).toBe(1 / 4);
+      expect(Time.metricWeight("9/2", "6/8")).toBe(0.5);
+      expect(Time.metricWeight(1, Time.meter("2+2+3/8"))).toBe(0.5);
+    });
+
+    test("invalid", () => {
+      expect(Time.metricWeight(0.1, "4/4")).toBeNull();
+      expect(Time.metricWeight("x", "4/4")).toBeNull();
+      expect(Time.metricWeight(0, "x" as never)).toBeNull();
+    });
+  });
+
   describe("onsets", () => {
     test("rhythm patterns to positions", () => {
       expect(Time.onsets(euclid(8, 3), [1, 2])).toEqual([

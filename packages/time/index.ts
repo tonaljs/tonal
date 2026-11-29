@@ -436,6 +436,99 @@ export function toBarBeat(
 }
 
 /**
+ * Get the metric weight of a position in a meter: 1 on the downbeat, and
+ * half for each level below it, so a stronger place has a larger weight. The
+ * levels come from the meter's pulses (see `Time.meter`):
+ *
+ * - the bar, then its halves when it has an even number of equal pulses,
+ *   more than two (and their halves, while they have an even number too): in
+ *   4/4 the third beat is 1/2, the second and fourth 1/4;
+ * - the pulses: in 3/4 the second and third beats are 1/2; in 6/8 the second
+ *   dotted quarter is 1/2; in 2+2+3/8 the second and third groups are 1/2;
+ * - inside a pulse, its beats (in 6/8 the eighths are 1/4), then halves of
+ *   halves (in 4/4 an eighth off the beat is 1/8, a sixteenth 1/16), or the
+ *   parts of a tuplet: thirds for a triplet (in 4/4 a triplet eighth off the
+ *   beat is 1/8, the level of the eighths).
+ *
+ * These are the weights music21 gives as beat strength, except that it puts
+ * triplets and what's finer at its lowest level. The position is taken in its
+ * bar, so a position from the start of a piece in one meter works too. It
+ * returns `null` if the position or the meter aren't valid.
+ *
+ * @param position - a position in the bar, or from the start, in quarter notes
+ * @param timeSignature - the meter, like "4/4" or "2+2+3/8"
+ * @returns the weight, from 1 (the downbeat) down, or `null`
+ * @example
+ * Time.metricWeight(0, "4/4") // => 1
+ * Time.metricWeight(2, "4/4") // => 0.5
+ * Time.metricWeight([1, 2], "4/4") // => 0.125
+ * Time.metricWeight([3, 2], "6/8") // => 0.5
+ * Time.metricWeight(1, "6/8") // => 0.25
+ */
+export function metricWeight(
+  position: TimeValue,
+  timeSignature: TimeSignatureLiteral | Meter,
+): number | null {
+  const m = meter(timeSignature);
+  const pos = frac(position);
+  if (m.empty || !pos || !m.pulses.length) return null;
+  // the position in its bar
+  const bars = div(pos, m.bar);
+  if (!bars) return null;
+  let x = sub(pos, mul(Math.floor(bars[0] / bars[1]), m.bar) ?? NaN);
+  if (!x) return null;
+  if (x[0] === 0) return 1;
+  let level = 0;
+  // halves of the bar (and of its halves) with an even number of equal
+  // pulses, more than two: groups of n/2, n/4… pulses
+  const n = m.pulses.length;
+  const equal = m.pulses.every((p) => equal2(p, m.pulses[0]));
+  for (let size = n; equal && size % 2 === 0 && size > 2;) {
+    size /= 2;
+    level++;
+    const group = mul(size, m.pulses[0]);
+    if (group && isWhole(div(x, group))) return weight(level);
+  }
+  // the pulses (a bar of one pulse is that pulse)
+  if (n > 1) level++;
+  let start: Fraction = [0, 1];
+  let span = m.pulses[0];
+  for (const pulse of m.pulses) {
+    const end = add(start, pulse) as Fraction;
+    if (compare(x, end) < 0) {
+      span = pulse;
+      break;
+    }
+    start = end;
+  }
+  if (equal2(x, start)) return weight(level);
+  x = sub(x, start) as Fraction;
+  // inside the pulse: split the span by a prime until the position starts one
+  for (let i = 0; i < 64; i++) {
+    level++;
+    const beats = div(span, m.beat) as Fraction;
+    const split =
+      beats[1] === 1 && beats[0] > 1
+        ? smallestPrime(beats[0])
+        : smallestPrime((div(x, span) as Fraction)[1]);
+    span = div(span, split) as Fraction;
+    const steps = div(x, span) as Fraction;
+    if (steps[1] === 1) return weight(level);
+    x = sub(x, mul(Math.floor(steps[0] / steps[1]), span) ?? NaN) as Fraction;
+  }
+  return null;
+}
+
+const weight = (level: number) => 2 ** -level;
+const isWhole = (value: Fraction | null) => !!value && value[1] === 1;
+const equal2 = (a: Fraction, b: Fraction) => a[0] === b[0] && a[1] === b[1];
+
+function smallestPrime(n: number): number {
+  for (let p = 2; p * p <= n; p++) if (n % p === 0) return p;
+  return n;
+}
+
+/**
  * Get the positions of the onsets of a rhythm pattern (an array of 0s and
  * 1s, like `RhythmPattern` makes), with each step lasting `step` quarter
  * notes, from `start` (0 by default). It returns `[]` if the pattern isn't
