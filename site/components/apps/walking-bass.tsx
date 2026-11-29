@@ -15,6 +15,7 @@ import {
   walkingBass,
 } from "@/lib/walking-bass";
 import { Chip, show, Toggle, TONICS } from "./controls";
+import { IRealImport } from "./ireal-import";
 import { PianoRoll, type RollChord } from "./piano-roll";
 
 const EXAMPLES: { title: string; chart: string; key: string }[] = [
@@ -246,6 +247,13 @@ export function WalkingBass() {
             </Chip>
           ))}
         </div>
+        <IRealImport
+          onSong={(song) => {
+            setText(song.chart);
+            if (song.keyName) set({ key: song.keyName });
+            setSelected(null);
+          }}
+        />
         <label className="flex flex-col gap-1">
           <span className="font-medium">Chart</span>
           <textarea

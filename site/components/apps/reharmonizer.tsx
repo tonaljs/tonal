@@ -8,6 +8,7 @@ import { audioTime } from "@/lib/piano";
 import { voice } from "@/lib/voice";
 import { Chip, PianoMessage, show, TONICS } from "./controls";
 import { usePiano } from "./use-piano";
+import { IRealImport } from "./ireal-import";
 
 type Reading = ReturnType<typeof Key.analyzeChord>[number];
 type Kind = ReturnType<typeof Key.substitutes>[number]["kind"];
@@ -468,6 +469,7 @@ export function Reharmonizer() {
             </Chip>
           ))}
         </div>
+        <IRealImport onSong={(song) => loadChart(song.chart)} />
       </div>
 
       <div className="flex flex-wrap items-end gap-x-6 gap-y-3 text-sm">

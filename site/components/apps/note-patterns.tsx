@@ -23,6 +23,7 @@ import {
 } from "./controls";
 import { PianoRoll, PianoRollLegend } from "./piano-roll";
 import { usePiano } from "./use-piano";
+import { IRealImport } from "./ireal-import";
 
 // JSON for the code panel, with a space after the commas between numbers too
 const show = (value: unknown) => showJson(value).replace(/,(?=[-\d[])/g, ", ");
@@ -553,6 +554,14 @@ export function NotePatterns() {
             </Chip>
           ))}
         </div>
+        <IRealImport
+          onSong={(song) => {
+            setText(song.chart);
+            const tonic = Note.get(song.keyName.split(" ")[0] ?? "");
+            if (!tonic.empty) setKey(tonic.pc);
+            setSelected(null);
+          }}
+        />
       </div>
 
       <div className="flex flex-wrap gap-2 text-sm">
