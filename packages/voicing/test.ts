@@ -340,6 +340,28 @@ describe("a bass part on slash chords", () => {
     }
   });
 
+  test("a sixth chord over its 3rd or 5th, on any root", () => {
+    // the 13 of a 6 chord is its 6: not added again as a tension
+    for (const root of ["C", "D", "F", "G", "Bb"]) {
+      for (const type of ["6", "m6"]) {
+        for (const bass of ["3", "b3", "5"]) {
+          const note = Chord.noteOf(root + type, bass);
+          if (!note || !Chord.get(root + type).notes.includes(note)) continue;
+          const voicing = Voicing.get(`${root}${type}/${note}`, {
+            bass: "root",
+            voices: 4,
+            extensions: "available",
+          });
+          expect(voicing.length).toBe(5);
+          expect(Note.pitchClass(voicing[0])).toBe(note);
+        }
+      }
+    }
+    expect(
+      Voicing.get("G6/D", { bass: "root", voices: 4, extensions: "available" }),
+    ).toEqual(["D2", "B3", "D4", "E4", "G4"]);
+  });
+
   test("a progression with slash chords", () => {
     const options = {
       voices: 4,
