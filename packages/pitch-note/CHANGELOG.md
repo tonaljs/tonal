@@ -1,5 +1,13 @@
 # @tonaljs/pitch-note
 
+## 6.2.2
+
+### Patch Changes
+
+- d2ce858: Declare every package side-effect free (`"sideEffects": false`), so bundlers can leave out the modules an app doesn't use: `import { Note } from "tonal"` bundles to about 8 KB instead of 44 KB.
+- Updated dependencies [d2ce858]
+  - @tonaljs/pitch@5.0.5
+
 ## 6.2.1
 
 ### Patch Changes

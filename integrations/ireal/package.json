@@ -1,6 +1,6 @@
 {
   "name": "@tonaljs/ireal",
-  "version": "0.0.0",
+  "version": "0.1.0",
   "description": "Read iReal Pro links (irealb:// and irealbook://) as playlists of songs with a tonal Chart each",
   "keywords": [
     "ireal",
@@ -19,8 +19,8 @@
   "types": "dist/index.d.ts",
   "sideEffects": false,
   "dependencies": {
-    "@tonaljs/chart": "1.1.1",
-    "@tonaljs/chord": "6.8.0"
+    "@tonaljs/chart": "1.2.0",
+    "@tonaljs/chord": "6.8.1"
   },
   "author": "danigb@gmail.com",
   "license": "MIT",

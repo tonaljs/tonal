@@ -1,5 +1,28 @@
 # @tonaljs/scale
 
+## 4.17.1
+
+### Patch Changes
+
+- 0e35322: `Chord.detect` names notes that have no chord type as a chord type plus tensions, the way `Chord.get` reads them: C Eb G B D F# is `CmM9#11`, C E G Bb F# A is `C7#11(13)`, and the 9 b13 chord with its fifth is `C9(b13)`. With one tension they go before the inversions (C Eb G Bb Db is `Cm7b9` first, then `Eb7add6/C`), with more, or on a diminished, sixth or augmented chord, after the inversions that have every note (`Fm11/C` before `C7sus4#9b13`, `D7b9/C` before `Cdim7(9)`); the names of chord types keep their order among themselves; `compose: false` leaves them out.
+
+  `Scale.chords` keeps naming chords by listed chord types only.
+
+- d2ce858: Declare every package side-effect free (`"sideEffects": false`), so bundlers can leave out the modules an app doesn't use: `import { Note } from "tonal"` bundles to about 8 KB instead of 44 KB.
+- Updated dependencies [e159d9d]
+- Updated dependencies [0e35322]
+- Updated dependencies [c0d0604]
+- Updated dependencies [d2ce858]
+  - @tonaljs/chord-type@5.4.3
+  - @tonaljs/chord-detect@4.12.0
+  - @tonaljs/chord@6.8.1
+  - @tonaljs/collection@4.9.4
+  - @tonaljs/note@4.14.1
+  - @tonaljs/pcset@4.10.9
+  - @tonaljs/pitch-distance@5.1.4
+  - @tonaljs/pitch-note@6.2.2
+  - @tonaljs/scale-type@4.10.3
+
 ## 4.17.0
 
 ### Minor Changes

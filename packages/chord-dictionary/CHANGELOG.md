@@ -1,5 +1,14 @@
 # @tonaljs/chord-dictionary
 
+## 4.8.17
+
+### Patch Changes
+
+- d2ce858: Declare every package side-effect free (`"sideEffects": false`), so bundlers can leave out the modules an app doesn't use: `import { Note } from "tonal"` bundles to about 8 KB instead of 44 KB.
+- Updated dependencies [e159d9d]
+- Updated dependencies [d2ce858]
+  - @tonaljs/chord-type@5.4.3
+
 ## 4.8.16
 
 ### Patch Changes

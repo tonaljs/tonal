@@ -1,6 +1,6 @@
 {
   "name": "@tonaljs/scale-type",
-  "version": "4.10.2",
+  "version": "4.10.3",
   "description": "A dictionary of musical scales",
   "keywords": [
     "scale",
@@ -17,7 +17,7 @@
   "types": "dist/index.d.ts",
   "sideEffects": false,
   "dependencies": {
-    "@tonaljs/pcset": "4.10.8"
+    "@tonaljs/pcset": "4.10.9"
   },
   "author": "danigb@gmail.com",
   "license": "MIT",

@@ -1,5 +1,13 @@
 # @tonaljs/voice-leading
 
+## 5.2.5
+
+### Patch Changes
+
+- d2ce858: Declare every package side-effect free (`"sideEffects": false`), so bundlers can leave out the modules an app doesn't use: `import { Note } from "tonal"` bundles to about 8 KB instead of 44 KB.
+- Updated dependencies [d2ce858]
+  - @tonaljs/note@4.14.1
+
 ## 5.2.4
 
 ### Patch Changes

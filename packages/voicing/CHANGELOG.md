@@ -1,5 +1,21 @@
 # @tonaljs/voicing
 
+## 5.4.4
+
+### Patch Changes
+
+- d2ce858: Declare every package side-effect free (`"sideEffects": false`), so bundlers can leave out the modules an app doesn't use: `import { Note } from "tonal"` bundles to about 8 KB instead of 44 KB.
+- b026e8f: `extensions: "available"` no longer adds the 13 to a 6 chord (it's the 6): with `bass: "root"`, a sixth chord over its 3rd or 5th on some roots (G6/D, F6/A, F6/C) gave no voicing.
+- Updated dependencies [c0d0604]
+- Updated dependencies [1c21022]
+- Updated dependencies [d2ce858]
+  - @tonaljs/chord@6.8.1
+  - @tonaljs/interval@5.2.1
+  - @tonaljs/note@4.14.1
+  - @tonaljs/range@4.9.11
+  - @tonaljs/voice-leading@5.2.5
+  - @tonaljs/voicing-dictionary@5.1.17
+
 ## 5.4.3
 
 ### Patch Changes

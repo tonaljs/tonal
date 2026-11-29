@@ -1,5 +1,61 @@
 # tonal
 
+## 6.19.0
+
+### Minor Changes
+
+- a331f10: `Chart.unroll` reads the form conventions of real lead sheets: an ending can start a section; `<D.C. al 2nd ending>` (1st, 2nd or 3rd, D.C. or D.S.; also `2nd End.`) plays that ending after the jump, and an ending written after its group is played by a jump to it; a `<Coda>` alone (no To Coda, no jump) is played once, after the last chorus; a `<Segno>` without a D.S. and a `<Fine>` without any jump are only signs. They change charts that were problems before, and two readings that were wrong: a second ending that starts a section is no longer skipped.
+- 0e35322: `Chord.detect` names notes that have no chord type as a chord type plus tensions, the way `Chord.get` reads them: C Eb G B D F# is `CmM9#11`, C E G Bb F# A is `C7#11(13)`, and the 9 b13 chord with its fifth is `C9(b13)`. With one tension they go before the inversions (C Eb G Bb Db is `Cm7b9` first, then `Eb7add6/C`), with more, or on a diminished, sixth or augmented chord, after the inversions that have every note (`Fm11/C` before `C7sus4#9b13`, `D7b9/C` before `Cdim7(9)`); the names of chord types keep their order among themselves; `compose: false` leaves them out.
+
+  `Scale.chords` keeps naming chords by listed chord types only.
+
+- cefcae9: `Progression.keys(chords)`: the key of each chord of a progression, where it modulates and where it only borrows (a secondary dominant keeps its key), from documented scores (I7 and IV7 in the key, as in the blues), cadences and a cost for changing key. The chords can be symbols or chords in time (`Chart.chords(chart)`): then a chord weighs by its duration (a dominant never more than 1) and a chord after the first of its bar 3/4. `Progression.keyAreas(chords)`: the same reading as key areas, overlapping on pivot chords.
+- 609b89a: Named progressions: `Progression.patterns()` is a catalogue of the progressions of jazz (and some pop and blues), with their numerals and aliases, ordered by how common they are in a corpus of jazz standards; `Progression.find(chords, pattern)` finds one in any key, by name, alias or numerals; `Progression.fromPattern(pattern, tonic)` gives its chords in a key.
+
+### Patch Changes
+
+- d7732c7: `Chart.unroll` plays two forms of real lead sheets that unrolled to `[]` with no problem: a `:|` after a group of endings without its own `|:` (`|1 C :|2 D || E :|`) goes back to the bar after the group, not into it; and a jump al 1st ending plays the first ending and goes on past the group. 96 of 98 charts that played nothing in 13,870 lead sheets now play.
+- e159d9d: `maj#11` is an alias of the major seventh sharp eleventh (`Cmaj#11` is C E G B F#), as lead sheets write it, like `maj9` and `maj13` have the major seventh. Before, it read as a major triad with a #11 (no seventh): 146 chords in the downloaded lead sheets.
+- d2ce858: Declare every package side-effect free (`"sideEffects": false`), so bundlers can leave out the modules an app doesn't use: `import { Note } from "tonal"` bundles to about 8 KB instead of 44 KB.
+- b026e8f: `extensions: "available"` no longer adds the 13 to a 6 chord (it's the 6): with `bass: "root"`, a sixth chord over its 3rd or 5th on some roots (G6/D, F6/A, F6/C) gave no voicing.
+- Updated dependencies [a331f10]
+- Updated dependencies [d7732c7]
+- Updated dependencies [e159d9d]
+- Updated dependencies [0e35322]
+- Updated dependencies [c0d0604]
+- Updated dependencies [1c21022]
+- Updated dependencies [cefcae9]
+- Updated dependencies [609b89a]
+- Updated dependencies [d2ce858]
+- Updated dependencies [0e796a2]
+- Updated dependencies [b026e8f]
+  - @tonaljs/chart@1.2.0
+  - @tonaljs/chord-type@5.4.3
+  - @tonaljs/scale@4.17.1
+  - @tonaljs/chord@6.8.1
+  - @tonaljs/interval@5.2.1
+  - @tonaljs/progression@4.12.0
+  - @tonaljs/abc-notation@4.9.8
+  - @tonaljs/array@4.8.10
+  - @tonaljs/collection@4.9.4
+  - @tonaljs/core@5.1.2
+  - @tonaljs/duration-value@4.9.3
+  - @tonaljs/key@4.14.1
+  - @tonaljs/midi@4.11.3
+  - @tonaljs/mode@4.9.11
+  - @tonaljs/note@4.14.1
+  - @tonaljs/pattern@1.0.1
+  - @tonaljs/pcset@4.10.9
+  - @tonaljs/range@4.9.11
+  - @tonaljs/rhythm-pattern@1.1.1
+  - @tonaljs/roman-numeral@4.10.4
+  - @tonaljs/scale-type@4.10.3
+  - @tonaljs/time@1.0.1
+  - @tonaljs/time-signature@4.10.4
+  - @tonaljs/voice-leading@5.2.5
+  - @tonaljs/voicing@5.4.4
+  - @tonaljs/voicing-dictionary@5.1.17
+
 ## 6.18.0
 
 ### Minor Changes

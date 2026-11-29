@@ -1,5 +1,14 @@
 # @tonaljs/abc-notation
 
+## 4.9.8
+
+### Patch Changes
+
+- d2ce858: Declare every package side-effect free (`"sideEffects": false`), so bundlers can leave out the modules an app doesn't use: `import { Note } from "tonal"` bundles to about 8 KB instead of 44 KB.
+- Updated dependencies [d2ce858]
+  - @tonaljs/pitch-distance@5.1.4
+  - @tonaljs/pitch-note@6.2.2
+
 ## 4.9.7
 
 ### Patch Changes

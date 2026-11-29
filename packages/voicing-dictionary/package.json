@@ -1,6 +1,6 @@
 {
   "name": "@tonaljs/voicing-dictionary",
-  "version": "5.1.16",
+  "version": "5.1.17",
   "description": "Collections of chord voicings",
   "keywords": [
     "chord",
@@ -18,9 +18,9 @@
   "types": "dist/index.d.ts",
   "sideEffects": false,
   "dependencies": {
-    "@tonaljs/chord": "6.8.0",
-    "@tonaljs/note": "4.14.0",
-    "@tonaljs/voice-leading": "5.2.4"
+    "@tonaljs/chord": "6.8.1",
+    "@tonaljs/note": "4.14.1",
+    "@tonaljs/voice-leading": "5.2.5"
   },
   "author": "felix91@gmail.com",
   "license": "MIT",

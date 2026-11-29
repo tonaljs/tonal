@@ -1,5 +1,17 @@
 # @tonaljs/interval
 
+## 5.2.1
+
+### Patch Changes
+
+- 1c21022: Intervals with the quality first accept the sign before the quality too: `Interval.get("-m3")` is `-3m`, like `"m-3"` and `"-3m"`.
+- d2ce858: Declare every package side-effect free (`"sideEffects": false`), so bundlers can leave out the modules an app doesn't use: `import { Note } from "tonal"` bundles to about 8 KB instead of 44 KB.
+- Updated dependencies [1c21022]
+- Updated dependencies [d2ce858]
+  - @tonaljs/pitch-interval@6.4.2
+  - @tonaljs/pitch@5.0.5
+  - @tonaljs/pitch-distance@5.1.4
+
 ## 5.2.0
 
 ### Minor Changes
