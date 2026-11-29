@@ -1,5 +1,26 @@
 # @tonaljs/progression
 
+## 4.12.0
+
+### Minor Changes
+
+- cefcae9: `Progression.keys(chords)`: the key of each chord of a progression, where it modulates and where it only borrows (a secondary dominant keeps its key), from documented scores (I7 and IV7 in the key, as in the blues), cadences and a cost for changing key. The chords can be symbols or chords in time (`Chart.chords(chart)`): then a chord weighs by its duration (a dominant never more than 1) and a chord after the first of its bar 3/4. `Progression.keyAreas(chords)`: the same reading as key areas, overlapping on pivot chords.
+- 609b89a: Named progressions: `Progression.patterns()` is a catalogue of the progressions of jazz (and some pop and blues), with their numerals and aliases, ordered by how common they are in a corpus of jazz standards; `Progression.find(chords, pattern)` finds one in any key, by name, alias or numerals; `Progression.fromPattern(pattern, tonic)` gives its chords in a key.
+
+### Patch Changes
+
+- d2ce858: Declare every package side-effect free (`"sideEffects": false`), so bundlers can leave out the modules an app doesn't use: `import { Note } from "tonal"` bundles to about 8 KB instead of 44 KB.
+- Updated dependencies [e159d9d]
+- Updated dependencies [c0d0604]
+- Updated dependencies [1c21022]
+- Updated dependencies [d2ce858]
+  - @tonaljs/chord-type@5.4.3
+  - @tonaljs/chord@6.8.1
+  - @tonaljs/pitch-interval@6.4.2
+  - @tonaljs/pitch-distance@5.1.4
+  - @tonaljs/pitch-note@6.2.2
+  - @tonaljs/roman-numeral@4.10.4
+
 ## 4.11.9
 
 ### Patch Changes

@@ -1,6 +1,6 @@
 {
   "name": "@tonaljs/chord-type",
-  "version": "5.4.2",
+  "version": "5.4.3",
   "description": "A dictionary of musical chords",
   "keywords": [
     "chord",
@@ -18,8 +18,8 @@
   "types": "dist/index.d.ts",
   "sideEffects": false,
   "dependencies": {
-    "@tonaljs/pcset": "4.10.8",
-    "@tonaljs/pitch-interval": "6.4.1"
+    "@tonaljs/pcset": "4.10.9",
+    "@tonaljs/pitch-interval": "6.4.2"
   },
   "author": "danigb@gmail.com",
   "license": "MIT",

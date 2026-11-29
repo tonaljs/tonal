@@ -1,6 +1,6 @@
 {
   "name": "@tonaljs/roman-numeral",
-  "version": "4.10.3",
+  "version": "4.10.4",
   "description": "Parse and properties of roman numeral strings",
   "keywords": [
     "roman-numeral",
@@ -17,9 +17,9 @@
   "types": "dist/index.d.ts",
   "sideEffects": false,
   "dependencies": {
-    "@tonaljs/pitch": "5.0.4",
-    "@tonaljs/pitch-interval": "6.4.1",
-    "@tonaljs/pitch-note": "6.2.1"
+    "@tonaljs/pitch": "5.0.5",
+    "@tonaljs/pitch-interval": "6.4.2",
+    "@tonaljs/pitch-note": "6.2.2"
   },
   "author": "danigb@gmail.com",
   "license": "MIT",

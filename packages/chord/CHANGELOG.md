@@ -1,5 +1,24 @@
 # @tonaljs/chord
 
+## 6.8.1
+
+### Patch Changes
+
+- c0d0604: `Chord.fitNote` to a chord of the same type (the same chord, or the chord transposed) keeps every note's role, chord tone or not: `fitNote(n, c, c)` returns `n`, and a transposition goes back to the same notes. Before, notes that weren't chord tones snapped to a tension (`fitNote("F3", "C7", "C7")` gave `"F#3"`). Fitting to another type doesn't change.
+- d2ce858: Declare every package side-effect free (`"sideEffects": false`), so bundlers can leave out the modules an app doesn't use: `import { Note } from "tonal"` bundles to about 8 KB instead of 44 KB.
+- Updated dependencies [e159d9d]
+- Updated dependencies [0e35322]
+- Updated dependencies [1c21022]
+- Updated dependencies [d2ce858]
+  - @tonaljs/chord-type@5.4.3
+  - @tonaljs/chord-detect@4.12.0
+  - @tonaljs/interval@5.2.1
+  - @tonaljs/collection@4.9.4
+  - @tonaljs/pcset@4.10.9
+  - @tonaljs/pitch-distance@5.1.4
+  - @tonaljs/pitch-note@6.2.2
+  - @tonaljs/scale-type@4.10.3
+
 ## 6.8.0
 
 ### Minor Changes

@@ -143,9 +143,16 @@ export function chooseTones(
   const asked = options.extensions ?? [];
   const allowed = (d: string) =>
     asked === "available" ? true : asked.includes(d);
+  // a tension conflicts with a chord degree of the same number (13 with b13),
+  // or on the same note (the 13 of a 6 chord is its 6)
+  const chromaOf = (d: string) => getNote(noteFor(d)).chroma;
   const conflicts = (d: string) =>
     family !== "diminished" &&
-    degrees.some((c) => c !== d && degreeNum(c) === degreeNum(d));
+    degrees.some(
+      (c) =>
+        c !== d &&
+        (degreeNum(c) === degreeNum(d) || chromaOf(c) === chromaOf(d)),
+    );
   const pick = (list: string[]) =>
     list.filter((d) => allowed(d) && !conflicts(d) && noteFor(d) !== "");
   const explicitExtras =

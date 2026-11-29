@@ -97,18 +97,24 @@ const QUALITIES: Record<string, string> = {
   "-7b6": "m7b6",
   "-9b6": "m9b6",
   "-add9": "madd9",
+  "-add2": "madd9",
+  "-2": "madd9",
+  "-add4": "madd4",
   "-(add4)": "madd4",
   "-7b9": "m7b9",
   "-11b5": "m11b5",
   h: "m7b5",
   h7: "m7b5",
   h9: "m9b5",
+  h11: "m11b5",
   ø: "m7b5",
   ø7: "m7b5",
   ø9: "m9b5",
+  ø11: "m11b5",
   o: "dim",
   o7: "dim7",
   "o^7": "dimMaj7",
+  "o^": "dimMaj7",
   "+": "aug",
   "+7": "7#5",
   sus: "sus4",
@@ -125,6 +131,10 @@ const QUALITIES: Record<string, string> = {
   "6/9": "69",
   "2": "add9",
   add9: "add9",
+  add2: "add9",
+  add4: "add4",
+  add11: "add11",
+  "7add13": "7add13",
   "5": "5",
   "(add4)": "add4",
   "7": "7",
@@ -184,9 +194,16 @@ function rewriteQuality(ireal: string): string {
 
 /** A quality typed between asterisks (`C*m7b5*`), in the spellings people use. */
 function customQuality(text: string): string {
-  const t = text.trim();
+  const t = text.trim().replace(/^Sus/, "sus");
   if (t === "") return "";
   if (t in QUALITIES) return QUALITIES[t];
+  // diminished and augmented as people type them (a "#5" alone would read
+  // as a power chord on a sharp root: C#5)
+  if (/^[oO0°]$/.test(t)) return "dim";
+  if (/^[oO0°]7$/.test(t)) return "dim7";
+  if (/^(#5|5#|\+5)$/.test(t)) return "aug";
+  if (t === "-4") return "madd4";
+  if (t === "4sus") return "sus4";
   return t
     .replace(/^(min|mi|-)/, "m")
     .replace(/^(7M|M7|maj|∆|Δ|\^)(?=\d|$)/, "maj")
@@ -194,6 +211,7 @@ function customQuality(text: string): string {
     .replace(/^m(M|\^|maj)7?/, "mMaj7")
     .replace(/^(Ø|ø|h)7?/, "m7b5")
     .replace(/^(7\+|\+7)$/, "7#5")
+    .replace(/^(7M|M7)\+$/, "maj7#5")
     .replace(/^7\+4$/, "7#11")
     .replace(/^sus9$/, "sus2")
     .replace(/^#11$/, "maj#11");
@@ -212,7 +230,9 @@ function readChord(text: string): {
   let i = root[0].length;
   let quality: string;
   let ireal: string;
-  const custom = /^\*([^*]{0,12})\*/.exec(text.slice(i));
+  // a custom quality never has bar lines or brackets (then the asterisk is a
+  // section mark after the chord)
+  const custom = /^\*([^*|[\]{}<>]{0,12})\*/.exec(text.slice(i));
   if (custom) {
     quality = customQuality(custom[1]);
     ireal = custom[0];
@@ -412,10 +432,18 @@ function readMusic(
     // a section: *A, *B, *i (intro), *v (verse)
     if (ch === "*") {
       const name = text[i + 1];
-      i += 2;
       if (name === undefined) break;
-      section =
-        name === "i" ? "Intro" : name === "v" || name === "V" ? "Verse" : name;
+      // a section is named by a letter or a number; after anything else (a
+      // space, a bar line) it has no name, and that character is read on
+      const named = /[A-Za-z0-9]/.test(name);
+      i += named ? 2 : 1;
+      section = !named
+        ? ""
+        : name === "i"
+          ? "Intro"
+          : name === "v" || name === "V"
+            ? "Verse"
+            : name;
       if (!hasContent(cur) && exists(cur)) {
         cur.bar.section = section;
         section = undefined;
@@ -484,6 +512,11 @@ function readMusic(
     if (ch === " ") {
       i++;
       cur.cells++;
+      continue;
+    }
+    // line breaks and tabs (in links written by hand) aren't cells
+    if (/\s/.test(ch)) {
+      i++;
       continue;
     }
     // repeat the bar before, or the two before
@@ -639,7 +672,8 @@ const unescapeHtml = (s: string) =>
  *
  * Chords are placed by their cell: a 4/4 bar has 4 cells, one per beat. The
  * symbols become tonal's (see `IReal.chord`); what the reader can't read is
- * in `chart.problems`. Alternate chords and staff text that isn't a
+ * in `chart.problems`: a chord tonal can't read stays in its cell (an empty
+ * chord for `Chord.get`), a token that isn't a chord is left out. Alternate chords and staff text that isn't a
  * directive are kept beside the chart, with their bar.
  *
  * It returns an empty playlist (with `problems`) if the text isn't an iReal

@@ -552,7 +552,11 @@ function structure(chart: Chart): Structure {
     if (group && !group.some((e) => repeats.has(e.end))) {
       problem(group[0].bar, `ending ${group[0].numbers} has no repeat end`);
     }
-    if (group) lastGroup = group;
+    if (group) {
+      lastGroup = group;
+      // a :| after the group goes back to the bar after it, not into it
+      afterEnd = Math.max(afterEnd, ...group.map((e) => e.end + 1));
+    }
     group = null;
   };
   const highestOf = (endings: Ending[]) =>
@@ -781,6 +785,12 @@ function playOrder(
         );
         const written = ending.group.filter((e) => !e.late);
         const last = written[written.length - 1];
+        // the ending for this pass was played already (a jump al 1st ending
+        // goes on past the group)
+        if (target && target.bar < i) {
+          i = Math.max(...written.map((e) => e.end)) + 1;
+          continue;
+        }
         const next = target
           ? target.bar
           : repeats.has(last.end)
@@ -867,7 +877,8 @@ const chorusesOf = (options?: UnrollOptions) => {
  * Repeats and endings:
  *
  * - `:|` goes back to its `|:`, or, without one, to the start of the chart
- *   or the bar after the `:|` before. It plays 2 passes, `:|x3` three, and as
+ *   or the bar after the `:|` before (after a group of endings, the bar
+ *   after the group). It plays 2 passes, `:|x3` three, and as
  *   many as the highest ending: `|1,2 ... :|3` plays three.
  * - On each pass, the ending for that pass is played and the others are
  *   skipped. When no ending is for the pass, the last ending is played if it
@@ -900,7 +911,8 @@ const chorusesOf = (options?: UnrollOptions) => {
  *   end of the bar before the coda.
  * - A jump al 1st, 2nd or 3rd ending goes back to the start or the sign,
  *   takes no repeats (unless `repeatsOnJump`) and plays that ending at the
- *   group of endings; then it goes on to the end, or stops at a `<Fine>`.
+ *   group of endings, skipping the others; then it goes on to the end, or
+ *   stops at a `<Fine>`.
  *   With `choruses` it ends the tune, like `al Fine`.
  * - A `<Coda>` alone (no `<To Coda>`, no jump): the bars before it are the
  *   form, and the coda is played once, after the last chorus.

@@ -513,9 +513,24 @@ describe("@tonaljs/chart", () => {
           choruses: 2,
         }),
       ).toBe("A B A C D A B A C D A C");
+      // al 1st ending: the first ending, then on past the group
+      expect(order("|: A |1 B :|2 C || D <D.C. al 1st ending> |")).toBe(
+        "A B A C D A B D",
+      );
+      expect(
+        order("|: <Segno> A |1 B <Fine> :|2 C || D <D.S. al 1st ending> |"),
+      ).toBe("A B A C D A B");
       expect(problems("| A | B <D.C. al 3rd ending> |")).toEqual([
         "bar 2: D.C. al 3rd ending without an ending 3",
       ]);
+    });
+
+    test("a repeat after a group of endings", () => {
+      // without its own |:, it goes back to the bar after the group
+      expect(problems("|1 C :|2 D || E :|")).toEqual([]);
+      expect(order("|1 C :|2 D || E :|")).toBe("C D E E");
+      expect(order("|: C |1 D :|2 E || F :|")).toBe("C D C E F F");
+      expect(order("|: C |1 D :|2 E || F | G :|")).toBe("C D C E F G F G");
     });
 
     test("an ending after the jump joins its group", () => {

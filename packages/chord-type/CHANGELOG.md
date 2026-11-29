@@ -1,5 +1,16 @@
 # @tonaljs/chord-type
 
+## 5.4.3
+
+### Patch Changes
+
+- e159d9d: `maj#11` is an alias of the major seventh sharp eleventh (`Cmaj#11` is C E G B F#), as lead sheets write it, like `maj9` and `maj13` have the major seventh. Before, it read as a major triad with a #11 (no seventh): 146 chords in the downloaded lead sheets.
+- d2ce858: Declare every package side-effect free (`"sideEffects": false`), so bundlers can leave out the modules an app doesn't use: `import { Note } from "tonal"` bundles to about 8 KB instead of 44 KB.
+- Updated dependencies [1c21022]
+- Updated dependencies [d2ce858]
+  - @tonaljs/pitch-interval@6.4.2
+  - @tonaljs/pcset@4.10.9
+
 ## 5.4.2
 
 ### Patch Changes

@@ -1,6 +1,6 @@
 {
   "name": "@tonaljs/pattern",
-  "version": "1.0.0",
+  "version": "1.0.1",
   "description": "Note patterns: arpeggio orders and melodic sequences as lists of indexes",
   "keywords": [
     "arpeggio",
@@ -17,8 +17,8 @@
   "types": "dist/index.d.ts",
   "sideEffects": false,
   "devDependencies": {
-    "@tonaljs/chord": "6.8.0",
-    "@tonaljs/scale": "4.17.0"
+    "@tonaljs/chord": "6.8.1",
+    "@tonaljs/scale": "4.17.1"
   },
   "author": "danigb@gmail.com",
   "license": "MIT",

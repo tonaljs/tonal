@@ -309,5 +309,69 @@ describe("@tonaljs/ireal", () => {
       ]);
       expect(s.chart.bars.length).toBe(3);
     });
+    test("qualities typed by hand", () => {
+      expect(
+        ["Cadd2", "C-add2", "C-2", "Cadd4", "C-add4", "Cadd11", "C7add13"].map(
+          IReal.chord,
+        ),
+      ).toEqual([
+        "Cadd9",
+        "Cmadd9",
+        "Cmadd9",
+        "Cadd4",
+        "Cmadd4",
+        "Cadd11",
+        "C7add13",
+      ]);
+      expect(["Ch11", "Cø11", "Co^", "C*4sus*"].map(IReal.chord)).toEqual([
+        "Cm11b5",
+        "Cm11b5",
+        "CdimMaj7",
+        "Csus4",
+      ]);
+      // custom qualities: diminished, augmented (not a power chord on C#)
+      expect(
+        [
+          "C*O*",
+          "C*o7*",
+          "C*#5*",
+          "Bb*5#*",
+          "C*-2*",
+          "C*-4*",
+          "C*Sus*",
+          "C*7M+*",
+        ].map(IReal.chord),
+      ).toEqual([
+        "Cdim",
+        "Cdim7",
+        "Caug",
+        "Bbaug",
+        "Cmadd9",
+        "Cmadd4",
+        "Csus4",
+        "Cmaj7#5",
+      ]);
+    });
+    test("a section mark without a name, right after a chord", () => {
+      const s = song(irealbook("[C*,G7 |*|C Z"));
+      expect(s.chart.bars.map((b) => b.chords.map((c) => c.value))).toEqual([
+        ["C", "G7"],
+        ["C"],
+      ]);
+      expect(s.chart.bars[1].section).toBe("");
+    });
+    test("line breaks aren't cells", () => {
+      const s = song(irealbook("[C |G7 Z\n\n"));
+      expect(s.chart.problems).toEqual([]);
+      expect(s.chart.bars.length).toBe(2);
+    });
+    test("a chord tonal can't read stays in its cell", () => {
+      const s = song(irealbook("[C-7b511 G7 |C Z"));
+      expect(s.chart.problems).toEqual(['bar 1: unknown chord "C-7b511"']);
+      expect(s.chart.bars[0].chords.map((c) => c.value)).toEqual([
+        "Cm7b511",
+        "G7",
+      ]);
+    });
   });
 });

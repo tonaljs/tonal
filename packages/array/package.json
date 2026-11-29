@@ -1,6 +1,6 @@
 {
   "name": "@tonaljs/array",
-  "version": "4.8.9",
+  "version": "4.8.10",
   "description": "Functions to work with arrays of tonal objects",
   "keywords": [
     "array",
@@ -16,7 +16,7 @@
   "types": "dist/index.d.ts",
   "sideEffects": false,
   "dependencies": {
-    "@tonaljs/pitch-note": "6.2.1"
+    "@tonaljs/pitch-note": "6.2.2"
   },
   "author": "danigb@gmail.com",
   "license": "MIT",

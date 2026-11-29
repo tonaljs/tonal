@@ -122,11 +122,16 @@ from the repository.
 
 #### Bundle size
 
-`tonal` includes all published modules.
+`tonal` includes all published modules. Every module is side-effect free, so
+a bundler (Vite, esbuild, Rollup, webpack) keeps only the modules you import:
+`import { Note } from "tonal"` adds about 3.5 KB gzipped, and `Chord` or
+`Chart` about 12 KB.
 
-The browser build is about 27 KB gzipped. You can reduce bundle sizes even
-more by installing the modules individually, and importing only the functions
-you need.
+The browser build has every module: about 40 KB gzipped. CommonJS
+(`require("tonal")`) also loads every module.
+
+For the smallest bundles, install the modules you need individually and
+import only the functions you use.
 
 Note that individual modules are prefixed with `@tonaljs/`. For example:
 
@@ -138,6 +143,12 @@ npm i @tonaljs/note
 import { transpose } from "@tonaljs/note";
 transpose("A4", "P5");
 ```
+
+## Integrations
+
+Integrations read external formats into tonal's data. They aren't part of `tonal`; install the ones you need:
+
+- [@tonaljs/ireal](https://github.com/tonaljs/tonal/tree/main/integrations/ireal): iReal Pro links (`irealb://`) as playlists of songs with a `Chart` each.
 
 ## Documentation
 

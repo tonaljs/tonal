@@ -17,7 +17,7 @@ const CHORDS: string[][] = [
   [
     "1P 3M 5P 7M 11A",
     "major seventh sharp eleventh",
-    "maj#4 Δ#4 Δ#11 M7#11 ^7#11 maj7#11",
+    "maj#4 Δ#4 Δ#11 M7#11 ^7#11 maj7#11 maj#11",
   ],
   ["1P 3M 5P 7M 9A", "major seventh sharp ninth", "maj7#9 M7#9 Δ#9 ^7#9"],
   // ==Minor==
