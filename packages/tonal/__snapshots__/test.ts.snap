@@ -19,11 +19,17 @@ exports[`tonal > Modules exports functions 1`] = `
     "sortedUniqNoteNames",
   ],
   "BeatMap": [
+    "applyGroove",
     "fromBeats",
     "fromTempos",
+    "grooveFrom",
+    "quantize",
+    "straighten",
+    "swing",
     "tempos",
     "toPosition",
     "toSeconds",
+    "velocityAt",
   ],
   "Chart": [
     "barAt",
