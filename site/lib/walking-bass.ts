@@ -33,7 +33,7 @@
 //    chord, and the chord and its scale spell the notes.
 // 5. Notes between the beats are added to the line: eighths and triplets in
 //    walking, the rhythms of two-feel (see BETWEEN, EXTRA and TWO_FEEL).
-import { Chart, Chord, Note, Scale, Time } from "tonal";
+import { Chart, Chord, Note, Progression, Scale, Time } from "tonal";
 // not under the site's AGPL (nor MIT): see the header of that file, and the
 // additional permission to combine them in site/README.md
 import { FIGURES } from "./walking-bass-figures.ts";
@@ -53,6 +53,8 @@ export type BassNote = {
   role: Role;
   /** The chord symbol it's played over */
   chord: string;
+  /** The key it's played in */
+  key: string;
   /** Why this note, in words */
   why: string;
   /** Its bar in the played form, from 0 */
@@ -62,7 +64,11 @@ export type BassNote = {
 export type Feel = "walk" | "two" | "head";
 
 export type BassOptions = {
-  /** A key or scale name, like "F major" */
+  /**
+   * A key or scale name, like "F major", for every chord; or "auto": the key
+   * of each chord, as `Progression.keys` reads it (a bridge in another key
+   * walks in that key)
+   */
   key: string;
   choruses: number;
   /** Walking in four, two-feel, or the first chorus in two and then walking */
@@ -106,6 +112,8 @@ type Slot = {
   duration: number;
   /** The chord symbol, or "" for a rest (N.C.) */
   chord: string;
+  /** Its key */
+  key: string;
   bar: number;
   /** The beat in the bar, from 0 */
   beat: number;
@@ -133,6 +141,10 @@ function slotsOf(text: string, options: BassOptions) {
   const played = Chart.unroll(chart, { choruses: options.choruses });
   const chords = Chart.chords(chart, { choruses: options.choruses });
   const starts = new Set(chords.map((c) => num(c.start)));
+  // the key of each chord: read from the chords, or the one given
+  const keys = options.key === "auto" ? Progression.keys(chords) : null;
+  const keyOf = (chord: Chart.PlayedChord | null) =>
+    keys ? (chord && keys[chords.indexOf(chord)]) || "C major" : options.key;
   const slots: Slot[] = [];
   for (const bar of played) {
     const start = num(bar.start);
@@ -155,6 +167,7 @@ function slotsOf(text: string, options: BassOptions) {
         start: at,
         duration: step,
         chord: value,
+        key: keyOf(chord),
         bar: bar.index,
         beat,
         onset: starts.has(at) || !previous || previous.chord !== value,
@@ -424,6 +437,9 @@ const REGISTER = { centre: 41, spread: 14 };
 
 // --- what tonal says about each chord ---------------------------------------
 
+/** The id of a chord in a key, for `BassLine.info`. */
+export const infoId = (chord: string, key: string) => `${chord}|${key}`;
+
 type ChordInfo = {
   symbol: string;
   /** The chord's scale in the key, like "G mixolydian" */
@@ -510,8 +526,8 @@ function draw(weights: number[], rnd: () => number) {
 export type BassLine = {
   notes: BassNote[];
   /** The chords of the played form, for the labels */
-  chords: { value: string; start: number; duration: number }[];
-  /** The scale and kinds of each chord symbol */
+  chords: { value: string; start: number; duration: number; key: string }[];
+  /** The scale and kinds of each chord symbol in its key (by `infoId`) */
   info: Record<string, ChordInfo>;
   problems: string[];
   /** The length of the played form, in quarter notes */
@@ -530,14 +546,13 @@ export function walkingBass(text: string, options: BassOptions): BassLine {
 
   const info: Record<string, ChordInfo> = {};
   for (const slot of slots) {
-    if (slot.chord && !info[slot.chord]) {
-      info[slot.chord] = chordInfo(slot.chord, options.key);
-    }
+    const id = infoId(slot.chord, slot.key);
+    if (slot.chord && !info[id]) info[id] = chordInfo(slot.chord, slot.key);
   }
 
   // how likely a pitch is on a slot, on its own
   const emission = (slot: Slot, midi: number) => {
-    const chord = info[slot.chord];
+    const chord = info[infoId(slot.chord, slot.key)];
     const kind = chord.kinds[midi % 12];
     const sameKind = chord.kinds.filter((k) => k === kind).length;
     const chromatic = kind === "chromatic" ? options.chromatic + 0.02 : 1;
@@ -553,7 +568,7 @@ export function walkingBass(text: string, options: BassOptions): BassLine {
   // how likely a move is, from a pitch to one on the next slot; `turn` is the
   // direction of the move into the pitch before (-1, 0 or 1)
   const kindOf = (slot: Slot, midi: number) =>
-    info[slot.chord].kinds[midi % 12];
+    info[infoId(slot.chord, slot.key)].kinds[midi % 12];
 
   // how likely a move is, from a state on a slot to a pitch on the next one
   const transition = (fromSlot: Slot, from: State, to: Slot, midi: number) => {
@@ -733,9 +748,17 @@ export function walkingBass(text: string, options: BassOptions): BassLine {
     options,
     random(options.seed + 1),
   );
-  const chords = Chart.chords(chart, { choruses: options.choruses }).map(
-    (c) => ({ value: c.value, start: num(c.start), duration: num(c.duration) }),
-  );
+  const played = Chart.chords(chart, { choruses: options.choruses });
+  const keys =
+    options.key === "auto"
+      ? Progression.keys(played)
+      : played.map(() => options.key);
+  const chords = played.map((c, i) => ({
+    value: c.value,
+    start: num(c.start),
+    duration: num(c.duration),
+    key: keys[i] ?? "",
+  }));
   const last = slots[slots.length - 1];
   return {
     notes,
@@ -799,11 +822,14 @@ function describe(
     const midi = chosen.get(i)!;
     const before = chosen.get(i - 1);
     const rising = before === undefined || midi > before;
-    names.set(i, spell(midi, info[slots[i].chord], rising));
+    names.set(
+      i,
+      spell(midi, info[infoId(slots[i].chord, slots[i].key)], rising),
+    );
   }
   return indexes.map((i) => {
     const slot = slots[i];
-    const chord = info[slot.chord];
+    const chord = info[infoId(slot.chord, slot.key)];
     const midi = chosen.get(i)!;
     let note = names.get(i)!;
     const pc = midi % 12;
@@ -828,7 +854,10 @@ function describe(
     const next = slots[i + 1];
     const target = names.get(i + 1);
     if (slot.place === "last" && next && target) {
-      const approaches = Scale.approaches(info[next.chord].scale, target);
+      const approaches = Scale.approaches(
+        info[infoId(next.chord, next.key)].scale,
+        target,
+      );
       const found = APPROACH_WORDS.find(
         ([kind]) => Note.midi(approaches[kind] as string) === midi,
       );
@@ -940,7 +969,8 @@ function withRhythm(
   const extraNote = (kind: Extra, step: Step, next: Step) => {
     const midi = Note.midi(step.note) ?? 0;
     const nextMidi = Note.midi(next.note) ?? 0;
-    const scale = info[slots[next.slot].chord]?.scale ?? "";
+    const scale =
+      info[infoId(slots[next.slot].chord, slots[next.slot].key)]?.scale ?? "";
     const a = Scale.approaches(scale, next.note);
     const fromBelow = midi < nextMidi;
     switch (kind) {
@@ -1009,7 +1039,12 @@ function withRhythm(
   for (const step of steps) {
     const slot = slots[step.slot];
     const next = bySlot.get(step.slot + 1);
-    const base = { role: step.role, chord: slot.chord, bar: slot.bar };
+    const base = {
+      role: step.role,
+      chord: slot.chord,
+      key: slot.key,
+      bar: slot.bar,
+    };
     // where the extra notes go, as offsets from the slot's start: exact
     // fractions, since a triplet is a third of a beat
     let extras: Time.Fraction[] = [];

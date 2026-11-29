@@ -10,6 +10,7 @@ import {
   type BassOptions,
   DEFAULT_OPTIONS,
   type Feel,
+  infoId,
   type Role,
   walkingBass,
 } from "@/lib/walking-bass";
@@ -61,6 +62,8 @@ const RANGES: [string, [string, string]][] = [
 
 type State = {
   key: string;
+  /** the key of each chord, as read from the chords (else `key` for all) */
+  readKeys: boolean;
   choruses: number;
   feel: Feel;
   range: string;
@@ -75,6 +78,7 @@ type State = {
 
 const DEFAULTS: State = {
   key: EXAMPLES[0].key,
+  readKeys: true,
   choruses: DEFAULT_OPTIONS.choruses,
   feel: DEFAULT_OPTIONS.feel,
   range: RANGES[0][0],
@@ -141,7 +145,7 @@ export function WalkingBass() {
 
   const options: BassOptions = useMemo(
     () => ({
-      key: state.key,
+      key: state.readKeys ? "auto" : state.key,
       choruses: state.choruses,
       feel: state.feel,
       range: RANGES.find((r) => r[0] === state.range)?.[1] ?? RANGES[0][1],
@@ -211,6 +215,18 @@ export function WalkingBass() {
   }, [line]);
 
   const [tonic, mode] = splitKey(state.key);
+  // the keys the line walks in, each where it starts (one chorus)
+  const route = useMemo(() => {
+    const chorus = line.length / state.choruses;
+    const keys: string[] = [];
+    for (const c of line.chords) {
+      if (c.start >= chorus) break;
+      if (c.key && c.key !== keys[keys.length - 1]) keys.push(c.key);
+    }
+    return keys
+      .map((k) => k.replace(" major", "").replace(" minor", "-"))
+      .join(" → ");
+  }, [line, state.choruses]);
 
   return (
     <div className="flex flex-col gap-8">
@@ -247,29 +263,46 @@ export function WalkingBass() {
           <p className="text-sm text-amber-600">{line.problems.join("; ")}</p>
         ) : null}
         <div className="flex flex-wrap items-end gap-x-6 gap-y-3 text-sm">
-          <label className="flex flex-col gap-1">
+          <div className="flex flex-col gap-1">
             <span className="font-medium">Key</span>
-            <span className="flex gap-1">
-              <select
-                value={tonic}
-                onChange={(e) => set({ key: `${e.target.value} ${mode}` })}
-                className="rounded-lg border border-fd-border bg-fd-background px-2 py-1.5"
-              >
-                {(TONICS.includes(tonic) ? TONICS : [tonic, ...TONICS]).map(
-                  (t) => (
-                    <option key={t}>{t}</option>
-                  ),
-                )}
-              </select>
-              <select
-                value={mode}
-                onChange={(e) => set({ key: `${tonic} ${e.target.value}` })}
-                className="rounded-lg border border-fd-border bg-fd-background px-2 py-1.5"
-              >
-                <option>major</option>
-                <option>minor</option>
-              </select>
+            <label className="flex items-center gap-2">
+              <input
+                type="checkbox"
+                checked={state.readKeys}
+                onChange={(e) => set({ readKeys: e.target.checked })}
+              />
+              Each chord in its key, as read
+            </label>
+          </div>
+          <label className="flex flex-col gap-1">
+            <span className="font-medium">
+              {state.readKeys ? "Keys read" : "One key for every chord"}
             </span>
+            {state.readKeys ? (
+              <span className="py-1.5 font-mono">{route || "—"}</span>
+            ) : (
+              <span className="flex gap-1">
+                <select
+                  value={tonic}
+                  onChange={(e) => set({ key: `${e.target.value} ${mode}` })}
+                  className="rounded-lg border border-fd-border bg-fd-background px-2 py-1.5"
+                >
+                  {(TONICS.includes(tonic) ? TONICS : [tonic, ...TONICS]).map(
+                    (t) => (
+                      <option key={t}>{t}</option>
+                    ),
+                  )}
+                </select>
+                <select
+                  value={mode}
+                  onChange={(e) => set({ key: `${tonic} ${e.target.value}` })}
+                  className="rounded-lg border border-fd-border bg-fd-background px-2 py-1.5"
+                >
+                  <option>major</option>
+                  <option>minor</option>
+                </select>
+              </span>
+            )}
           </label>
           <Toggle
             stacked
@@ -417,7 +450,7 @@ export function WalkingBass() {
           ))}
         </div>
         {note ? (
-          <NoteDetail note={note} line={line} keyName={state.key} />
+          <NoteDetail note={note} line={line} keyName={note.key} />
         ) : (
           <p className="text-sm text-fd-muted-foreground">
             Click a note to see why it was chosen.
@@ -508,7 +541,7 @@ function NoteDetail({
   line: BassLine;
   keyName: string;
 }) {
-  const info = line.info[note.chord];
+  const info = line.info[infoId(note.chord, note.key)];
   return (
     <div className="rounded-lg border border-fd-border p-3 text-sm">
       <p>
@@ -597,12 +630,12 @@ function Bars({
 function code(line: BassLine, state: State, selected: BassNote | undefined) {
   const note = selected ?? line.notes[0];
   if (!note) return 'import { Chart } from "tonal";';
-  const key = state.key;
+  const key = note.key;
   const index = line.notes.indexOf(note);
   const next = line.notes.slice(index + 1).find((n) => n.role !== "ghost");
-  const scale = line.info[note.chord]?.scale ?? "";
+  const scale = line.info[infoId(note.chord, note.key)]?.scale ?? "";
   const lines = [
-    'import { Chart, Chord, Scale } from "tonal";',
+    'import { Chart, Chord, Progression, Scale } from "tonal";',
     "",
     "// the chords of the played form, in quarter notes",
     `const chords = Chart.chords(Chart.parse(chart), { choruses: ${state.choruses} });`,
@@ -613,8 +646,15 @@ function code(line: BassLine, state: State, selected: BassNote | undefined) {
           `{ value: ${show(c.value)}, start: ${show(Time.fraction(c.start))}, duration: ${show(Time.fraction(c.duration))} }`,
       )
       .join(", ")}, …]`,
+    ...(state.readKeys
+      ? [
+          "",
+          "// the key of each chord",
+          `Progression.keys(chords).slice(0, 4); // => ${show(line.chords.slice(0, 4).map((c) => c.key))}`,
+        ]
+      : []),
     "",
-    `// the chord's scale in the key`,
+    `// the chord's scale in its key`,
     `Chord.chordScale(${show(note.chord)}, { key: ${show(key)} });`,
     `// => ${show(scale)}`,
     "",
@@ -623,7 +663,7 @@ function code(line: BassLine, state: State, selected: BassNote | undefined) {
     `// => ${show(Chord.classify(note.chord, note.note, { key }))}`,
   ];
   if (note.role === "approach" && next) {
-    const nextScale = line.info[next.chord]?.scale ?? "";
+    const nextScale = line.info[infoId(next.chord, next.key)]?.scale ?? "";
     const a = Scale.approaches(nextScale, next.note);
     lines.push(
       "",
