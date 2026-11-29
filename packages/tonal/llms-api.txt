@@ -105,7 +105,7 @@ stepToLetter(step: number): string
   stepToLetter(6) // => "B"
 
 tokenizeInterval(str?: IntervalName): IntervalTokens
-  Split an interval name into `[number, quality]` (both strings). It accepts the number first ("3M") or the quality first ("M3"). Anything that doesn't match gives `["", ""]`.
+  Split an interval name into `[number, quality]` (both strings). It accepts the number first ("3M") or the quality first ("M3"). A descending interval takes its sign before the number ("-3M", "M-3") or before the quality ("-M3"). Anything that doesn't match gives `["", ""]`.
   tokenizeInterval("3M") // => ["3", "M"]
   tokenizeInterval("M3") // => ["3", "M"]
   tokenizeInterval("-5P") // => ["-5", "P"]

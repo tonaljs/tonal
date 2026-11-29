@@ -5,6 +5,36 @@ describe("interval", () => {
   test("tokenize", () => {
     expect(tokenize("-2M")).toEqual(["-2", "M"]);
     expect(tokenize("M-3")).toEqual(["-3", "M"]);
+    expect(tokenize("-M3")).toEqual(["-3", "M"]);
+    expect(tokenize("+M2")).toEqual(["+2", "M"]);
+  });
+
+  test("a sign before the quality", () => {
+    const names = (src: string) =>
+      src
+        .split(" ")
+        .map((s) => interval(s).name)
+        .join(" ");
+    expect(names("-m3 -P5 +M2 -d5 -AA4 -P8 -M9")).toEqual(
+      "-3m -5P 2M -5d -4AA -8P -9M",
+    );
+    expect(interval("-m3")).toEqual(interval("-3m"));
+    expect(interval("-m3")).toEqual(interval("m-3"));
+    expect(interval("-P5").semitones).toBe(-7);
+    expect(interval("-3m").name).toBe("-3m");
+    // names round trip whatever form they're written in
+    for (const name of "-1P -2m -3M -4A -5d -6m -7M -8P -10m -13M".split(" ")) {
+      const ivl = interval(name);
+      const signedQualityFirst = `-${ivl.q}${Math.abs(ivl.num)}`;
+      expect(interval(signedQualityFirst).name).toBe(name);
+    }
+  });
+
+  test("rejects a second sign", () => {
+    for (const name of "-m-3 --m3 -+m3 +-M2 m+-3 -m+3 -M".split(" ")) {
+      expect(interval(name).empty).toBe(true);
+      expect(tokenize(name)).toEqual(["", ""]);
+    }
   });
 
   describe("interval from string", () => {

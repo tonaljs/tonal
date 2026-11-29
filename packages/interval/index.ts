@@ -27,6 +27,7 @@ export function names(): IntervalName[] {
  * Interval.get("x").empty // => true
  * Interval.get("P4").semitones // => 5
  * Interval.get("P4").name // => "4P"
+ * Interval.get("-m3").name // => "-3m"
  */
 export const get = props;
 

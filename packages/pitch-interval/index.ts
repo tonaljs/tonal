@@ -79,28 +79,40 @@ const NoInterval: Interval = Object.freeze({
 const INTERVAL_TONAL_REGEX = "([-+]?\\d+)(d+|m|M|P|A+)";
 // standard shorthand notation (with quality before number)
 const INTERVAL_SHORTHAND_REGEX = "(A+|P|M|m|d+)([-+]?\\d+)";
+// standard notation with the sign first ("-m3")
+const INTERVAL_SIGNED_SHORTHAND_REGEX = "([-+])(A+|P|M|m|d+)(\\d+)";
 const REGEX = new RegExp(
-  "^(?:" + INTERVAL_TONAL_REGEX + "|" + INTERVAL_SHORTHAND_REGEX + ")$",
+  "^(?:" +
+    INTERVAL_TONAL_REGEX +
+    "|" +
+    INTERVAL_SHORTHAND_REGEX +
+    "|" +
+    INTERVAL_SIGNED_SHORTHAND_REGEX +
+    ")$",
 );
 
 type IntervalTokens = [string, string];
 
 /**
  * Split an interval name into `[number, quality]` (both strings). It accepts
- * the number first ("3M") or the quality first ("M3"). Anything that doesn't
- * match gives `["", ""]`.
+ * the number first ("3M") or the quality first ("M3"). A descending interval
+ * takes its sign before the number ("-3M", "M-3") or before the quality
+ * ("-M3"). Anything that doesn't match gives `["", ""]`.
  *
  * @example
  * tokenizeInterval("3M") // => ["3", "M"]
  * tokenizeInterval("M3") // => ["3", "M"]
  * tokenizeInterval("-5P") // => ["-5", "P"]
+ * tokenizeInterval("-P5") // => ["-5", "P"]
  */
 export function tokenizeInterval(str?: IntervalName): IntervalTokens {
   const m = REGEX.exec(`${str}`);
   if (m === null) {
     return ["", ""];
   }
-  return m[1] ? [m[1], m[2]] : [m[4], m[3]];
+  if (m[1]) return [m[1], m[2]];
+  if (m[3]) return [m[4], m[3]];
+  return [m[5] + m[7], m[6]];
 }
 
 const cache = new Map<string, Interval>();
