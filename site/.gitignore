@@ -46,6 +46,7 @@ next-env.d.ts
 /content/docs/time/duration.md
 /content/docs/time/time.md
 /content/docs/time/note-patterns.md
+/content/docs/time/events.md
 /content/docs/time/patterns.md
 /content/docs/time/signatures.md
 /content/docs/utils/collections.md

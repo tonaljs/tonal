@@ -113,6 +113,12 @@
     "description": "Positions, durations, meters and bar:beat as exact fractions of quarter notes"
   },
   {
+    "page": "time/events.md",
+    "readme": "events",
+    "title": "Events",
+    "description": "Notes and chords in time: query, move, cut, join, and play a melody on a chart's form"
+  },
+  {
     "page": "time/duration.md",
     "readme": "duration-value",
     "title": "Time duration"

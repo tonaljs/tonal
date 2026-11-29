@@ -1,0 +1,32 @@
+{
+  "name": "@tonaljs/events",
+  "version": "0.0.0",
+  "description": "Events in musical time: query, move, cut, join and place notes and chords played over a chart",
+  "keywords": [
+    "events",
+    "time",
+    "melody",
+    "lead sheet",
+    "music",
+    "theory"
+  ],
+  "main": "dist/index.js",
+  "module": "dist/index.mjs",
+  "files": [
+    "dist"
+  ],
+  "types": "dist/index.d.ts",
+  "sideEffects": false,
+  "dependencies": {
+    "@tonaljs/chart": "1.2.0",
+    "@tonaljs/time": "1.0.1"
+  },
+  "author": "danigb@gmail.com",
+  "license": "MIT",
+  "publishConfig": {
+    "access": "public"
+  },
+  "scripts": {
+    "build": "tsdown"
+  }
+}

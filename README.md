@@ -192,6 +192,7 @@ Using a coding agent? Point it to [llms.txt](https://tonaljs.github.io/tonal/llm
 #### Time, rhythm, patterns
 
 - [@tonaljs/time](/packages/time): Musical time as exact fractions of quarter notes: positions, durations, meters and bar:beat
+- [@tonaljs/events](/packages/events): Events in musical time: query, move, cut, join and place notes and chords played over a chart
 - [@tonaljs/pattern](/packages/pattern): Note patterns: arpeggio orders and melodic sequences as lists of indexes
 - [@tonaljs/rhythm-pattern](/packages/rhythm-pattern): Generate, read and measure rhythm patterns (Euclidean rhythms, evenness, oddity...)
 - [@tonaljs/time-signature](/packages/time-signature): Parse time signatures
