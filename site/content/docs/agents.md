@@ -71,8 +71,9 @@ Scale.get("C4 major").notes; // => ["C4", "D4", "E4", "F4", "G4", "A4", "B4"]
 ```
 
 **Intervals** are written number first, quality second: `"5P"`, `"3M"`,
-`"3m"`, `"4A"`, `"5d"`, `"-2M"` (descending). Quality first (`"P5"`, `"M3"`) is
-also accepted as input, but tonal always returns number first:
+`"3m"`, `"4A"`, `"5d"`, `"-2M"` (descending). Quality first (`"P5"`, `"M3"`,
+descending `"P-5"` or `"-P5"`) is also accepted as input, but tonal always
+returns number first:
 
 ```js
 Interval.distance("C4", "G4"); // => "5P"
