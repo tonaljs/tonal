@@ -2282,6 +2282,12 @@ Time.meter(timeSignature: TimeSignatureLiteral | Meter): Meter
   Time.meter("6/8") // => { empty: false, name: "6/8", bar: [3, 1], beat: [1, 2], pulses: [[3, 2], [3, 2]] }
   Time.meter("2+2+3/8").pulses // => [[1, 1], [1, 1], [3, 2]]
 
+Time.metricWeight(position: TimeValue, timeSignature: TimeSignatureLiteral | Meter): number | null
+  Get the metric weight of a position in a meter: 1 on the downbeat, and half for each level below it, so a stronger place has a larger weight. The levels come from the meter's pulses (see `Time.meter`):
+  Time.metricWeight(0, "4/4") // => 1
+  Time.metricWeight(2, "4/4") // => 0.5
+  Time.metricWeight([1, 2], "4/4") // => 0.125
+
 Time.mul(a: TimeValue, b: TimeValue): Fraction | null
   Multiply two time values: a duration by a number of times, or by a tuplet ratio. It returns `null` if one isn't valid.
   Time.mul([1, 2], [2, 3]) // => [1, 3]

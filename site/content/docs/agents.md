@@ -507,6 +507,11 @@ Time.duration("q."); // => [3, 2]
 Time.onsets([1, 0, 0, 1, 0, 0, 1, 0], [1, 2]); // => [[0, 1], [3, 2], [3, 1]]
 ```
 
+`Time.metricWeight(position, meter)` says how strong a place in the bar is: 1
+on the downbeat and half per level below (in 4/4 beat 3 is 0.5, beats 2 and 4
+0.25, an eighth off the beat 0.125; in 6/8 the second dotted quarter is 0.5).
+For a chart, whose meter can change, pass the position in its bar.
+
 For seconds, use a beat map: a sorted list of `{ position, time }`
 (quarter notes, seconds), at a constant rate between entries. Build it from
 tempo changes (`qpm`, quarter notes per minute, not beats: a 6/8 at 60

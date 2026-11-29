@@ -137,6 +137,30 @@ Time.meter("2+2+3/8").pulses; // => [[1, 1], [1, 1], [3, 2]]
 
 An invalid time signature gives a meter with `empty: true`.
 
+### `Time.metricWeight`
+
+`metricWeight(position, timeSignature) => number | null`
+
+How strong a place in the bar is: 1 on the downbeat, and half for each level below it. The levels come from the meter's pulses: the bar; its halves when it has an even number of equal pulses, more than two (the third beat of 4/4); the pulses; then, inside a pulse, its beats, then halves of halves, or the parts of a tuplet (thirds for a triplet, at the level of the eighths).
+
+| Meter   | Weights                                                                      |
+| ------- | ---------------------------------------------------------------------------- |
+| 4/4     | beat 1: 1, beat 3: 1/2, beats 2 and 4: 1/4, eighths off the beat: 1/8        |
+| 3/4     | beat 1: 1, beats 2 and 3: 1/2, eighths off the beat: 1/4                     |
+| 6/8     | beat 1: 1, beat 4 (the second dotted quarter): 1/2, the other eighths: 1/4   |
+| 2+2+3/8 | beat 1: 1, beats 3 and 5 (the other groups): 1/2, the other eighths: 1/4     |
+| 7/8     | beat 1: 1, the other eighths: 1/2 (write 2+2+3/8 for its groups)             |
+
+```js
+Time.metricWeight(0, "4/4"); // => 1
+Time.metricWeight(2, "4/4"); // => 0.5
+Time.metricWeight([1, 2], "4/4"); // => 0.125
+Time.metricWeight([3, 2], "6/8"); // => 0.5
+Time.metricWeight(1, "6/8"); // => 0.25
+```
+
+These are the beat strengths of music21, except for triplets and what's finer than the meter's lowest level, which it gives its lowest weight. The position is taken in its bar, so a position from the start of a piece in one meter works too. With a chart, whose bars can change meter, take the position in the bar from `Chart.barAt`. It's the input of syncopation measures and of choices such as chord tones on strong beats.
+
 ## Bar and beat
 
 Positions are quarters from the start, but people count bars and beats. `"bar:beat"` counts both from 1, with an optional fraction of the beat: `"2:3+1/3"` is a third of the way into beat 3 of bar 2. The beat is the lower note of the meter, whatever its grouping: in 6/8 there are six beats, so the second dotted quarter is `"1:4"`, and 2+2+3/8 counts seven eighths like 7/8. These functions take a time signature or a meter.
