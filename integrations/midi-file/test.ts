@@ -540,7 +540,7 @@ describe("@tonaljs/midi-file", () => {
       );
       const chart = MidiFile.chart(early);
       expect(chart.problems).toEqual([
-        "the 3/4 at tick 385 isn't on a bar line: moved to tick 384",
+        "the 3/4 at tick 385 isn't on a bar line: moved to tick 384, 1/96 of a quarter note earlier",
       ]);
       expect(chart.bars.map((b) => b.meter)).toEqual(["4/4", "3/4"]);
       // one tick before a bar line: forward to it

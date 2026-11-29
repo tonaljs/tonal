@@ -486,7 +486,9 @@ export function beatMap(file: MidiFile, options: ReadOptions = {}): BeatMap {
  * that changes in the middle of a bar makes that bar shorter (a 2/4 bar
  * before a 3/4 that comes two beats into a 4/4 bar). A time signature that
  * would leave a bar no time signature can write (a few ticks off a bar line)
- * moves to the nearest bar line, and the chart's `problems` say so. The bars
+ * moves to the nearest bar line, and the chart's `problems` say how far:
+ * the notes keep their positions, but near it the bar lines (`Chart.barAt`,
+ * and the metric weight of a place in its bar) are off by that much. The bars
  * end with the last note (with no notes, with the last track), and there are
  * at most 100,000 (as many as `Chart.unroll` plays). With `origin`, the bars
  * start at that tick. Chords come from elsewhere: a lead
@@ -551,7 +553,7 @@ export function chart(file: MidiFile, options: ReadOptions = {}): Chart {
         const next = k + 1 < changes.length ? changes[k + 1] : Infinity;
         at = tick - down <= up - tick || up >= next ? down : up;
         problems.push(
-          `the ${meter[0]}/${meter[1]} at tick ${tick} isn't on a bar line: moved to tick ${at}`,
+          `the ${meter[0]}/${meter[1]} at tick ${tick} isn't on a bar line: moved to tick ${at}, ${quarters(Math.abs(at - tick), ppq)} ${at < tick ? "earlier" : "later"}`,
         );
       }
       if (at <= prev.tick) segments.pop();
@@ -681,6 +683,13 @@ function isFile(file: MidiFile): boolean {
 function originOf(options: ReadOptions): number | null {
   const origin = options?.origin ?? 0;
   return Number.isSafeInteger(origin) ? origin : null;
+}
+
+/** A number of ticks as quarter notes, in words: "1/96 of a quarter note", "2 quarter notes". */
+function quarters(ticks: number, ppq: number): string {
+  const [n, d] = ratio(ticks, ppq);
+  if (d === 1) return `${n} quarter note${n === 1 ? "" : "s"}`;
+  return n < d ? `${n}/${d} of a quarter note` : `${n}/${d} quarter notes`;
 }
 
 function ratio(n: number, d: number): Fraction {

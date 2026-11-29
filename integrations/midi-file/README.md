@@ -28,7 +28,7 @@ Files from the internet are often damaged, and the reader never throws: it keeps
 - A note-on with no note-off ends where its track ends, marked `unclosed: true`; a note-off with no note sounding is left out.
 - A pitch played again while it's sounding (half the files of a large collection have one) is the `pairing` option: `"stack"` (the default) keeps both notes and each note-off ends the earliest; `"retrigger"` ends the sounding note at the new note-on.
 - Time signatures and key signatures are often wrong (a default 4/4 or C major) or missing: the values are what the file says, not an analysis.
-- A time signature a few ticks off a bar line would leave a bar no time signature can write: it moves to the nearest bar line, and the chart's `problems` say so (in 1.8% of a collection of 178,000 files).
+- A time signature a few ticks off a bar line would leave a bar no time signature can write: it moves to the nearest bar line (not past the next time signature), and the chart's `problems` say how far. The notes keep their positions; near it, the bar lines are off by that much, so `Chart.barAt` and the metric weight of a place in its bar are too. In a collection of 178,000 files, 1.7% have one; 93% of the moves are a sixteenth or less, and 0.12% of the files have a larger one (up to almost a bar): an app that needs exact bars can check `problems` and leave those out.
 - The bars end with the last note: a track without notes can say it ends days later. A chart has at most 100,000 bars, as many as `Chart.unroll` plays.
 - Music shifted from the start of the file (by a constant, as some datasets are): pass `origin`, the tick of position 0.
 
