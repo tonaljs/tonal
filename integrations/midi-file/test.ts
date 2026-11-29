@@ -248,11 +248,13 @@ describe("@tonaljs/midi-file", () => {
         "track 0: an event past the end",
         "2 of 3 tracks missing",
       ]);
-      // what was read is kept: the note-on, closed where the track ends
+      // what was read is kept: the note-on, closed where the track ends, at
+      // its last event (the time of the event it couldn't read isn't counted)
+      expect(file.tracks[0].end).toBe(0);
       expect(MidiFile.notes(file)).toEqual([
         {
           tick: 0,
-          ticks: 96,
+          ticks: 0,
           note: 60,
           velocity: 100,
           channel: 0,
@@ -505,26 +507,104 @@ describe("@tonaljs/midi-file", () => {
       ]);
     });
 
+    test("a note of length 0 at the end starts in a bar", () => {
+      const file = MidiFile.read(
+        smf(0, 96, [
+          track([
+            [384, 0x90, 60, 100],
+            [0, 0x80, 60, 0],
+          ]),
+        ]),
+      );
+      expect(MidiFile.chart(file).bars.map((b) => b.meter)).toEqual([
+        "4/4",
+        "4/4",
+      ]);
+    });
+
     test("origin", () => {
       const chart = MidiFile.chart(MidiFile.read(song), { origin: 1920 });
       expect(chart.bars.map((b) => b.meter)).toEqual(["4/4", "3/4"]);
     });
 
-    test("a short bar no time signature can write", () => {
+    test("a time signature off a bar line moves to the nearest one", () => {
+      // a 3/4 one tick into a 4/4 bar: back to the bar line
+      const early = MidiFile.read(
+        smf(0, 96, [
+          track([
+            [385, ...meter(3, 4)],
+            [0, 0x90, 60, 100],
+            [287, 0x80, 60, 0],
+          ]),
+        ]),
+      );
+      const chart = MidiFile.chart(early);
+      expect(chart.problems).toEqual([
+        "the 3/4 at tick 385 isn't on a bar line: moved to tick 384",
+      ]);
+      expect(chart.bars.map((b) => b.meter)).toEqual(["4/4", "3/4"]);
+      // one tick before a bar line: forward to it
+      const late = MidiFile.read(
+        smf(0, 96, [
+          track([
+            [383, ...meter(3, 4)],
+            [1, 0x90, 60, 100],
+            [288, 0x80, 60, 0],
+          ]),
+        ]),
+      );
+      expect(MidiFile.chart(late).bars.map((b) => b.meter)).toEqual([
+        "4/4",
+        "3/4",
+      ]);
+      // at tick 1: the 4/4 before it is gone
+      const first = MidiFile.read(
+        smf(0, 96, [
+          track([
+            [1, ...meter(3, 4)],
+            [0, 0x90, 60, 100],
+            [288, 0x80, 60, 0],
+          ]),
+        ]),
+      );
+      expect(MidiFile.chart(first).bars.map((b) => b.meter)).toEqual([
+        "3/4",
+        "3/4",
+      ]);
+    });
+
+    test("no more bars than Chart.unroll plays", () => {
+      // a note at tick 2^27 (a damaged delta): 349,525 bars of 4/4 at 96 a quarter
       const file = MidiFile.read(
         smf(0, 96, [
           track([
-            [1, ...meter(4, 4)],
+            [0x7ffffff, 0x90, 60, 100],
+            [1, 0x80, 60, 0],
+          ]),
+        ]),
+      );
+      const chart = MidiFile.chart(file);
+      expect(chart.bars.length).toBe(100000);
+      expect(chart.problems).toEqual([
+        "more than 100000 bars: the chart stops there (the file goes on to tick 134217728)",
+      ]);
+      expect(Chart.unroll(chart).length).toBe(100000);
+    });
+
+    test("the bars end with the last note, not with a track that ends later", () => {
+      const file = MidiFile.read(
+        smf(1, 96, [
+          track([
+            [0, ...tempo(500000)],
+            [100000, 0xff, 0x01, 0],
+          ]),
+          track([
             [0, 0x90, 60, 100],
             [384, 0x80, 60, 0],
           ]),
         ]),
       );
-      const chart = MidiFile.chart(file);
-      expect(chart.problems).toEqual([
-        "bar 1: 1 ticks, no time signature writes it",
-      ]);
-      expect(chart.bars.map((b) => b.meter)).toEqual(["4/4"]);
+      expect(MidiFile.chart(file).bars.length).toBe(1);
     });
   });
 

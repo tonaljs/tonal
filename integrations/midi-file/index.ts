@@ -55,7 +55,8 @@ export type MidiEvent =
 
 /**
  * A track: its name (from its first track name event), its events, and the
- * tick where it ends (its end of track event, or as far as it could be read).
+ * tick where it ends: its end of track event, or its last event when it
+ * couldn't be read to the end.
  */
 export type MidiTrack = { name: string; events: MidiEvent[]; end: number };
 
@@ -202,6 +203,7 @@ function readTrack(
   errors: string[],
 ): MidiTrack {
   const events: MidiEvent[] = [];
+  const errorsBefore = errors.length;
   let name = "";
   let i = start;
   let tick = 0;
@@ -324,7 +326,12 @@ function readTrack(
         });
     }
   }
-  return { name, events, end: tick };
+  // a track that couldn't be read to its end ends at its last event: the time
+  // before the bytes it couldn't read (a delta read from damaged bytes can be
+  // anything) isn't counted
+  const damaged = errors.length > errorsBefore;
+  const last = events.length ? events[events.length - 1].tick : 0;
+  return { name, events, end: damaged ? last : tick };
 }
 
 /**
@@ -475,11 +482,14 @@ export function beatMap(file: MidiFile, options: ReadOptions = {}): BeatMap {
 /**
  * The bars of a MIDI file as a chart without chords, from its time signature
  * events: 4/4 before the first one (as MIDI says), and bars until the end of
- * the bar where the last note ends (or the last event is). A time signature
+ * the bar where the last note ends. A time signature
  * that changes in the middle of a bar makes that bar shorter (a 2/4 bar
- * before a 3/4 that comes two beats into a 4/4 bar). With `origin`, the bars
- * start at that tick. What doesn't fit (a short bar no time signature can
- * write) goes to the chart's `problems`. Chords come from elsewhere: a lead
+ * before a 3/4 that comes two beats into a 4/4 bar). A time signature that
+ * would leave a bar no time signature can write (a few ticks off a bar line)
+ * moves to the nearest bar line, and the chart's `problems` say so. The bars
+ * end with the last note (with no notes, with the last track), and there are
+ * at most 100,000 (as many as `Chart.unroll` plays). With `origin`, the bars
+ * start at that tick. Chords come from elsewhere: a lead
  * sheet, or an analysis of the notes. It returns an empty chart for a file
  * that counts time in frames.
  *
@@ -503,47 +513,84 @@ export function chart(file: MidiFile, options: ReadOptions = {}): Chart {
     meters.set(Math.max(e.tick, origin), [e.numerator, e.denominator]);
   }
   const changes = [...meters.keys()].sort((a, b) => a - b);
-  const lastNote = notes(file).reduce(
-    (m, n) => Math.max(m, n.tick + n.ticks),
-    0,
-  );
-  const lastEvent = file.tracks.reduce(
-    (m, t) => Math.max(m, Number.isFinite(t.end) ? t.end : 0),
-    0,
-  );
-  const end = Math.max(lastNote, lastEvent, origin + 1);
+  // the end: the last note's (and past the start of every note: a note of
+  // length 0 at the end still starts in a bar); the end of the tracks only
+  // without notes (a track without notes can end anywhere)
+  const all = notes(file);
+  const end = all.length
+    ? all.reduce(
+        (m, n) => Math.max(m, n.tick + n.ticks, n.tick + 1),
+        origin + 1,
+      )
+    : file.tracks.reduce(
+        (m, t) => Math.max(m, Number.isFinite(t.end) ? t.end : 0),
+        origin + 1,
+      );
+  // a short bar in the lower note of its meter if it fits, else in 8ths, 16ths…
+  const written = (length: number, den: number): string | null => {
+    let lower = den;
+    while ((length * lower) % (4 * ppq) !== 0 && lower < 128) lower *= 2;
+    return (length * lower) % (4 * ppq) === 0
+      ? `${(length * lower) / (4 * ppq)}/${lower}`
+      : null;
+  };
+  // a time signature that would leave a bar no time signature can write (a
+  // few ticks off a bar line) moves to the nearest bar line of the meter
+  // before it (not past the next time signature)
+  const segments: { tick: number; meter: [number, number] }[] = [];
+  changes.forEach((tick, k) => {
+    const meter = meters.get(tick) as [number, number];
+    const prev = segments[segments.length - 1];
+    let at = tick;
+    if (prev) {
+      const barTicks = (4 * ppq * prev.meter[0]) / prev.meter[1];
+      const rest = (tick - prev.tick) % barTicks;
+      if (rest && !written(rest, prev.meter[1])) {
+        const down = tick - rest;
+        const up = down + barTicks;
+        const next = k + 1 < changes.length ? changes[k + 1] : Infinity;
+        at = tick - down <= up - tick || up >= next ? down : up;
+        problems.push(
+          `the ${meter[0]}/${meter[1]} at tick ${tick} isn't on a bar line: moved to tick ${at}`,
+        );
+      }
+      if (at <= prev.tick) segments.pop();
+    }
+    segments.push({ tick: at, meter });
+  });
   const bars: ChartBar[] = [];
-  for (let k = 0; k < changes.length; k++) {
-    const [num, den] = meters.get(changes[k]) as [number, number];
+  // as many bars as Chart.unroll plays: a damaged file can say it lasts days
+  const tooMany = () => {
+    if (bars.length < MAX_BARS) return false;
+    problems.push(
+      `more than ${MAX_BARS} bars: the chart stops there (the file goes on to tick ${end})`,
+    );
+    return true;
+  };
+  for (let k = 0; k < segments.length; k++) {
+    const [num, den] = segments[k].meter;
+    const from = segments[k].tick;
     const barTicks = (4 * ppq * num) / den;
     const until =
-      k + 1 < changes.length
-        ? changes[k + 1]
-        : changes[k] +
-          Math.max(1, Math.ceil((end - changes[k]) / barTicks)) * barTicks;
-    for (let at = changes[k]; at < until; at += barTicks) {
+      k + 1 < segments.length
+        ? segments[k + 1].tick
+        : from + Math.max(1, Math.ceil((end - from) / barTicks)) * barTicks;
+    for (let at = from; at < until; at += barTicks) {
+      if (tooMany()) return { empty: false, bars, problems };
       const length = Math.min(barTicks, until - at);
-      if (length === barTicks) {
-        bars.push({ meter: `${num}/${den}`, chords: [] });
-        continue;
-      }
-      // a short bar: in the lower note of the meter if it fits, else in 8ths, 16ths…
-      let lower = den;
-      while ((length * lower) % (4 * ppq) !== 0 && lower < 128) lower *= 2;
-      if ((length * lower) % (4 * ppq) !== 0) {
+      const meter =
+        length === barTicks ? `${num}/${den}` : written(length, den);
+      if (meter) bars.push({ meter, chords: [] });
+      else
         problems.push(
           `bar ${bars.length + 1}: ${length} ticks, no time signature writes it`,
         );
-        continue;
-      }
-      bars.push({
-        meter: `${(length * lower) / (4 * ppq)}/${lower}`,
-        chords: [],
-      });
     }
   }
   return { empty: bars.length === 0, bars, problems };
 }
+
+const MAX_BARS = 100000;
 
 const MAJOR = [
   "Cb",
