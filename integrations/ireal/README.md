@@ -68,7 +68,7 @@ IReal.parse("https://example.com");
   // => [{ value: "Cmaj7", at: [0, 1] }, { value: "G7", at: [3, 1] }]
   ```
 
-- **Chord symbols** become tonal's: see `IReal.chord`. A chord tonal can't read (`C-7b511`) stays in its cell, so the chords around it keep their place, and is listed in `chart.problems`: `Chord.get` gives an empty chord for it. A token that isn't a chord is left out and listed too.
+- **Chord symbols** become tonal's: see `IReal.chord`. Qualities typed by hand are read too (`add2`, `add4`, `h11`, `o^`, and between asterisks `O` for diminished, `#5` for augmented). A chord tonal can't read (`C-7b511`) stays in its cell, so the chords around it keep their place, and is listed in `chart.problems`: `Chord.get` gives an empty chord for it. A token that isn't a chord is left out and listed too.
 - **Bar lines**: `[` `]` double bars, `{` `}` repeats (`<3x>` in the repeat for three passes), `Z` the final bar. Blanks after a closing bar line are row alignment, not a bar.
 - **Sections** (`*A`, `*B`, `*i` intro, `*v` verse) start their bar. **Meters** (`T44`, `T34`, `T68`, `T12`…) change from their bar on.
 - **Repeated bars**: `x` repeats the bar before; `r` the two before, over its bar and the next.
