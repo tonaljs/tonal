@@ -205,4 +205,119 @@ describe("@tonaljs/beat-map", () => {
       expect(BeatMap.tempos(null as never)).toEqual([]);
     });
   });
+  describe("quantize", () => {
+    const positions = (qs: (BeatMap.Quantized | null)[]) =>
+      qs.map((q) => q?.position ?? null);
+
+    test("a division per beat, the remainder as offset", () => {
+      expect(BeatMap.quantize([0.0625, 0.5625, 1, 1.3125, 1.6875])).toEqual([
+        { position: [0, 1], offset: 0.0625, division: 2 },
+        { position: [1, 2], offset: 0.0625, division: 2 },
+        { position: [1, 1], offset: 0, division: 3 },
+        { position: [4, 3], offset: expect.closeTo(-1 / 48, 12), division: 3 },
+        { position: [5, 3], offset: expect.closeTo(1 / 48, 12), division: 3 },
+      ]);
+    });
+
+    test("positions on the grid stay where they are", () => {
+      const exact = [0, 1 / 4, 1 / 2, 1, 4 / 3, 5 / 3, 2, 2.5, 3, 19 / 6];
+      const q = BeatMap.quantize(exact, { divisions: [1, 2, 3, 4, 6] });
+      q.forEach((r, i) => {
+        expect(r?.offset).toBeCloseTo(0, 12);
+        expect(r && r.position[0] / r.position[1]).toBeCloseTo(exact[i], 12);
+      });
+      expect(q.map((r) => r?.division)).toEqual([4, 4, 4, 3, 3, 3, 2, 2, 6, 6]);
+    });
+
+    test("the smallest division that fits", () => {
+      expect(BeatMap.quantize([0.05, 0.45])[0]?.division).toBe(2);
+      expect(BeatMap.quantize([0.02])[0]?.division).toBe(1);
+    });
+
+    test("two notes on one step only if played together", () => {
+      // four loose sixteenths: 2 or 3 a beat would put two on one step
+      expect(
+        BeatMap.quantize([0, 0.27, 0.52, 0.74]).map((q) => q?.division),
+      ).toEqual([4, 4, 4, 4]);
+      // a chord played a little spread: one step
+      expect(positions(BeatMap.quantize([0.5, 0.51, 0.52]))).toEqual([
+        [1, 2],
+        [1, 2],
+        [1, 2],
+      ]);
+    });
+
+    test("when no division fits, the least largest distance", () => {
+      const q = BeatMap.quantize([0, 0.27, 0.52, 0.74], { divisions: [1, 3] });
+      expect(q.map((r) => r?.division)).toEqual([3, 3, 3, 3]);
+      expect(positions(q)).toEqual([
+        [0, 1],
+        [1, 3],
+        [2, 3],
+        [2, 3],
+      ]);
+    });
+
+    test("divisions given by the caller", () => {
+      // a swung off-beat: an eighth with [1, 2, 4], a triplet with [1, 3]
+      expect(
+        positions(BeatMap.quantize([0, 0.6], { divisions: [1, 2, 4] })),
+      ).toEqual([
+        [0, 1],
+        [1, 2],
+      ]);
+      expect(
+        positions(BeatMap.quantize([0, 0.6], { divisions: [3, 1] })),
+      ).toEqual([
+        [0, 1],
+        [2, 3],
+      ]);
+    });
+
+    test("an early note goes to the next beat", () => {
+      expect(BeatMap.quantize([0.97])).toEqual([
+        { position: [1, 1], offset: expect.closeTo(-0.03, 12), division: 1 },
+      ]);
+    });
+
+    test("beat length and tolerance", () => {
+      expect(
+        positions(BeatMap.quantize([0.1, 1.6, 2.3], { beat: [3, 2] })),
+      ).toEqual([
+        [0, 1],
+        [3, 2],
+        [9, 4],
+      ]);
+      expect(
+        BeatMap.quantize([0.3], { divisions: [1, 2], tolerance: 0.35 })[0]
+          ?.division,
+      ).toBe(1);
+      expect(
+        BeatMap.quantize([0.3], { divisions: [1, 2], tolerance: 0.25 })[0]
+          ?.division,
+      ).toBe(2);
+    });
+
+    test("negative positions", () => {
+      expect(positions(BeatMap.quantize([-0.98, -0.5]))).toEqual([
+        [-1, 1],
+        [-1, 2],
+      ]);
+    });
+
+    test("invalid", () => {
+      expect(BeatMap.quantize([0, NaN, Infinity, "1" as never])).toEqual([
+        { position: [0, 1], offset: 0, division: 1 },
+        null,
+        null,
+        null,
+      ]);
+      expect(BeatMap.quantize([0], { divisions: [] })).toEqual([null]);
+      expect(BeatMap.quantize([0], { divisions: [0, 1.5] })).toEqual([null]);
+      expect(BeatMap.quantize([0], { beat: 0 })).toEqual([null]);
+      expect(BeatMap.quantize([0], { tolerance: -1 })).toEqual([null]);
+      expect(BeatMap.quantize([0], { tolerance: 0.6 })).toEqual([null]);
+      expect(BeatMap.quantize(null as never)).toEqual([]);
+    });
+  });
 });

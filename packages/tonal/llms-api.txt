@@ -272,6 +272,10 @@ BeatMap.fromTempos(changes: { position: TimeValue; qpm: number; }[]): BeatMap
   A beat map from tempo changes: a tempo holds until the next change, the first one also before it, and the last one after it. Position 0 is played at 0 seconds. Changes come in any order; a tempo that isn't a positive number, or a position that isn't valid, is left out, and of two changes at the same position the last one is kept (as in a MIDI file). It returns an empty map if there's no valid change.
   BeatMap.fromTempos([{ position: 0, qpm: 120 }, { position: 8, qpm: 60 }])
 
+BeatMap.quantize(positions: number[], options?: { divisions?: number[]; beat?: TimeValue; tolerance?: number; }): (Quantized | null)[]
+  Played positions (numbers, as `toPosition` gives them) placed on a grid, with a division chosen for each beat. The notes of a beat share its division: the smallest of `divisions` that puts every note within `tolerance` of a step (a fraction of the step: 0.2 of an eighth is 0.1 of a beat), without putting two notes on one step (unless they're played together, less than 1/32 of a beat apart). When none does, the division with the least largest distance to a step. What was played beyond the step is kept, as `offset`: the feel.
+  BeatMap.quantize([0.0625, 0.5625, 1, 1.3125, 1.6875])
+
 BeatMap.tempos(map: BeatMap): Tempo[]
   The tempo between each entry of a map and the next, in quarter notes per minute, from the entry's position: the changes of `fromTempos` given back, or the tempo of each beat of `fromBeats`. It's one less than the entries.
   BeatMap.tempos(BeatMap.fromBeats([0.5, 1, 1.52, 2.01]))
@@ -291,6 +295,12 @@ Types:
 type BeatMapEntry = {
   position: Fraction;
   time: number;
+}
+
+type Quantized = {
+  position: Fraction;
+  offset: number;
+  division: number;
 }
 
 type Tempo = {

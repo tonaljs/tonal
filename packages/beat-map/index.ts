@@ -198,6 +198,136 @@ export function tempos(map: BeatMap): Tempo[] {
   return result;
 }
 
+/**
+ * A played position on the grid: the exact `position`, what was played
+ * beyond it (`offset`, in quarter notes: positive is late), and the
+ * `division` chosen for its beat.
+ */
+export type Quantized = {
+  position: Fraction;
+  offset: number;
+  division: number;
+};
+
+/** Notes closer than this (in beats) are played together and can share a step. */
+const TOGETHER = 1 / 32;
+
+/**
+ * Played positions (numbers, as `toPosition` gives them) placed on a grid,
+ * with a division chosen for each beat. The notes of a beat share its
+ * division: the smallest of `divisions` that puts every note within
+ * `tolerance` of a step (a fraction of the step: 0.2 of an eighth is 0.1 of
+ * a beat), without putting two notes on one step (unless
+ * they're played together, less than 1/32 of a beat apart). When none does,
+ * the division with the least largest distance to a step. What was played beyond the
+ * step is kept, as `offset`: the feel.
+ *
+ * A beat is `beat` quarter notes long (a quarter by default; `[3, 2]` for the
+ * dotted quarter of a 6/8), counted from position 0. The result has one entry
+ * per position, in the same order, and `null` for a position that isn't a
+ * finite number; all `null` if the options aren't valid.
+ *
+ * Choosing the division per beat is what recovers a transcription from
+ * playing (a fixed fine grid puts swung eighths on triplets), but it doesn't
+ * know the style: pass the divisions it can have (`[1, 2, 4]` for straight
+ * sixteenths, `[1, 3]` for a shuffle, `[1, 2, 3, 4, 6]` with sextuplets).
+ * Positions already on the grid of a candidate stay where they are.
+ *
+ * @param positions - played positions, in quarter notes
+ * @param options - `divisions`, the candidate steps per beat (default
+ * `[1, 2, 3, 4]`); `beat`, the beat's length in quarter notes (default 1);
+ * `tolerance`, the largest distance to a step, as a fraction of the step
+ * (default 0.2)
+ * @returns one `{ position, offset, division }` (or `null`) per position
+ * @example
+ * // two eighths, a little late, then a triplet
+ * BeatMap.quantize([0.0625, 0.5625, 1, 1.3125, 1.6875])
+ * // => [
+ * //   { position: [0, 1], offset: 0.0625, division: 2 },
+ * //   { position: [1, 2], offset: 0.0625, division: 2 },
+ * //   { position: [1, 1], offset: 0, division: 3 },
+ * //   { position: [4, 3], offset: -0.02083333333333326, division: 3 },
+ * //   { position: [5, 3], offset: 0.02083333333333326, division: 3 },
+ * // ]
+ */
+export function quantize(
+  positions: number[],
+  options: { divisions?: number[]; beat?: TimeValue; tolerance?: number } = {},
+): (Quantized | null)[] {
+  if (!Array.isArray(positions)) return [];
+  const beat = fraction(options.beat ?? 1);
+  const tolerance = options.tolerance ?? 0.2;
+  const divisions = Array.isArray(options.divisions)
+    ? [...new Set(options.divisions)]
+        .filter((d) => Number.isInteger(d) && d > 0)
+        .sort((a, b) => a - b)
+    : [1, 2, 3, 4];
+  const result: (Quantized | null)[] = positions.map(() => null);
+  if (
+    !beat ||
+    beat[0] <= 0 ||
+    !divisions.length ||
+    typeof tolerance !== "number" ||
+    !(tolerance >= 0 && tolerance <= 0.5)
+  )
+    return result;
+  const beatLength = num(beat);
+  // the notes of each beat, by index, with their place in it (in beats)
+  const beats = new Map<number, { index: number; x: number }[]>();
+  positions.forEach((p, index) => {
+    if (typeof p !== "number" || !Number.isFinite(p)) return;
+    const inBeats = p / beatLength;
+    const b = Math.floor(inBeats);
+    const notes = beats.get(b) ?? [];
+    notes.push({ index, x: inBeats - b });
+    beats.set(b, notes);
+  });
+  for (const [b, notes] of beats) {
+    notes.sort((m, n) => m.x - n.x);
+    const xs = notes.map((n) => n.x);
+    const division =
+      divisions.find((d) => fits(xs, d, tolerance)) ?? closest(xs, divisions);
+    for (const { index, x } of notes) {
+      const step = Math.round(x * division);
+      const position = mul(beat, [b * division + step, division]) as Fraction;
+      result[index] = {
+        position,
+        offset: positions[index] - num(position),
+        division,
+      };
+    }
+  }
+  return result;
+}
+
+/** Every note (sorted) within tolerance (of a step) of a step, and no step shared by notes not played together. */
+function fits(xs: number[], division: number, tolerance: number): boolean {
+  let stepStart = 0; // the first note on the current step
+  for (let i = 0; i < xs.length; i++) {
+    const step = Math.round(xs[i] * division);
+    if (Math.abs(xs[i] * division - step) > tolerance) return false;
+    if (i === 0 || step !== Math.round(xs[i - 1] * division)) stepStart = i;
+    else if (xs[i] - xs[stepStart] >= TOGETHER) return false;
+  }
+  return true;
+}
+
+/** The division with the least largest distance to a step (the smallest of equals). */
+function closest(xs: number[], divisions: number[]): number {
+  let best = divisions[0];
+  let bestDistance = Infinity;
+  for (const d of divisions) {
+    let distance = 0;
+    for (const x of xs)
+      distance = Math.max(distance, Math.abs(x - Math.round(x * d) / d));
+    if (distance < bestDistance - 1e-12) {
+      best = d;
+      bestDistance = distance;
+    }
+  }
+  return best;
+}
+
 const num = (f: Fraction) => f[0] / f[1];
 
 /** The index of the pair [i, i + 1] for a value: the last entry at or before it. */
