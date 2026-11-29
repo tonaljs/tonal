@@ -230,7 +230,9 @@ function readChord(text: string): {
   let i = root[0].length;
   let quality: string;
   let ireal: string;
-  const custom = /^\*([^*]{0,12})\*/.exec(text.slice(i));
+  // a custom quality never has bar lines or brackets (then the asterisk is a
+  // section mark after the chord)
+  const custom = /^\*([^*|[\]{}<>]{0,12})\*/.exec(text.slice(i));
   if (custom) {
     quality = customQuality(custom[1]);
     ireal = custom[0];
@@ -430,10 +432,18 @@ function readMusic(
     // a section: *A, *B, *i (intro), *v (verse)
     if (ch === "*") {
       const name = text[i + 1];
-      i += 2;
       if (name === undefined) break;
-      section =
-        name === "i" ? "Intro" : name === "v" || name === "V" ? "Verse" : name;
+      // a section is named by a letter or a number; after anything else (a
+      // space, a bar line) it has no name, and that character is read on
+      const named = /[A-Za-z0-9]/.test(name);
+      i += named ? 2 : 1;
+      section = !named
+        ? ""
+        : name === "i"
+          ? "Intro"
+          : name === "v" || name === "V"
+            ? "Verse"
+            : name;
       if (!hasContent(cur) && exists(cur)) {
         cur.bar.section = section;
         section = undefined;

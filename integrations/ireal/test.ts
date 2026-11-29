@@ -352,6 +352,14 @@ describe("@tonaljs/ireal", () => {
         "Cmaj7#5",
       ]);
     });
+    test("a section mark without a name, right after a chord", () => {
+      const s = song(irealbook("[C*,G7 |*|C Z"));
+      expect(s.chart.bars.map((b) => b.chords.map((c) => c.value))).toEqual([
+        ["C", "G7"],
+        ["C"],
+      ]);
+      expect(s.chart.bars[1].section).toBe("");
+    });
     test("line breaks aren't cells", () => {
       const s = song(irealbook("[C |G7 Z\n\n"));
       expect(s.chart.problems).toEqual([]);
