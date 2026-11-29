@@ -18,6 +18,13 @@ exports[`tonal > Modules exports functions 1`] = `
     "sortedNoteNames",
     "sortedUniqNoteNames",
   ],
+  "BeatMap": [
+    "fromBeats",
+    "fromTempos",
+    "tempos",
+    "toPosition",
+    "toSeconds",
+  ],
   "Chart": [
     "barAt",
     "chordAt",
@@ -419,6 +426,7 @@ exports[`tonal > exported modules and functions 1`] = `
 [
   "AbcNotation",
   "Array",
+  "BeatMap",
   "Chart",
   "Chord",
   "ChordDictionary",

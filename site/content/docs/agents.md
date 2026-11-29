@@ -23,7 +23,7 @@ import { Chord, Interval, Key, Note, Scale } from "tonal";
 `tonal` exports one namespace per module (`Note`, `Interval`, `Chord`,
 `ChordType`, `Scale`, `ScaleType`, `Key`, `Mode`, `Chart`, `Midi`, `Pcset`,
 `Progression`, `RomanNumeral`, `Range`, `Collection`, `Voicing`,
-`VoiceLeading`, `Time`, `TimeSignature`, `DurationValue`,
+`VoiceLeading`, `Time`, `BeatMap`, `TimeSignature`, `DurationValue`,
 `RhythmPattern`, `Pattern`, `AbcNotation`) and a few top-level functions (`note`,
 `interval`, `transpose`, `distance`). Each namespace is also its own npm package:
 `import * as Chord from "@tonaljs/chord"`. Use `tonal`: every module is
@@ -488,9 +488,9 @@ is `"F#2"`.
 
 tonal describes where things are in musical time: `Time`, `TimeSignature`,
 `DurationValue`, `RhythmPattern` and `Chart` cover positions, meters, note
-values, rhythm patterns and chord charts. When they play (tempo, seconds) isn't
-in tonal yet; it's planned, step by step. Playback, clocks and scheduling stay
-outside: use an audio or scheduling library for those.
+values, rhythm patterns and chord charts. `BeatMap` says when they're played,
+in seconds. Playback, clocks and scheduling stay outside: use an audio or
+scheduling library for those.
 
 `Time` measures in quarter notes and returns exact fractions,
 `[numerator, denominator]`: a dotted quarter is `[3, 2]`, a triplet eighth
@@ -507,7 +507,21 @@ Time.duration("q."); // => [3, 2]
 Time.onsets([1, 0, 0, 1, 0, 0, 1, 0], [1, 2]); // => [[0, 1], [3, 2], [3, 1]]
 ```
 
-For seconds, convert at the end: `Time.toNumber(position) * 60 / bpm`.
+For seconds, use a beat map: a sorted list of `{ position, time }`
+(quarter notes, seconds), at a constant rate between entries. Build it from
+tempo changes (`qpm`, quarter notes per minute, not beats: a 6/8 at 60
+dotted quarters is `qpm: 90`) or from the beat times of a recording; `toPosition` returns a number, not
+a fraction, because what's played isn't on a grid:
+
+```js
+const map = BeatMap.fromTempos([
+  { position: 0, qpm: 120 },
+  { position: 8, qpm: 60 },
+]);
+BeatMap.toSeconds(map, 9); // => 5
+BeatMap.toPosition(map, 5); // => 9
+BeatMap.tempos(BeatMap.fromBeats([0, 0.5, 1.5])); // => [{ position: [0, 1], qpm: 120 }, { position: [1, 1], qpm: 60 }]
+```
 
 A rhythm pattern is an array of 0s and 1s, one per step, read as a loop.
 Build one from durations or onset positions (counted from 0), and read them

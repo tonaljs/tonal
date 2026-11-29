@@ -1,5 +1,6 @@
 import * as AbcNotation from "@tonaljs/abc-notation";
 import * as Array from "@tonaljs/array";
+import * as BeatMap from "@tonaljs/beat-map";
 import * as Chart from "@tonaljs/chart";
 import * as Chord from "@tonaljs/chord";
 import * as ChordType from "@tonaljs/chord-type";
@@ -40,6 +41,7 @@ const ScaleDictionary = ScaleType;
 export {
   AbcNotation,
   Array,
+  BeatMap,
   Chart,
   Chord,
   ChordDictionary,

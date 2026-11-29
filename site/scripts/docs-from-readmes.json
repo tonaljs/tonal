@@ -113,6 +113,12 @@
     "description": "Positions, durations, meters and bar:beat as exact fractions of quarter notes"
   },
   {
+    "page": "time/beat-map.md",
+    "readme": "beat-map",
+    "title": "Beat map",
+    "description": "From positions to seconds and back, with tempo changes or the beats of a recording"
+  },
+  {
     "page": "time/duration.md",
     "readme": "duration-value",
     "title": "Time duration"
