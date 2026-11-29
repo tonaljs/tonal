@@ -260,6 +260,8 @@ exports[`tonal > Modules exports functions 1`] = `
     "find",
     "fromPattern",
     "fromRomanNumerals",
+    "keyAreas",
+    "keys",
     "patterns",
     "toRomanNumerals",
   ],
