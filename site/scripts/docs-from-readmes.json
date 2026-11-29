@@ -169,6 +169,7 @@
     "page": "integrations/ireal.md",
     "readme": "ireal",
     "folder": "integrations",
+    "apps": ["chart-reader", "reharmonizer", "walking-bass", "note-patterns"],
     "title": "iReal Pro links",
     "description": "Read iReal Pro links as playlists of songs, with a Chart each"
   }
