@@ -3,7 +3,7 @@
 > Key scales and chords
 
 > **Try it:** [Key explorer](https://tonaljs.github.io/tonal/apps/key-explorer/). Click a key on the circle of fifths to get its signature, scale and chords: diatonic chords with their functions, secondary and substitute dominants with their ii, chord scales, and the related keys. Major and the three minor scales.
-> **Try it:** [Reharmonizer](https://tonaljs.github.io/tonal/apps/reharmonizer/). Paste a chart and reharmonize it: the original on top with what each chord does in the key, and below a dropdown of substitutes on each chord, or one click for tritone subs, ii–Vs, secondary dominants or passing diminished chords. Hear one after the other, with a melody that follows the chords.
+> **Try it:** [Reharmonizer](https://tonaljs.github.io/tonal/apps/reharmonizer/). Paste a chart and reharmonize it: the original on top with what each chord does in its key (read for each chord, so a bridge in another key gets that key's substitutes), and below a dropdown of substitutes on each chord, or one click for tritone subs, ii–Vs, secondary dominants or passing diminished chords. Hear one after the other, with a melody that follows the chords.
 
 Get scale and chords of major and minor keys.
 

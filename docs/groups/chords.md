@@ -5,7 +5,7 @@
 > **Try it:** [Chord finder](https://tonaljs.github.io/tonal/apps/chord-finder/). Play or type some notes to get the chord name, or type a chord symbol to get its notes.
 > **Try it:** [Chart reader](https://tonaljs.github.io/tonal/apps/chart-reader/). Paste a chord chart with sections, repeats, endings and D.S. al Coda to see the form as it's played, bar by bar, and read every symbol: notes, family, complexity and roman numerals in a key, with applied dominants. Transpose it and play it.
 > **Try it:** [Walking bass](https://tonaljs.github.io/tonal/apps/walking-bass/). Paste a chord chart to get a walking bass line: targets on each chord, approach notes into the next one, two-feel in the head, with a ride to play along.
-> **Try it:** [Reharmonizer](https://tonaljs.github.io/tonal/apps/reharmonizer/). Paste a chart and reharmonize it: the original on top with what each chord does in the key, and below a dropdown of substitutes on each chord, or one click for tritone subs, ii–Vs, secondary dominants or passing diminished chords. Hear one after the other, with a melody that follows the chords.
+> **Try it:** [Reharmonizer](https://tonaljs.github.io/tonal/apps/reharmonizer/). Paste a chart and reharmonize it: the original on top with what each chord does in its key (read for each chord, so a bridge in another key gets that key's substitutes), and below a dropdown of substitutes on each chord, or one click for tritone subs, ii–Vs, secondary dominants or passing diminished chords. Hear one after the other, with a melody that follows the chords.
 
 ```js
 import { Chord } from "tonal";
@@ -386,7 +386,15 @@ Chord.fitNote("C3", "C7", "F7/Eb"); // => "F3"
 Chord.fitNote("C3", "C7", "F7/Eb", { bass: true }); // => "Eb3"
 ```
 
-Every note is fitted by its role, also the notes that aren't chord tones of the source chord, so a chromatic line can collapse. With `{ keep: "non-chord" }`, those notes keep their interval from the root (passing and approach notes move with the root) and only the chord tones are fitted:
+To a chord of the same type (the same chord, or the chord transposed), every note keeps its role, chord tone or not: a line over C7 played over C7 is the same line, and over F7 it's the line transposed, so going back gives the same notes. The 11 of C7 stays an 11, though it's an avoid note:
+
+```js
+Chord.fitNote("F3", "C7", "C7"); // => "F3"
+Chord.fitNote("F3", "C7", "F7"); // => "Bb3"
+Chord.fitNote("F3", "C7", "Fmaj7"); // => "B3" (11 → #11)
+```
+
+To another type, every note is fitted by its role, also the notes that aren't chord tones of the source chord, so a chromatic line can collapse and passing notes snap to the tensions of the new chord. With `{ keep: "non-chord" }`, those notes keep their interval from the root (passing and approach notes move with the root) and only the chord tones are fitted. Use it to move melodic lines (a solo, a bass line with approach notes); leave it out to clean a pattern up:
 
 ```js
 const line = ["C3", "Db3", "D3"];

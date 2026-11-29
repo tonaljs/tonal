@@ -25,9 +25,10 @@ import { Chord, Interval, Key, Note, Scale } from "tonal";
 `VoiceLeading`, `Time`, `TimeSignature`, `DurationValue`,
 `RhythmPattern`, `Pattern`, `AbcNotation`) and a few top-level functions (`note`,
 `interval`, `transpose`, `distance`). Each namespace is also its own npm package:
-`import * as Chord from "@tonaljs/chord"`. Use `tonal` unless bundle size
-matters. In a browser without a bundler, `tonal/browser/tonal.min.js` defines a
-`Tonal` global.
+`import * as Chord from "@tonaljs/chord"`. Use `tonal`: every module is
+side-effect free, so a bundler keeps only the namespaces you import. In a
+browser without a bundler, `tonal/browser/tonal.min.js` defines a `Tonal`
+global (every module, about 40 KB gzipped).
 
 Don't use the deprecated namespaces `Tonal`, `PcSet`, `ChordDictionary`,
 `ScaleDictionary` and `VoicingDictionary`: use the top-level functions, `Pcset`,
@@ -69,8 +70,9 @@ Scale.get("C4 major").notes; // => ["C4", "D4", "E4", "F4", "G4", "A4", "B4"]
 ```
 
 **Intervals** are written number first, quality second: `"5P"`, `"3M"`,
-`"3m"`, `"4A"`, `"5d"`, `"-2M"` (descending). Quality first (`"P5"`, `"M3"`) is
-also accepted as input, but tonal always returns number first:
+`"3m"`, `"4A"`, `"5d"`, `"-2M"` (descending). Quality first (`"P5"`, `"M3"`,
+descending `"P-5"` or `"-P5"`) is also accepted as input, but tonal always
+returns number first:
 
 ```js
 Interval.distance("C4", "G4"); // => "5P"
@@ -128,7 +130,11 @@ Chord.transpose("Dm7", "4P"); // => "Gm7"
   Chords played without their fifth are named with `no5`
   (`Chord.detect(["C", "E", "B"])` is `["Cmaj7no5"]`). Pass
   `{ missingFifth: false }` for names of listed chord types only, or
-  `{ assumePerfectFifth: true }` to get `"Cmaj7"`.
+  `{ assumePerfectFifth: true }` to get `"Cmaj7"`. Notes with no chord type
+  over the bass are named as a chord type plus tensions: with one tension
+  before the inversions, with more (or on a diminished, sixth or augmented
+  chord) after them (`Chord.detect(["C", "Eb", "G", "B", "D", "F#"])` is `["CmM9#11"]`);
+  `{ compose: false }` leaves them out.
 
 - Chord degrees by name (counted from the major scale of the root, as in chord
   symbols): `Chord.formula`, `Chord.noteOf`, `Chord.degreeOf`.
@@ -147,8 +153,10 @@ Chord.transpose("Dm7", "4P"); // => "Gm7"
   its place. Transposing by the root gets the 3rd wrong. A phrase is a `map`;
   pass `{ bass: true }` for the slash bass, `{ scale }` to let the chord's
   scale decide, `{ keep: "non-chord" }` so passing notes keep their interval
-  from the root (otherwise a chromatic line can collapse), and `Note.fold` to
-  keep the result in a range:
+  from the root (otherwise a chromatic line can collapse; use it to move
+  melodic lines), and `Note.fold` to keep the result in a range. To a chord of
+  the same type (`C7` to `C7` or `F7`) every note keeps its role, so a line
+  transposes and comes back exactly:
 
   ```js
   Chord.fitNote("E4", "C7", "Fm7b5"); // => "Ab4"
@@ -269,6 +277,36 @@ Progression.toRomanNumerals("C", ["Dm7", "G7", "Cmaj7"]); // => ["IIm7", "V7", "
 Lowercase numerals are minor (`"ii7"` is the same as `"IIm7"`). Applied
 chords such as `"V7/V"` are supported. `RomanNumeral.get` parses one numeral
 into its parts.
+
+Named progressions (ii–V–I, turnarounds, the backdoor cadence…) are a
+catalogue, `Progression.patterns()`, ordered by how common they are in jazz
+standards. `Progression.find(chords, "ii–V–I")` finds one in any key (by
+name, alias or numerals, matching chords by `Chord.get(c).family`), and
+`Progression.fromPattern("ii–V–I", "F")` gives its chords in a key. A match
+doesn't end on a minor tonic followed by its dominant (in Em7 A7 Dm7 G7, Dm7
+is a ii); `{ literal: true }` matches the numerals as written. To add
+patterns, pass a catalogue of your own, `{ patterns: [...Progression.patterns(),
+{ name, numerals }] }`, to `find` and `fromPattern` (it takes the place of
+the default one; nothing global changes):
+
+```js
+Progression.find(["Em7", "A7", "Dm7", "G7", "Cmaj7"], "ii–V–I"); // => [{ name: "ii–V–I", start: 2, length: 3, tonic: "C" }]
+Progression.fromPattern("POT", "Eb"); // => ["Ebmaj7", "C7", "Fm7", "Bb7"]
+```
+
+`Progression.keys(chords)` gives the key of each chord ("C major", "G minor";
+`""` before the first chord): a secondary dominant keeps its key, a cadence
+elsewhere moves it, and the most common key is the song's. Pass the chords
+in time, `Progression.keys(Chart.chords(chart))`, and how long a chord lasts
+counts too (a held tonic more than a passing chord; a dominant never more).
+`Progression.keyAreas(chords)` gives the same reading as areas,
+`{ key, start, end }` (end exclusive), that overlap on a pivot chord, one in
+both keys:
+
+```js
+Progression.keys(["Cm7", "F7", "Bbmaj7", "Ebmaj7", "Am7b5", "D7", "Gm6"]); // => ["Bb major", "Bb major", "Bb major", "Bb major", "G minor", "G minor", "G minor"]
+Progression.keyAreas(["Cm7", "F7", "Bbmaj7", "Ebmaj7", "Am7b5", "D7", "Gm6"]); // => [{ key: "Bb major", start: 0, end: 4 }, { key: "G minor", start: 3, end: 7 }]
+```
 
 ## Chord charts
 

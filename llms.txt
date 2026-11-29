@@ -66,6 +66,10 @@ you need in the API list instead of guessing their names.
 - [Chord dictionary](https://tonaljs.github.io/tonal/docs/dictionaries/chord-types.md): A dictionary of musical chords.
 - [Scale dictionary](https://tonaljs.github.io/tonal/docs/dictionaries/scale-types.md): A dictionary of musical scales.
 
+## Integrations
+
+- [iReal Pro links](https://tonaljs.github.io/tonal/docs/integrations/ireal.md): Read iReal Pro links as playlists of songs, with a Chart each
+
 ## Utils
 
 - [Collections](https://tonaljs.github.io/tonal/docs/utils/collections.md)

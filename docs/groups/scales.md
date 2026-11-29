@@ -6,7 +6,7 @@
 > **Try it:** [Scale families](https://tonaljs.github.io/tonal/apps/scale-families/). The seven modes of the major, melodic minor, harmonic minor and other scale families, side by side, and which of them fit a chord.
 > **Try it:** [Scale harmonizer](https://tonaljs.github.io/tonal/apps/scale-harmonizer/). Add voices in thirds, sixths or tenths that stay in a scale to a melody, and see how consonant each interval is.
 > **Try it:** [Walking bass](https://tonaljs.github.io/tonal/apps/walking-bass/). Paste a chord chart to get a walking bass line: targets on each chord, approach notes into the next one, two-feel in the head, with a ride to play along.
-> **Try it:** [Reharmonizer](https://tonaljs.github.io/tonal/apps/reharmonizer/). Paste a chart and reharmonize it: the original on top with what each chord does in the key, and below a dropdown of substitutes on each chord, or one click for tritone subs, ii–Vs, secondary dominants or passing diminished chords. Hear one after the other, with a melody that follows the chords.
+> **Try it:** [Reharmonizer](https://tonaljs.github.io/tonal/apps/reharmonizer/). Paste a chart and reharmonize it: the original on top with what each chord does in its key (read for each chord, so a bridge in another key gets that key's substitutes), and below a dropdown of substitutes on each chord, or one click for tritone subs, ii–Vs, secondary dominants or passing diminished chords. Hear one after the other, with a melody that follows the chords.
 
 `@tonaljs/scale` is a collection of functions to create and manipulate musical scales
 
