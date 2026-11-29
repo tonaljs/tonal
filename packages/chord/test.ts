@@ -1,5 +1,6 @@
 import { describe, expect, it, test } from "vitest";
 import * as ChordType from "@tonaljs/chord-type";
+import { distance, transpose } from "@tonaljs/pitch-distance";
 import { note } from "@tonaljs/pitch-note";
 import * as Chord from "./index";
 
@@ -741,10 +742,37 @@ describe("tonal-chord", () => {
               note(inversion[0]).chroma,
             );
           }
-        }, 30_000);
+        });
       }
     }
-  });
+  }, 30_000);
+
+  test("every chord type with tensions that detect names parses back", () => {
+    // every set of pitch classes over three basses (6,144 sets)
+    const pcs = $("C Db D Eb E F Gb G Ab A Bb B");
+    const chroma = (notes: string[]) =>
+      [...new Set(notes.map((n) => note(n).chroma))].sort((a, b) => a - b);
+    let composed = 0;
+    for (const bass of $("C F# Bb")) {
+      const others = pcs
+        .map((pc) => note(transpose(pc, distance("C", bass))).pc)
+        .slice(1);
+      for (let mask = 0; mask < 2048; mask++) {
+        const notes = [bass, ...others.filter((_, i) => mask & (1 << i))];
+        const names = Chord.detect(notes);
+        const plain = Chord.detect(notes, { compose: false });
+        // the other readings keep their order, tensions go in between
+        expect(names.filter((name) => plain.includes(name))).toEqual(plain);
+        for (const name of names.filter((name) => !plain.includes(name))) {
+          composed++;
+          const chord = Chord.get(name);
+          expect(chroma(chord.notes), name).toEqual(chroma(notes));
+          expect(note(chord.tonic!).chroma, name).toBe(note(bass).chroma);
+        }
+      }
+    }
+    expect(composed).toBeGreaterThan(1000);
+  }, 30_000);
 
   test("every chord without its fifth is detected, and parses back", () => {
     const tonics = "CDEFGAB".split("").flatMap((l) => [l + "b", l, l + "#"]);
