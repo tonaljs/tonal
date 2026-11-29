@@ -68,7 +68,7 @@
   {
     "page": "harmony/charts.md",
     "readme": "chart",
-    "apps": ["chart-reader", "note-patterns", "walking-bass"],
+    "apps": ["chart-reader", "note-patterns", "walking-bass", "song-roadmap"],
     "title": "Chord charts",
     "description": "Bars, sections, meters, repeats, endings and jumps, the played form, and the chord at a position"
   },
@@ -90,7 +90,7 @@
     "readme": "progression",
     "title": "Progressions",
     "description": "Parse and create harmonic progressions",
-    "apps": ["chart-reader"]
+    "apps": ["chart-reader", "song-roadmap"]
   },
   {
     "page": "notation/abc-notation.md",
