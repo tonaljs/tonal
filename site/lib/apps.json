@@ -176,7 +176,7 @@
   {
     "slug": "reharmonizer",
     "title": "Reharmonizer",
-    "description": "Paste a chart and reharmonize it: the original on top with what each chord does in the key, and below a dropdown of substitutes on each chord, or one click for tritone subs, ii–Vs, secondary dominants or passing diminished chords. Hear one after the other, with a melody that follows the chords.",
+    "description": "Paste a chart and reharmonize it: the original on top with what each chord does in its key (read for each chord, so a bridge in another key gets that key's substitutes), and below a dropdown of substitutes on each chord, or one click for tritone subs, ii–Vs, secondary dominants or passing diminished chords. Hear one after the other, with a melody that follows the chords.",
     "docs": [
       {
         "title": "Keys",
@@ -189,6 +189,21 @@
       {
         "title": "Scales",
         "url": "/docs/groups/scales"
+      }
+    ]
+  },
+  {
+    "slug": "song-roadmap",
+    "title": "Song roadmap",
+    "description": "Paste an iReal Pro link, a whole playlist, or a chart, and see the song as a roadmap: its key areas over time, the pivot chords between them, the named progressions (ii–V–I, turnarounds, the backdoor…) and every chord's numeral in its own key. A playlist shows every song at a glance, the odd ones first.",
+    "docs": [
+      {
+        "title": "Progressions",
+        "url": "/docs/harmony/progressions"
+      },
+      {
+        "title": "Chord charts",
+        "url": "/docs/harmony/charts"
       }
     ]
   }

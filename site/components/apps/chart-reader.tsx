@@ -16,6 +16,7 @@ import {
 } from "./controls";
 import { keyboardRange, PianoKeyboard } from "./piano-keyboard";
 import { usePiano } from "./use-piano";
+import { IRealImport } from "./ireal-import";
 
 const EXAMPLES: { title: string; key: string; chart: string }[] = [
   {
@@ -321,6 +322,14 @@ export function ChartReader() {
             </Chip>
           ))}
         </div>
+        <IRealImport
+          onSong={(song) => {
+            setText(song.chart);
+            const tonic = Note.get(song.keyName.split(" ")[0] ?? "");
+            if (!tonic.empty) setKey(tonic.pc);
+            setSelected(null);
+          }}
+        />
       </div>
 
       <div className="flex flex-wrap items-end gap-x-6 gap-y-3 text-sm">

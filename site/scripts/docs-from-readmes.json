@@ -68,7 +68,7 @@
   {
     "page": "harmony/charts.md",
     "readme": "chart",
-    "apps": ["chart-reader", "note-patterns", "walking-bass"],
+    "apps": ["chart-reader", "note-patterns", "walking-bass", "song-roadmap"],
     "title": "Chord charts",
     "description": "Bars, sections, meters, repeats, endings and jumps, the played form, and the chord at a position"
   },
@@ -90,7 +90,7 @@
     "readme": "progression",
     "title": "Progressions",
     "description": "Parse and create harmonic progressions",
-    "apps": ["chart-reader"]
+    "apps": ["chart-reader", "song-roadmap"]
   },
   {
     "page": "notation/abc-notation.md",
@@ -111,6 +111,12 @@
     "apps": ["rhythm-patterns", "note-patterns"],
     "title": "Time",
     "description": "Positions, durations, meters and bar:beat as exact fractions of quarter notes"
+  },
+  {
+    "page": "time/events.md",
+    "readme": "events",
+    "title": "Events",
+    "description": "Notes and chords in time: query, move, cut, join, and play a melody on a chart's form"
   },
   {
     "page": "time/beat-map.md",
@@ -170,5 +176,13 @@
     "readme": "voice-leading",
     "title": "Voice leading",
     "description": "Voice-leading distance and the smoothest path between voicings"
+  },
+  {
+    "page": "integrations/ireal.md",
+    "readme": "ireal",
+    "folder": "integrations",
+    "apps": ["chart-reader", "reharmonizer", "walking-bass", "note-patterns"],
+    "title": "iReal Pro links",
+    "description": "Read iReal Pro links as playlists of songs, with a Chart each"
   }
 ]

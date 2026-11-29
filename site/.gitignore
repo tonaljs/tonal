@@ -40,12 +40,14 @@ next-env.d.ts
 /content/docs/harmony/keys.md
 /content/docs/harmony/modes.md
 /content/docs/harmony/progressions.md
+/content/docs/integrations/ireal.md
 /content/docs/notation/abc-notation.md
 /content/docs/notation/roman-numerals.md
 /content/docs/time/duration.md
 /content/docs/time/time.md
 /content/docs/time/beat-map.md
 /content/docs/time/note-patterns.md
+/content/docs/time/events.md
 /content/docs/time/patterns.md
 /content/docs/time/signatures.md
 /content/docs/utils/collections.md

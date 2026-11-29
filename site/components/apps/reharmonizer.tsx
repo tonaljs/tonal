@@ -1,13 +1,14 @@
 "use client";
 
 import { DynamicCodeBlock } from "fumadocs-ui/components/dynamic-codeblock";
-import { useEffect, useMemo, useState } from "react";
-import { Chart, Chord, Key, Note, Scale, Voicing } from "tonal";
+import { useCallback, useEffect, useMemo, useState } from "react";
+import { Chart, Chord, Key, Note, Progression, Voicing } from "tonal";
 import type { TimedNotes } from "@/lib/piano";
 import { audioTime } from "@/lib/piano";
 import { voice } from "@/lib/voice";
 import { Chip, PianoMessage, show, TONICS } from "./controls";
 import { usePiano } from "./use-piano";
+import { IRealImport } from "./ireal-import";
 
 type Reading = ReturnType<typeof Key.analyzeChord>[number];
 type Kind = ReturnType<typeof Key.substitutes>[number]["kind"];
@@ -27,6 +28,16 @@ const EXAMPLES: { title: string; chart: string }[] = [
     title: "Rhythm changes",
     chart:
       "| Bbmaj7 G7 | Cm7 F7 | Dm7 G7 | Cm7 F7 |\n| Fm7 Bb7 | Ebmaj7 Ab7 | Dm7 G7 | Cm7 F7 |",
+  },
+  {
+    title: "Blues",
+    chart:
+      "| F7 | Bb7 | F7 | F7 |\n| Bb7 | Bb7 | F7 | D7 |\n| Gm7 | C7 | F7 D7 | Gm7 C7 |",
+  },
+  {
+    title: "Modulating",
+    chart:
+      "| Fmaj7 | Gm7 C7 | Fmaj7 | Cm7 F7 |\n| Bbmaj7 | Abm7 Db7 | Gbmaj7 | Gm7 C7 |",
   },
   { title: "Pop", chart: "| C | G | Am | F |\n| C | G | F | C |" },
   {
@@ -94,6 +105,9 @@ const FUNCTION_NAMES: Record<string, string> = {
 };
 
 const KEYS = TONICS.flatMap((t) => [`${t} major`, `${t} minor`]);
+// "Bb" for Bb major, "G-" for G minor
+const shortKey = (key: string) =>
+  key.replace(" major", "").replace(" minor", "-");
 
 type Slot = { bar: number; index: number; chord: string; flat: number };
 // a chord of a version, with its place and its share of the bar
@@ -225,34 +239,48 @@ export function Reharmonizer() {
   }, [bars]);
   const symbols = useMemo(() => slots.map((s) => s.chord), [slots]);
 
-  // the key: the best ranked major or minor scale for the chords
-  const ranked = useMemo(
-    () => Scale.rank([], { chords: symbols, types: ["major", "minor"] }),
-    [symbols],
+  // the key of each chord (Progression.keys, the chords in time), or one key
+  // for every chord
+  const read = useMemo(
+    () =>
+      Progression.keys(
+        symbols.map((value, i) => ({
+          value,
+          duration: BAR / bars[slots[i].bar].length,
+          bar: slots[i].bar,
+        })),
+      ),
+    [symbols, bars, slots],
   );
-  const detected = ranked[0]?.name ?? "C major";
-  const key = keyChoice === "auto" ? detected : keyChoice;
+  // the route of the keys read: each key where it starts
+  const route = read.filter((k, i) => k && k !== read[i - 1]);
+  const keyOf = useCallback(
+    (slot: number) =>
+      keyChoice === "auto" ? read[slot] || "C major" : keyChoice,
+    [keyChoice, read],
+  );
+  const key = keyChoice === "auto" ? route.join(" → ") || "C major" : keyChoice;
 
   const readings = useMemo(
     () =>
       symbols.map((c, i) =>
-        Key.analyzeChord(key, c, {
+        Key.analyzeChord(keyOf(i), c, {
           previous: symbols[i - 1],
           next: symbols[i + 1],
         }),
       ),
-    [symbols, key],
+    [symbols, keyOf],
   );
 
   // the dropdown of each slot: the original, then its substitutes in the key
   const options = useMemo(
     () =>
       symbols.map((c, i): Option[] => {
-        const subs = Key.substitutes(key, c, { next: symbols[i + 1] });
+        const subs = Key.substitutes(keyOf(i), c, { next: symbols[i + 1] });
         const sorted = KINDS.flatMap((k) => subs.filter((s) => s.kind === k));
         return [{ chords: [c], kind: "original" }, ...sorted];
       }),
-    [symbols, key],
+    [symbols, keyOf],
   );
   const chosen = useMemo(
     () =>
@@ -280,12 +308,12 @@ export function Reharmonizer() {
     const list = reharmonized.map((p) => p.chord);
     return list.map(
       (c, i) =>
-        Key.analyzeChord(key, c, {
+        Key.analyzeChord(keyOf(reharmonized[i].slot), c, {
           previous: list[i - 1],
           next: list[i + 1],
         })[0],
     );
-  }, [reharmonized, key]);
+  }, [reharmonized, keyOf]);
 
   // the motif, written over one chord, fitted to each chord
   const motif = useMemo(
@@ -441,6 +469,7 @@ export function Reharmonizer() {
             </Chip>
           ))}
         </div>
+        <IRealImport onSong={(song) => loadChart(song.chart)} />
       </div>
 
       <div className="flex flex-wrap items-end gap-x-6 gap-y-3 text-sm">
@@ -454,7 +483,9 @@ export function Reharmonizer() {
             }}
             className="rounded-lg border border-fd-border bg-fd-background px-2 py-1.5"
           >
-            <option value="auto">Detected: {detected}</option>
+            <option value="auto">
+              Read for each chord: {route.map(shortKey).join(" → ") || "—"}
+            </option>
             {KEYS.map((k) => (
               <option key={k} value={k}>
                 {k}
@@ -491,7 +522,10 @@ export function Reharmonizer() {
       {slots.length ? (
         <section className="flex flex-col gap-2">
           <div className="flex flex-wrap items-center gap-x-4 gap-y-2">
-            <h2 className="text-lg font-semibold">In {key}</h2>
+            <h2 className="text-lg font-semibold">
+              In{" "}
+              {keyChoice === "auto" && route.length > 1 ? "the keys read" : key}
+            </h2>
             <div className="ms-auto flex flex-wrap items-center gap-2 text-sm">
               <label
                 className="flex items-center gap-2"
@@ -536,7 +570,7 @@ export function Reharmonizer() {
           </div>
           <PianoMessage status={status} />
           <p className="text-sm text-fd-muted-foreground">
-            The original on top, with what each chord does in the key (
+            The original on top, with what each chord does in its key (
             <span className="font-mono">Key.analyzeChord</span>; click one for
             every reading). Below, a dropdown on each chord with its substitutes
             (<span className="font-mono">Key.substitutes</span>); “A/B” plays
@@ -574,6 +608,13 @@ export function Reharmonizer() {
                               : "hover:bg-fd-accent"
                         }`}
                       >
+                        {keyChoice === "auto" &&
+                        route.length > 1 &&
+                        read[slot.flat] !== read[slot.flat - 1] ? (
+                          <span className="font-mono text-[10px] text-fd-muted-foreground">
+                            in {shortKey(read[slot.flat])}
+                          </span>
+                        ) : null}
                         <span className="font-mono font-semibold">{chord}</span>
                         <span className="font-mono text-xs text-fd-muted-foreground">
                           {reading?.numeral ?? "?"}
@@ -721,8 +762,8 @@ export function Reharmonizer() {
           lang="js"
           code={code({
             symbols,
-            ranked: ranked.slice(0, 3).map((r) => r.name),
-            key,
+            read,
+            keyOf,
             inspected,
             readings: inspected ? readings[inspected.flat] : [],
             options,
@@ -811,8 +852,8 @@ function ReadingsPanel({
 
 function code(p: {
   symbols: string[];
-  ranked: string[];
-  key: string;
+  read: string[];
+  keyOf: (slot: number) => string;
   inspected: Slot | undefined;
   readings: Reading[];
   options: Option[][];
@@ -823,8 +864,9 @@ function code(p: {
 }): string {
   const lines = [
     `const chords = ${show(p.symbols)};`,
-    `Scale.rank([], { chords, types: ["major", "minor"] }).map((s) => s.name);`,
-    `// => ${show(p.ranked)}${p.ranked.length ? " ..." : ""}`,
+    "// the key of each chord, the chords in time (a bar split equally)",
+    "Progression.keys(chords.map((value, i) => ({ value, duration: durations[i], bar: bars[i] })));",
+    `// => ${show(p.read.slice(0, 8))}${p.read.length > 8 ? " (the first 8)" : ""}`,
   ];
   if (p.inspected) {
     const c = p.inspected.chord;
@@ -837,7 +879,7 @@ function code(p: {
       .join(", ");
     lines.push(
       "",
-      `Key.analyzeChord(${show(p.key)}, ${show(c)}${opts ? `, { ${opts} }` : ""})[0];`,
+      `Key.analyzeChord(${show(p.keyOf(i))}, ${show(c)}${opts ? `, { ${opts} }` : ""})[0];`,
       `// => ${show(p.readings[0] ?? null)}`,
     );
   }
@@ -848,7 +890,7 @@ function code(p: {
     const next = p.symbols[at + 1];
     lines.push(
       "",
-      `Key.substitutes(${show(p.key)}, ${show(p.symbols[at])}${next ? `, { next: ${show(next)} }` : ""}).map((s) => \`\${s.kind}: \${s.chords.join(" ")}\`);`,
+      `Key.substitutes(${show(p.keyOf(at))}, ${show(p.symbols[at])}${next ? `, { next: ${show(next)} }` : ""}).map((s) => \`\${s.kind}: \${s.chords.join(" ")}\`);`,
       `// => ${show(p.options[at].slice(1).map((o) => `${o.kind}: ${o.chords.join(" ")}`))}`,
     );
   }

@@ -27,6 +27,7 @@
     "@tonaljs/collection": "4.9.4",
     "@tonaljs/core": "5.1.2",
     "@tonaljs/duration-value": "4.9.3",
+    "@tonaljs/events": "0.0.0",
     "@tonaljs/interval": "5.2.1",
     "@tonaljs/key": "4.14.1",
     "@tonaljs/midi": "4.11.3",
