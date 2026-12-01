@@ -251,6 +251,43 @@ describe("Voicing.get and search with options", () => {
     ]);
   });
 
+  test("a top note on the slash bass is a voice of its own", () => {
+    // the bass at the bottom and the top note are the same tone
+    // without voices, one more voice: no chord tone is left out
+    expect(Voicing.get("C/E", { top: "E4" })).toEqual(["E3", "G3", "C4", "E4"]);
+    expect(Voicing.get("G7/Bb", { top: "Bb4" })).toEqual([
+      "Bb3",
+      "B3",
+      "D4",
+      "F4",
+      "G4",
+      "Bb4",
+    ]);
+    expect(Voicing.get("Am7/G", { top: "G4" })).toEqual([
+      "G3",
+      "A3",
+      "C4",
+      "E4",
+      "G4",
+    ]);
+    // with voices, the least important tone makes room for it
+    expect(Voicing.get("C/E", { top: "E4", voices: 3 })).toEqual([
+      "E3",
+      "C4",
+      "E4",
+    ]);
+    // more voices: the lead isn't doubled a third time
+    expect(
+      Voicing.get("C/E", { top: "E5", voices: 6, range: ["C3", "E5"] }),
+    ).toEqual(["E3", "G3", "C4", "G4", "C5", "E5"]);
+    // with a bass part, the voicing doesn't play the bass
+    expect(Voicing.get("C/E", { top: "E4", bass: "root" })).toEqual([
+      "E2",
+      "C4",
+      "E4",
+    ]);
+  });
+
   test("explicit degrees: a plain number is the chord's own degree", () => {
     expect(pcs(Voicing.get("C7", { degrees: ["3", "7", "9"] }))).toEqual([
       "Bb",

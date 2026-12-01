@@ -354,7 +354,11 @@ export function get(
  *    colours (13 on major, 11 on minor) when there are voices left. When the
  *    3rd and the 7th, or the root and the 5th, tie for the last voice, both
  *    are tried. More voices than tones double the top note (with a fixed
- *    `top`), then the root or the 5th: every mix is tried.
+ *    `top`), then the root or the 5th: every mix is tried. A fixed `top`
+ *    that isn't one of the tones takes the place of the least important one;
+ *    on the bass of a slash chord the voicing plays (E over C/E) it is a
+ *    voice of its own, above the bass, one more voice when `voices` isn't
+ *    given.
  * 2. Placement: every arrangement inside the range (or the range of each
  *    voice), with neighbour voices at most an octave apart (a 10th for the
  *    lowest two), the top note and the slash bass where asked, and no
