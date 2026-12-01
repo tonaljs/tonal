@@ -209,6 +209,9 @@ export type Quantized = {
   division: number;
 };
 
+/** A note this close to a step (a fraction of the step) is on it. */
+const EXACT = 1e-9;
+
 /** Notes closer than this (in beats) are played together and can share a step. */
 const TOGETHER = 1 / 32;
 
@@ -231,7 +234,10 @@ const TOGETHER = 1 / 32;
  * playing (a fixed fine grid puts swung eighths on triplets), but it doesn't
  * know the style: pass the divisions it can have (`[1, 2, 4]` for straight
  * sixteenths, `[1, 3]` for a shuffle, `[1, 2, 3, 4, 6]` with sextuplets).
- * Positions already on the grid of a candidate stay where they are.
+ * A beat whose notes are all on the grid of a candidate takes the smallest
+ * such candidate, so they stay where they are. The notes of different voices
+ * can need different divisions in one beat (sixteenths against triplets):
+ * quantize each voice on its own.
  *
  * @param positions - played positions, in quarter notes
  * @param options - `divisions`, the candidate steps per beat (default
@@ -286,7 +292,9 @@ export function quantize(
     notes.sort((m, n) => m.x - n.x);
     const xs = notes.map((n) => n.x);
     const division =
-      divisions.find((d) => fits(xs, d, tolerance)) ?? closest(xs, divisions);
+      divisions.find((d) => fits(xs, d, EXACT)) ??
+      divisions.find((d) => fits(xs, d, tolerance)) ??
+      closest(xs, divisions);
     for (const { index, x } of notes) {
       const step = Math.round(x * division);
       const position = mul(beat, [b * division + step, division]) as Fraction;
@@ -528,7 +536,7 @@ function grooveOf(groove: Groove) {
     (o, k) => k / division + o / beatLength,
   );
   for (let k = 0; k < division; k++)
-    if (!(points[k + 1] > points[k])) return null;
+    if (!(points[k + 1] - points[k] > 1e-9)) return null;
   return { division, beatLength, points, velocities };
 }
 

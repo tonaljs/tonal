@@ -229,6 +229,18 @@ describe("@tonaljs/beat-map", () => {
       expect(q.map((r) => r?.division)).toEqual([4, 4, 4, 3, 3, 3, 2, 2, 6, 6]);
     });
 
+    test("a beat already on a candidate's grid stays", () => {
+      // 5/6 is within 0.2 of a step of the next downbeat, but it's on the 6 grid
+      expect(
+        BeatMap.quantize([5 / 6], { divisions: [1, 2, 3, 4, 6] })[0]?.position,
+      ).toEqual([5, 6]);
+      expect(
+        BeatMap.quantize([0, 1 / 6, 1 / 4], { divisions: [1, 2, 3, 4, 6] }).map(
+          (q) => q?.division,
+        ),
+      ).toEqual([4, 4, 4]);
+    });
+
     test("the smallest division that fits", () => {
       expect(BeatMap.quantize([0.05, 0.45])[0]?.division).toBe(2);
       expect(BeatMap.quantize([0.02])[0]?.division).toBe(1);
@@ -447,6 +459,17 @@ describe("@tonaljs/beat-map", () => {
         { position: [1, 4], offset: -0.1, division: 4 },
       ] as BeatMap.Quantized[];
       expect(BeatMap.grooveFrom(q, { division: 4 })).toBeNull();
+    });
+
+    test("two steps played at the same place aren't a groove", () => {
+      // the second step 1e-14 after the first: the inverse would lose precision
+      const flat = {
+        division: 4,
+        beat: [1, 1],
+        offsets: [0.18541666666664014, -0.06458333333333144, 0, 0],
+      } as BeatMap.Groove;
+      expect(BeatMap.applyGroove(flat, 0)).toBeNull();
+      expect(BeatMap.straighten(flat, 0)).toBeNull();
     });
 
     test("invalid", () => {

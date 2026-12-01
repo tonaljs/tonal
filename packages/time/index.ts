@@ -469,59 +469,78 @@ export function metricWeight(
   position: TimeValue,
   timeSignature: TimeSignatureLiteral | Meter,
 ): number | null {
-  const m = meter(timeSignature);
+  const m = meterOf(timeSignature);
   const pos = frac(position);
   if (m.empty || !pos || !m.pulses.length) return null;
+  // in integers: units of 1/unit of a quarter, a denominator of everything
+  let unit = pos[1];
+  for (const f of [m.bar, m.beat, ...m.pulses])
+    unit = (unit / gcd(unit, f[1])) * f[1];
+  const int = (f: Fraction) => (f[0] * unit) / f[1];
+  const bar = int(m.bar);
+  const at = int(pos);
+  if (!Number.isSafeInteger(at) || !Number.isSafeInteger(bar)) return null;
   // the position in its bar
-  const bars = div(pos, m.bar);
-  if (!bars) return null;
-  let x = sub(pos, mul(Math.floor(bars[0] / bars[1]), m.bar) ?? NaN);
-  if (!x) return null;
-  if (x[0] === 0) return 1;
+  const x = ((at % bar) + bar) % bar;
+  if (x === 0) return 1;
   let level = 0;
   // halves of the bar (and of its halves) with an even number of equal
   // pulses, more than two: groups of n/2, n/4… pulses
-  const n = m.pulses.length;
-  const equal = m.pulses.every((p) => equal2(p, m.pulses[0]));
+  const pulses = m.pulses.map(int);
+  const n = pulses.length;
+  const equal = pulses.every((p) => p === pulses[0]);
   for (let size = n; equal && size % 2 === 0 && size > 2;) {
     size /= 2;
     level++;
-    const group = mul(size, m.pulses[0]);
-    if (group && isWhole(div(x, group))) return weight(level);
+    if (x % (size * pulses[0]) === 0) return weight(level);
   }
   // the pulses (a bar of one pulse is that pulse)
   if (n > 1) level++;
-  let start: Fraction = [0, 1];
-  let span = m.pulses[0];
-  for (const pulse of m.pulses) {
-    const end = add(start, pulse) as Fraction;
-    if (compare(x, end) < 0) {
+  let start = 0;
+  let span = pulses[0];
+  for (const pulse of pulses) {
+    if (x < start + pulse) {
       span = pulse;
       break;
     }
-    start = end;
+    start += pulse;
   }
-  if (equal2(x, start)) return weight(level);
-  x = sub(x, start) as Fraction;
-  // inside the pulse: split the span by a prime until the position starts one
+  if (x === start) return weight(level);
+  // inside the pulse, the place a/b of the span: split the span by its beats,
+  // then by the smallest prime of b, until the position starts a part
+  let a = x - start;
+  let b = span;
+  let g = gcd(a, b);
+  a /= g;
+  b /= g;
+  let beats = span / int(m.beat);
   for (let i = 0; i < 64; i++) {
     level++;
-    const beats = div(span, m.beat) as Fraction;
-    const split =
-      beats[1] === 1 && beats[0] > 1
-        ? smallestPrime(beats[0])
-        : smallestPrime((div(x, span) as Fraction)[1]);
-    span = div(span, split) as Fraction;
-    const steps = div(x, span) as Fraction;
-    if (steps[1] === 1) return weight(level);
-    x = sub(x, mul(Math.floor(steps[0] / steps[1]), span) ?? NaN) as Fraction;
+    const byBeats = Number.isInteger(beats) && beats > 1;
+    const split = smallestPrime(byBeats ? beats : b);
+    beats = byBeats ? beats / split : 0;
+    a = (a * split) % b;
+    if (a === 0) return weight(level);
+    g = gcd(a, b);
+    a /= g;
+    b /= g;
   }
   return null;
 }
 
 const weight = (level: number) => 2 ** -level;
-const isWhole = (value: Fraction | null) => !!value && value[1] === 1;
-const equal2 = (a: Fraction, b: Fraction) => a[0] === b[0] && a[1] === b[1];
+
+// the meters of time signatures as text, read once (metricWeight is called per note)
+const METERS = new Map<string, Meter>();
+function meterOf(timeSignature: TimeSignatureLiteral | Meter): Meter {
+  if (typeof timeSignature !== "string") return meter(timeSignature);
+  let m = METERS.get(timeSignature);
+  if (!m) {
+    m = meter(timeSignature);
+    if (METERS.size < 1000) METERS.set(timeSignature, m);
+  }
+  return m;
+}
 
 function smallestPrime(n: number): number {
   for (let p = 2; p * p <= n; p++) if (n % p === 0) return p;

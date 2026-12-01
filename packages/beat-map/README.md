@@ -132,7 +132,7 @@ BeatMap.quantize([0.0625, 0.5625, 1, 1.3125, 1.6875]);
 // ]
 ```
 
-It doesn't round to one fine grid: a grid of 12 a beat holds eighths and triplets, but puts swung eighths on triplets. It chooses a division for each beat, as a transcriber does, and every note of the beat takes it: the smallest of `divisions` that puts each note within `tolerance` of a step, without putting two notes on one step (unless they're played together, less than 1/32 of a beat apart). When none does, the one with the least largest distance. Positions already on a candidate's grid stay where they are.
+It doesn't round to one fine grid: a grid of 12 a beat holds eighths and triplets, but puts swung eighths on triplets. It chooses a division for each beat, as a transcriber does, and every note of the beat takes it: the smallest of `divisions` that puts each note within `tolerance` of a step, without putting two notes on one step (unless they're played together, less than 1/32 of a beat apart). When none does, the one with the least largest distance. A beat whose notes are all on the grid of a candidate takes the smallest such candidate first, so positions already on a grid stay where they are. Different voices can need different divisions in one beat (sixteenths in one, triplets in another): quantize each voice on its own, `Map.groupBy` the notes by voice first.
 
 Options:
 
