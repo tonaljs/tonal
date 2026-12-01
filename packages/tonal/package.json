@@ -1,6 +1,6 @@
 {
   "name": "tonal",
-  "version": "6.19.0",
+  "version": "6.19.1",
   "description": "tonaljs music theory library",
   "keywords": [
     "music",
@@ -43,7 +43,7 @@
     "@tonaljs/time-signature": "4.10.4",
     "@tonaljs/voice-leading": "5.2.5",
     "@tonaljs/voicing-dictionary": "5.1.17",
-    "@tonaljs/voicing": "5.4.4"
+    "@tonaljs/voicing": "5.4.5"
   },
   "author": "danigb@gmail.com",
   "license": "MIT",
