@@ -1,5 +1,12 @@
 # @tonaljs/voicing
 
+## 5.4.5
+
+### Patch Changes
+
+- 4518f69: `Voicing.get` and `Voicing.search` keep the spelling of the slash bass and of the `top` note: `G7/Bb` has a `Bb` bass (it was `A#`, the #9), and `{ top: "C5" }` on `A6` gives `C5` (it was `B#4`)
+- 87a35d3: `Voicing.get` and `Voicing.search` find a voicing when the `top` note is the bass of a slash chord: `Voicing.get("C/E", { top: "E4" })` is `["E3", "G3", "C4", "E4"]` (it was `[]`). The top note is a voice of its own, above the bass: without `voices` it adds one, so no chord tone is left out, and with `voices` the least important tone makes room for it.
+
 ## 5.4.4
 
 ### Patch Changes
