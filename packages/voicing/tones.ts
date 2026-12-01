@@ -208,10 +208,15 @@ export function chooseTones(
   if (fifthTensions.length && naturalFifth.length) slots.push(naturalFifth);
   if (bass === "root") slots.push([bassDegree]);
 
-  // the lead (a melody note) is always in the voicing
-
   // Walk the slots, branching on alternatives and ties
-  const voices = options.voices ?? defaultVoices(degrees, bass, bassDegree);
+  // a lead on the bass of a slash chord this voicing plays (E over C/E) can't
+  // be the bass voice too: it takes a voice of its own, above the bass, and
+  // without given voices it is one more voice, so no chord tone is left out
+  const leadOnBass =
+    !!lead && lead === bassDegree && bassDegree !== "1" && bass === "none";
+  const voices =
+    options.voices ??
+    defaultVoices(degrees, bass, bassDegree) + (leadOnBass ? 1 : 0);
   const results: string[][] = [];
   const walk = (i: number, chosen: string[]) => {
     if (chosen.length === voices || i >= slots.length) {
@@ -244,17 +249,18 @@ export function chooseTones(
   }
 
   const sets = unique([...results, ...ties]).map((set) =>
-    lead && !set.includes(lead)
+    lead && (!set.includes(lead) || (leadOnBass && voices > 1))
       ? [...set.slice(0, Math.max(0, voices - 1)), lead]
       : set,
   );
-  // more voices than tones: the lead once, then the root or the 5th
+  // more voices than tones: the lead once (unless it is already doubled on
+  // the bass), then the root or the 5th
   const doubling = [
     ...(bass === "external" ? [] : ["1"]),
     ...(fifth ? [fifth] : []),
   ];
   return unique(sets).flatMap((set) =>
-    withDoublings(set, voices, doubling, noteFor, lead),
+    withDoublings(set, voices, doubling, noteFor, leadOnBass ? "" : lead),
   );
 }
 
