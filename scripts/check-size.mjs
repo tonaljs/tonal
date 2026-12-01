@@ -29,6 +29,7 @@ const ENTRIES = {
   'import * as Tonal from "tonal"': 'import * as Tonal from "tonal"; console.log(Tonal);',
   'import { get } from "@tonaljs/note"': 'import { get } from "@tonaljs/note"; console.log(get("C4"));',
   'import { parse } from "@tonaljs/ireal"': 'import { parse } from "@tonaljs/ireal"; console.log(parse("irealb://"));',
+  'import { read, events } from "@tonaljs/midi-file"': 'import { read, events } from "@tonaljs/midi-file"; console.log(events(read(new Uint8Array(0))));',
 };
 
 async function measure(code) {

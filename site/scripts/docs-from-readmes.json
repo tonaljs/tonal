@@ -184,5 +184,12 @@
     "apps": ["chart-reader", "reharmonizer", "walking-bass", "note-patterns"],
     "title": "iReal Pro links",
     "description": "Read iReal Pro links as playlists of songs, with a Chart each"
+  },
+  {
+    "page": "integrations/midi-file.md",
+    "readme": "midi-file",
+    "folder": "integrations",
+    "title": "MIDI files",
+    "description": "Read MIDI files: notes as events, tempo as a beat map, bars as a chart"
   }
 ]
