@@ -110,3 +110,11 @@ npm run release
 ```
 
 `npm run release` only runs on a clean `main` that matches `origin/main` and has no unreleased changesets. It builds, runs the tests, publishes the new versions with `changeset publish` and pushes their git tags.
+
+**Fix release**
+
+When `main` has unreleased features and only some fixes should go out, publish them from a `release/x.y.z` branch made from the last release tag:
+
+1. `git switch -c release/x.y.z tonal@<last version>`, cherry-pick the fixes with their changesets, and run the version steps above. Push the branch: it is never merged.
+2. Open a pull request to `main` with the same version bumps and CHANGELOG entries, deleting the changesets the fix release used, and merge it.
+3. On the release branch, `git pull && npm ci && npm run release`. It runs the same checks against `origin/release/x.y.z`, and also refuses to publish unless every package has the same version on `main`.
