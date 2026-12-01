@@ -228,6 +228,29 @@ describe("Voicing.get and search with options", () => {
     expect(Note.pitchClass(Voicing.get("C/D")[0])).toBe("D");
   });
 
+  test("the slash bass and the top note keep the spelling they are given", () => {
+    // Bb is the b3 of G, which a G7 spells as the #9 (A#)
+    expect(Voicing.get("G7/Bb")).toEqual(["Bb3", "B3", "D4", "F4", "G4"]);
+    expect(Voicing.get("A6", { top: "C5" })).toEqual([
+      "A3",
+      "C#4",
+      "F#4",
+      "C5",
+    ]);
+    expect(Voicing.get("C7", { top: "Gb4" })).toEqual([
+      "C3",
+      "Bb3",
+      "E4",
+      "Gb4",
+    ]);
+    expect(Voicing.get("C7", { top: "F#4" })).toEqual([
+      "C3",
+      "Bb3",
+      "E4",
+      "F#4",
+    ]);
+  });
+
   test("explicit degrees: a plain number is the chord's own degree", () => {
     expect(pcs(Voicing.get("C7", { degrees: ["3", "7", "9"] }))).toEqual([
       "Bb",

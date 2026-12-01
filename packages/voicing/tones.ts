@@ -110,7 +110,16 @@ export function chooseTones(
   if (!info) return [];
   const { degrees, bassDegree, family } = info;
   const bass = options.bass ?? "none";
-  const noteFor = (degree: string) => noteOf(symbol, degree);
+  // the slash bass and the melody note keep the spelling they are given
+  // (G7/Bb has a Bb bass, not the A# of a #9)
+  const lead = options.lead ? degreeOf(symbol, options.lead) : "";
+  const leadPc = options.lead ? getNote(options.lead).pc : "";
+  const noteFor = (degree: string) =>
+    lead && degree === lead && leadPc
+      ? leadPc
+      : info.chord.bass && degree === bassDegree
+        ? info.chord.bass
+        : noteOf(symbol, degree);
 
   // explicit degrees: a plain number is the chord's own degree with that
   // number ("3" is the b3 of a minor chord), as in Phil DeGreg's *Jazz Keyboard
@@ -200,7 +209,6 @@ export function chooseTones(
   if (bass === "root") slots.push([bassDegree]);
 
   // the lead (a melody note) is always in the voicing
-  const lead = options.lead ? degreeOf(symbol, options.lead) : "";
 
   // Walk the slots, branching on alternatives and ties
   const voices = options.voices ?? defaultVoices(degrees, bass, bassDegree);
