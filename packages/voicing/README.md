@@ -257,6 +257,7 @@ The notes are sorted from the bottom and keep their spelling. The function retur
    - When a bass part or a bass player has the root, the voicing leaves it out (except in half-diminished and diminished chords).
    - When the 3rd and the 7th tie for the last voice, both are tried, and so are the root slot and the 5th slot: the choice below picks the "A" or "B" form.
    - More voices than tones double the top note an octave below (with a fixed `top`), then the root or the 5th: every mix is tried, and the cost chooses. The 3rd and the 7th are not doubled.
+   - A fixed `top` that isn't one of the tones takes the place of the least important one. On the bass of a slash chord the voicing plays (E over C/E) it is a voice of its own, above the bass, and without `voices` it adds one, so no tone is left out: `C/E` with `top: "E4"` is E3 G3 C4 E4 (with `voices: 3`, E3 C4 E4).
 2. **Placement.** Every arrangement inside the range (or the range of each voice), with:
    - neighbour voices at most an octave apart, and the lowest two at most a 10th;
    - the top note and the slash bass where asked;
