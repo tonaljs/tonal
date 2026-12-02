@@ -6,7 +6,7 @@ A MIDI file (a Standard MIDI File, `.mid`) holds tracks of events in ticks. This
 
 ```js
 import * as MidiFile from "@tonaljs/midi-file";
-import { BeatMap, Chart, Events } from "tonal";
+import * as BeatMap from "@tonaljs/beat-map";
 
 const file = MidiFile.read(readFileSync("song.mid")); // or the bytes of a fetch
 const notes = MidiFile.events(file);
@@ -17,7 +17,9 @@ MidiFile.chart(file).bars.map((b) => b.meter); // => ["4/4", "4/4", "3/4"]
 MidiFile.keys(file); // => [{ value: "Eb major", start: [0, 1], sharps: -3, minor: false }]
 ```
 
-It's an integration: not part of `tonal`, install it with `npm i @tonaljs/midi-file`. It reads files; it doesn't play them.
+It's an integration: not part of `tonal`, install it with `npm i @tonaljs/midi-file` (and `@tonaljs/events` and `@tonaljs/beat-map` to work with what it returns). It reads files; it doesn't play them.
+
+Experimental: it's at 0.x, like `@tonaljs/events` and `@tonaljs/beat-map`, so a minor version can change its API.
 
 ## Files in the wild
 

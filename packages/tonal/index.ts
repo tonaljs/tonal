@@ -1,12 +1,10 @@
 import * as AbcNotation from "@tonaljs/abc-notation";
 import * as Array from "@tonaljs/array";
-import * as BeatMap from "@tonaljs/beat-map";
 import * as Chart from "@tonaljs/chart";
 import * as Chord from "@tonaljs/chord";
 import * as ChordType from "@tonaljs/chord-type";
 import * as Collection from "@tonaljs/collection";
 import * as DurationValue from "@tonaljs/duration-value";
-import * as Events from "@tonaljs/events";
 import * as Interval from "@tonaljs/interval";
 import * as Key from "@tonaljs/key";
 import * as Midi from "@tonaljs/midi";
@@ -42,7 +40,6 @@ const ScaleDictionary = ScaleType;
 export {
   AbcNotation,
   Array,
-  BeatMap,
   Chart,
   Chord,
   ChordDictionary,
@@ -50,7 +47,6 @@ export {
   Collection,
   Core,
   DurationValue,
-  Events,
   Interval,
   Key,
   Midi,

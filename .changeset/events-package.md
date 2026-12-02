@@ -1,9 +1,8 @@
 ---
-"@tonaljs/events": major
-"tonal": minor
+"@tonaljs/events": minor
 ---
 
-A new package, `@tonaljs/events` (`Events` in `tonal`): functions over lists of events, `{ value, start, duration, … }` in quarter notes as exact fractions, that keep every other field and never mutate their input.
+A new package, `@tonaljs/events`: functions over lists of events, `{ value, start, duration, … }` in quarter notes as exact fractions, that keep every other field and never mutate their input.
 
 - `end`, `sort`, `inRange(events, start, end)` (what starts in the half-open range) and `soundingAt(events, position)`.
 - `shift`, `slice` (moved to 0 and cut at the end) and `merge` (several voices as one, sorted by start, stable).
@@ -12,3 +11,5 @@ A new package, `@tonaljs/events` (`Events` in `tonal`): functions over lists of 
 - `unroll(events, chart, options)`: a melody written over a chart's bars, played on its form (repeats, endings, jumps, choruses), the counterpart of `Chart.chords`. A lead sheet is a chart and a list of events.
 
 Reserved fields: `staff`, `voice`, `tie`, `grace`, documented in `CONTRIBUTING.md`.
+
+Experimental: it starts at 0.x and isn't part of `tonal` yet, so a minor version can change its API. Install it on its own.
