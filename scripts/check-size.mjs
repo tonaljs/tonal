@@ -30,6 +30,7 @@ const ENTRIES = {
   'import { get } from "@tonaljs/note"': 'import { get } from "@tonaljs/note"; console.log(get("C4"));',
   'import { parse } from "@tonaljs/ireal"': 'import { parse } from "@tonaljs/ireal"; console.log(parse("irealb://"));',
   'import { read, events } from "@tonaljs/midi-file"': 'import { read, events } from "@tonaljs/midi-file"; console.log(events(read(new Uint8Array(0))));',
+  'import { write, fromEvents } from "@tonaljs/midi-file"': 'import { write, fromEvents } from "@tonaljs/midi-file"; console.log(write(fromEvents([])));',
 };
 
 async function measure(code) {

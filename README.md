@@ -144,10 +144,10 @@ transpose("A4", "P5");
 
 ## Integrations
 
-Integrations read external formats into tonal's data. They aren't part of `tonal`; install the ones you need:
+Integrations read external formats into tonal's data, and write some back. They aren't part of `tonal`; install the ones you need:
 
 - [@tonaljs/ireal](/integrations/ireal): iReal Pro links (`irealb://`) as playlists of songs with a `Chart` each.
-- [@tonaljs/midi-file](/integrations/midi-file): MIDI files, with their notes as events, their tempo as a beat map and their bars as a `Chart` (experimental, 0.x).
+- [@tonaljs/midi-file](/integrations/midi-file): read and write MIDI files, with their notes as events, their tempo as a beat map and their bars as a `Chart` (experimental, 0.x).
 
 ## Documentation
 

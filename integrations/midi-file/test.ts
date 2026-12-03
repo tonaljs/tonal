@@ -629,6 +629,420 @@ describe("@tonaljs/midi-file", () => {
     });
   });
 
+  describe("write", () => {
+    // what read gives back of a file written: the same, without errors
+    const again = (file: MidiFile.MidiFile) =>
+      MidiFile.read(MidiFile.write(file));
+
+    test("read, write and read again gives the same file", () => {
+      const fixtures = [
+        song,
+        smf(0, 96, [
+          track([
+            [0, 0xa1, 60, 30],
+            [0, 0xb1, 7, 100],
+            [0, 0xd1, 50],
+            [0, 0xe1, 0, 64],
+            [0, 0xe1, 0x7f, 0x7f],
+            [0, 0xe1, 0, 0],
+            [10, 0xf0, 5, 0x7e, 0x7f, 0x09, 0x01, 0xf7],
+            [0, 0xf7, 2, 0x43, 0x12],
+            [0, 0xff, 0x01, 2, 0x68, 0xe9],
+            [0, 0xff, 0x06, 1, 0x41],
+            [0, 0xff, 0x21, 1, 0],
+            [0, 0xff, 0xf0, 2, 0x41, 0x10],
+            [0, ...key(3, 1)],
+            [5, 0x81, 60, 64],
+          ]),
+        ]),
+        smf(0, (0xe7 << 8) | 40, [track([[0, 0x90, 60, 100]])]),
+        smf(2, 960, [
+          track([
+            [0, 0x90, 60, 100],
+            [960, 0x80, 60, 0],
+          ]),
+          track([]),
+        ]),
+      ];
+      for (const bytes of fixtures) {
+        const file = MidiFile.read(bytes);
+        expect(file.errors).toEqual([]);
+        expect(again(file)).toEqual(file);
+      }
+    });
+
+    test("the bytes: header, tracks, no running status, end of track", () => {
+      const file = MidiFile.read(
+        smf(0, 96, [
+          track([
+            [0, 0x90, 60, 100],
+            [96, 60, 0],
+          ]),
+        ]),
+      );
+      expect([...MidiFile.write(file)]).toEqual([
+        ...[0x4d, 0x54, 0x68, 0x64, 0, 0, 0, 6, 0, 0, 0, 1, 0, 96],
+        ...[0x4d, 0x54, 0x72, 0x6b, 0, 0, 0, 12],
+        ...[0, 0x90, 60, 100],
+        ...[0x60, 0x90, 60, 0],
+        ...[0, 0xff, 0x2f, 0],
+      ]);
+    });
+
+    test("long deltas and lengths as variable-length quantities", () => {
+      const text = "x".repeat(200);
+      const file: MidiFile.MidiFile = {
+        format: 0,
+        ppq: 480,
+        tracks: [
+          {
+            name: "",
+            events: [
+              { tick: 0x0fffffff, type: "text", text },
+              { tick: 0x0fffffff, type: "endOfTrack" },
+            ],
+            end: 0x0fffffff,
+          },
+        ],
+        errors: [],
+      };
+      expect(again(file)).toEqual(file);
+      // a time longer than a delta can say: split with empty text events
+      const far = again({
+        ...file,
+        tracks: [
+          {
+            name: "",
+            events: [{ tick: 0x0fffffff * 2 + 5, type: "marker", text: "A" }],
+            end: 0,
+          },
+        ],
+      });
+      expect(far.tracks[0].events).toEqual([
+        { tick: 0x0fffffff, type: "text", text: "" },
+        { tick: 0x0fffffff * 2, type: "text", text: "" },
+        { tick: 0x0fffffff * 2 + 5, type: "marker", text: "A" },
+        { tick: 0x0fffffff * 2 + 5, type: "endOfTrack" },
+      ]);
+    });
+
+    test("a track's name, its end, its events sorted by tick", () => {
+      const file = again({
+        format: 0,
+        ppq: 96,
+        tracks: [
+          {
+            name: "Bass",
+            events: [
+              { tick: 96, type: "noteOff", channel: 0, note: 40, velocity: 0 },
+              { tick: 0, type: "programChange", channel: 0, program: 32 },
+              { tick: 0, type: "noteOn", channel: 0, note: 40, velocity: 90 },
+              { tick: 10.4, type: "marker", text: "A" },
+            ],
+            end: 384,
+          },
+        ],
+        errors: [],
+      });
+      expect(file.tracks[0]).toEqual({
+        name: "Bass",
+        events: [
+          { tick: 0, type: "trackName", text: "Bass" },
+          { tick: 0, type: "programChange", channel: 0, program: 32 },
+          { tick: 0, type: "noteOn", channel: 0, note: 40, velocity: 90 },
+          { tick: 10, type: "marker", text: "A" },
+          { tick: 96, type: "noteOff", channel: 0, note: 40, velocity: 0 },
+          { tick: 384, type: "endOfTrack" },
+        ],
+        end: 384,
+      });
+    });
+
+    test("values out of range are clamped; text past 255 in UTF-8", () => {
+      const file = again({
+        format: 0,
+        ppq: 96,
+        tracks: [
+          {
+            name: "",
+            events: [
+              {
+                tick: -5,
+                type: "noteOn",
+                channel: 20,
+                note: 300,
+                velocity: 64.6,
+              },
+              { tick: 0, type: "pitchBend", channel: 0, value: 10000 },
+              { tick: 0, type: "lyric", text: "días ♪" },
+            ],
+            end: 0,
+          },
+        ],
+        errors: [],
+      });
+      expect(file.tracks[0].events.slice(0, 3)).toEqual([
+        { tick: 0, type: "noteOn", channel: 15, note: 127, velocity: 65 },
+        { tick: 0, type: "pitchBend", channel: 0, value: 8191 },
+        { tick: 0, type: "lyric", text: "dÃ­as â\u0099ª" },
+      ]);
+      const utf8 = file.tracks[0].events[2] as { text: string };
+      expect(
+        new TextDecoder().decode(
+          Uint8Array.from(utf8.text, (c) => c.charCodeAt(0)),
+        ),
+      ).toBe("días ♪");
+    });
+
+    test("not a file: empty bytes", () => {
+      const bad = [
+        null,
+        {},
+        { format: 0, ppq: 0, tracks: [], errors: [] },
+        { format: 0, ppq: 40000, tracks: [], errors: [] },
+      ] as never[];
+      for (const file of bad)
+        expect(MidiFile.write(file)).toEqual(new Uint8Array(0));
+    });
+  });
+
+  describe("fromEvents", () => {
+    const back = (file: MidiFile.MidiFile) =>
+      MidiFile.events(MidiFile.read(MidiFile.write(file)));
+
+    test("notes to a file of one track", () => {
+      const file = MidiFile.fromEvents([
+        { value: "C4", start: 0, duration: 1 },
+        { value: 64, start: [3, 2], duration: "1/2", velocity: 80, channel: 2 },
+      ]);
+      expect(file).toEqual({
+        format: 0,
+        ppq: 480,
+        tracks: [
+          {
+            name: "",
+            events: [
+              { tick: 0, type: "noteOn", channel: 0, note: 60, velocity: 100 },
+              {
+                tick: 480,
+                type: "noteOff",
+                channel: 0,
+                note: 60,
+                velocity: 64,
+              },
+              { tick: 720, type: "noteOn", channel: 2, note: 64, velocity: 80 },
+              {
+                tick: 960,
+                type: "noteOff",
+                channel: 2,
+                note: 64,
+                velocity: 64,
+              },
+              { tick: 960, type: "endOfTrack" },
+            ],
+            end: 960,
+          },
+        ],
+        errors: [],
+      });
+      expect(back(file)).toEqual([
+        {
+          value: 60,
+          start: [0, 1],
+          duration: [1, 1],
+          velocity: 100,
+          channel: 0,
+          track: 0,
+        },
+        {
+          value: 64,
+          start: [3, 2],
+          duration: [1, 2],
+          velocity: 80,
+          channel: 2,
+          track: 0,
+        },
+      ]);
+    });
+
+    test("the notes of a file read come back the same", () => {
+      const notes = MidiFile.events(MidiFile.read(song));
+      const file = MidiFile.fromEvents(notes);
+      expect(file.format).toBe(1);
+      expect(file.tracks.length).toBe(2);
+      expect(back(file)).toEqual(notes);
+    });
+
+    test("at one tick: notes that end, then notes that start, then notes of length 0", () => {
+      const notes = [
+        { value: 60, start: [0, 1], duration: [1, 1] },
+        { value: 60, start: [1, 1], duration: [1, 1] },
+        { value: 62, start: [1, 1], duration: [0, 1] },
+        { value: 62, start: [1, 1], duration: [1, 2] },
+        // overlapping notes of one pitch that end in the order they start
+        { value: 64, start: [0, 1], duration: [2, 1] },
+        { value: 64, start: [1, 1], duration: [2, 1] },
+      ].map((n) => ({ ...n, velocity: 90, channel: 0, track: 0 }));
+      expect(back(MidiFile.fromEvents(notes))).toEqual(
+        [...notes].sort(
+          (a, b) =>
+            a.start[0] / a.start[1] - b.start[0] / b.start[1] ||
+            a.value - b.value,
+        ),
+      );
+    });
+
+    test("off the grid: the nearest tick, said in errors", () => {
+      const file = MidiFile.fromEvents(
+        [
+          { value: 60, start: [1, 7], duration: [1, 7] },
+          { value: 62, start: [2, 7], duration: [1, 7] },
+          { value: 64, start: 0.5, duration: 0.0001 },
+          { value: 65, start: 2, duration: 1 },
+        ],
+        { ppq: 96 },
+      );
+      expect(
+        MidiFile.notes(file).map((n) => [n.note, n.tick, n.ticks]),
+      ).toEqual(
+        [
+          [64, 48, 1],
+          [60, 14, 13],
+          [62, 27, 14],
+          [65, 192, 96],
+        ].sort((a, b) => a[1] - b[1]),
+      );
+      expect(file.errors).toEqual([
+        "3 events off the grid of 96 ticks a quarter note: moved to the nearest tick",
+      ]);
+    });
+
+    test("tracks and format", () => {
+      const notes = [
+        { value: 60, start: 0, duration: 1, track: 2 },
+        { value: 36, start: 0, duration: 1, channel: 9, track: 1 },
+      ];
+      const one = MidiFile.fromEvents(notes);
+      expect(one.format).toBe(1);
+      expect(one.tracks.map((t) => t.events.length)).toEqual([1, 3, 3]);
+      expect(back(one).map((e) => [e.value, e.channel, e.track])).toEqual([
+        [36, 9, 1],
+        [60, 0, 2],
+      ]);
+      const zero = MidiFile.fromEvents(notes, { format: 0 });
+      expect(zero.format).toBe(0);
+      expect(back(zero).map((e) => e.track)).toEqual([0, 0]);
+    });
+
+    test("tempo, time signatures and keys on track 0", () => {
+      const file = MidiFile.fromEvents(
+        [
+          { value: 60, start: 0, duration: 1, track: 1 },
+          { value: 60, start: 17, duration: 1, track: 1 },
+        ],
+        {
+          beatMap: BeatMap.fromTempos([
+            { position: 0, qpm: 120 },
+            { position: 8, qpm: 60 },
+          ]),
+          chart: Chart.parse("|: C :| F | 3/4 G | C |"),
+          keys: [
+            { value: "Eb major", start: 0 },
+            { value: "C minor", start: 4 },
+          ],
+        },
+      );
+      expect(file.errors).toEqual([]);
+      const bytes = MidiFile.write(file);
+      const read = MidiFile.read(bytes);
+      expect(read.tracks[0].events.map((e) => [e.tick, e.type])).toEqual([
+        [0, "setTempo"],
+        [0, "timeSignature"],
+        [0, "keySignature"],
+        [1920, "keySignature"],
+        [3840, "setTempo"],
+        [5760, "timeSignature"],
+        [8640, "endOfTrack"],
+      ]);
+      expect(MidiFile.beatMap(read)).toEqual([
+        { position: [0, 1], time: 0 },
+        { position: [8, 1], time: 4 },
+        { position: [9, 1], time: 5 },
+      ]);
+      expect(MidiFile.chart(read).bars.map((b) => b.meter)).toEqual([
+        "4/4",
+        "4/4",
+        "4/4",
+        "3/4",
+        "3/4",
+      ]);
+      expect(MidiFile.keys(read).map((k) => [k.value, k.start])).toEqual([
+        ["Eb major", [0, 1]],
+        ["C minor", [4, 1]],
+      ]);
+    });
+
+    test("the first tempo from position 0", () => {
+      const file = MidiFile.fromEvents([], {
+        beatMap: [
+          { position: [4, 1], time: 2 },
+          { position: [5, 1], time: 3 },
+          { position: [6, 1], time: 3.5 },
+        ],
+      });
+      expect(file.tracks[0].events).toEqual([
+        { tick: 0, type: "setTempo", microsecondsPerQuarter: 1000000 },
+        { tick: 2400, type: "setTempo", microsecondsPerQuarter: 500000 },
+        { tick: 2400, type: "endOfTrack" },
+      ]);
+    });
+
+    test("what can't be written is left out and said", () => {
+      const file = MidiFile.fromEvents(
+        [
+          { value: "C", start: 0, duration: 1 },
+          { value: 128, start: 0, duration: 1 },
+          { value: 60, start: -1, duration: 1 },
+          { value: 60, start: 0, duration: "x" },
+          { value: 60, start: 0, duration: 1, channel: 16 },
+          { value: 60, start: 0, duration: 1, track: 1.5 },
+          null,
+          { value: 60, start: 0, duration: 1, velocity: 0 },
+        ] as never[],
+        {
+          chart: Chart.parse("| 4/4 C | 5/6 C |"),
+          keys: [
+            { value: "D# major", start: 0 },
+            { value: "D", start: 0 },
+          ],
+        },
+      );
+      expect(file.errors).toEqual([
+        "3 events whose value isn't a MIDI note or a note name with octave: left out",
+        "2 events without a valid start (from 0) and duration: left out",
+        "1 event with a channel that isn't 0 to 15: left out",
+        "1 event with a track that isn't an integer from 0 to 65534: left out",
+        expect.stringContaining("5/6"),
+        '2 keys not "<tonic> major" or "<tonic> minor" (up to 7 sharps or flats) at a valid start: left out',
+      ]);
+      expect(MidiFile.notes(file)).toEqual([
+        { tick: 0, ticks: 480, note: 60, velocity: 1, channel: 0, track: 0 },
+      ]);
+    });
+
+    test("invalid ppq and events give an empty file", () => {
+      expect(MidiFile.fromEvents([], { ppq: 0 })).toEqual({
+        format: 0,
+        ppq: 0,
+        tracks: [],
+        errors: ["ppq isn't an integer from 1 to 32767"],
+      });
+      expect(MidiFile.fromEvents(null as never).tracks[0].events).toEqual([
+        { tick: 0, type: "endOfTrack" },
+      ]);
+    });
+  });
+
   test("invalid files give empty values", () => {
     for (const bad of [null, {}, { tracks: [null] }] as never[]) {
       expect(MidiFile.notes(bad)).toEqual([]);

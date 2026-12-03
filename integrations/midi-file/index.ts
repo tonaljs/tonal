@@ -1,6 +1,7 @@
-import type { BeatMap } from "@tonaljs/beat-map";
-import type { Chart, ChartBar } from "@tonaljs/chart";
-import type { Fraction } from "@tonaljs/time";
+import { type BeatMap, tempos } from "@tonaljs/beat-map";
+import { type Chart, type ChartBar, unroll } from "@tonaljs/chart";
+import { toMidi } from "@tonaljs/midi";
+import { type Fraction, type TimeValue, fraction } from "@tonaljs/time";
 
 /** A channel event, with its channel from 0 to 15 (drums are channel 9). */
 type ChannelEvent = { tick: number; channel: number };
@@ -656,6 +657,596 @@ export function keys(file: MidiFile, options: ReadOptions = {}): MidiKey[] {
       sharps: e.sharps,
       minor: e.minor,
     }));
+}
+/** A note to write: a tonal event with a MIDI number or a note name as value. */
+export type WriteNote = {
+  /** A MIDI note number (0 to 127) or a note name with octave ("C4") */
+  value: number | string;
+  /** In quarter notes from the start */
+  start: TimeValue;
+  /** In quarter notes */
+  duration: TimeValue;
+  /** From 1 to 127. Default 100. */
+  velocity?: number;
+  /** From 0 to 15 (drums are 9). Default 0. */
+  channel?: number;
+  /** The index of the file's track it's written to. Default 0. */
+  track?: number;
+};
+
+/** A key signature to write: its key ("Eb major", "C minor") from `start`. */
+export type WriteKey = { value: string; start: TimeValue };
+
+/** The options of `fromEvents`. */
+export type FromEventsOptions = {
+  /** Ticks per quarter note, from 1 to 32767. Default 480. */
+  ppq?: number;
+  /** The tempo: a tempo event where each tempo of the map starts */
+  beatMap?: BeatMap;
+  /** The bars: a time signature where the meter of its played bars changes */
+  chart?: Chart;
+  /** The key signatures */
+  keys?: WriteKey[];
+  /**
+   * 0 writes one track; 1, a track per `track` value. Default 0 when every
+   * event is on track 0, 1 otherwise.
+   */
+  format?: 0 | 1;
+};
+
+/**
+ * Write a MIDI file (a Standard MIDI File, `.mid`) to bytes: the shape `read`
+ * returns, or `fromEvents` makes, so `read(write(file))` gives the same
+ * tracks and events back. Each track is written with its events sorted by
+ * tick (keeping their order at the same tick), a track name event first
+ * when the track has a `name` and no track name event, and one end of track
+ * event at its `end` or its last event, whichever is later. Running status
+ * isn't used, so the bytes can differ from the file read, but not the
+ * events. A value out of the range MIDI writes is clamped to it (a note to 0
+ * to 127, a tick to an integer from 0); a time between two events longer
+ * than a delta can say (268,435,455 ticks: 77 hours at 480 a quarter note
+ * and 120 a minute, found only in damaged files) is split with empty text
+ * events. Text is written a byte per character, as `read` reads it, or in
+ * UTF-8 if it has a character past 255. It never throws: it returns empty bytes for something that isn't a file
+ * (no tracks array, or neither a `ppq` from 1 to 32767 nor `smpte`).
+ *
+ * @param file - the file: `{ format, ppq, smpte?, tracks }`
+ * @returns the bytes of the file
+ * @example
+ * const bytes = MidiFile.write(MidiFile.fromEvents(notes, { beatMap }));
+ * writeFileSync("song.mid", bytes);
+ * MidiFile.events(MidiFile.read(bytes)); // => the notes back
+ */
+export function write(file: MidiFile): Uint8Array {
+  if (!isFile(file)) return new Uint8Array(0);
+  const division = divisionOf(file);
+  if (division === null) return new Uint8Array(0);
+  const tracks = file.tracks.slice(0, 0xffff);
+  const format =
+    Number.isInteger(file.format) && file.format >= 0 && file.format <= 0xffff
+      ? file.format
+      : tracks.length > 1
+        ? 1
+        : 0;
+  const out = new Bytes();
+  out.text("MThd");
+  out.u32(6);
+  out.u16(format);
+  out.u16(tracks.length);
+  out.u16(division);
+  for (const track of tracks) writeTrack(out, track);
+  return out.bytes();
+}
+
+function divisionOf(file: MidiFile): number | null {
+  const { ppq, smpte } = file;
+  if (Number.isInteger(ppq) && ppq >= 1 && ppq <= 0x7fff) return ppq;
+  if (!ppq && smpte) {
+    const { framesPerSecond: fps, ticksPerFrame: tpf } = smpte;
+    if (
+      Number.isInteger(fps) &&
+      fps >= 1 &&
+      fps <= 128 &&
+      Number.isInteger(tpf) &&
+      tpf >= 0 &&
+      tpf <= 255
+    )
+      return ((-fps & 0xff) << 8) | tpf;
+  }
+  return null;
+}
+
+function writeTrack(out: Bytes, track: MidiTrack): void {
+  out.text("MTrk");
+  const at = out.length;
+  out.u32(0); // the length, written at the end
+  const tickOf = (e: MidiEvent) =>
+    Number.isFinite(e.tick) ? Math.max(0, Math.round(e.tick)) : -1;
+  const list = track.events.filter(
+    (e) => e && e.type !== "endOfTrack" && tickOf(e) >= 0,
+  );
+  const ticks = list.map(tickOf);
+  let order = list.map((_, i) => i);
+  if (ticks.some((t, i) => i > 0 && t < ticks[i - 1]))
+    order = order.sort((a, b) => ticks[a] - ticks[b] || a - b);
+  let last = 0;
+  if (
+    typeof track.name === "string" &&
+    track.name &&
+    !list.some((e) => e.type === "trackName")
+  ) {
+    out.vlq(0);
+    out.meta(0x03, encodeText(track.name));
+  }
+  for (const i of order) {
+    const tick = ticks[i];
+    out.delta(tick - last);
+    last = tick;
+    writeEvent(out, list[i]);
+  }
+  const lastEvent = Math.max(
+    last,
+    ...track.events
+      .filter((e) => e && e.type === "endOfTrack")
+      .map((e) => (Number.isFinite(e.tick) ? Math.round(e.tick) : 0)),
+  );
+  const end = Number.isFinite(track.end)
+    ? Math.max(lastEvent, Math.round(track.end))
+    : lastEvent;
+  out.delta(end - last);
+  out.meta(0x2f, []);
+  out.setU32(at, out.length - at - 4);
+}
+
+const TEXT_CODES: Record<string, number> = {
+  text: 1,
+  copyright: 2,
+  trackName: 3,
+  instrumentName: 4,
+  lyric: 5,
+  marker: 6,
+  cuePoint: 7,
+};
+
+const CHANNEL_KINDS: Record<string, number> = {
+  noteOff: 0x80,
+  noteOn: 0x90,
+  polyAftertouch: 0xa0,
+  controlChange: 0xb0,
+  programChange: 0xc0,
+  channelAftertouch: 0xd0,
+  pitchBend: 0xe0,
+};
+
+function writeEvent(out: Bytes, e: MidiEvent): void {
+  const kind = CHANNEL_KINDS[e.type];
+  if (kind !== undefined) {
+    const c = e as Extract<MidiEvent, { channel: number }>;
+    out.byte(kind | clamp(c.channel, 0, 15));
+    switch (c.type) {
+      case "noteOn":
+      case "noteOff":
+        out.byte(clamp(c.note, 0, 127));
+        out.byte(clamp(c.velocity, 0, 127));
+        break;
+      case "polyAftertouch":
+        out.byte(clamp(c.note, 0, 127));
+        out.byte(clamp(c.pressure, 0, 127));
+        break;
+      case "controlChange":
+        out.byte(clamp(c.controller, 0, 127));
+        out.byte(clamp(c.value, 0, 127));
+        break;
+      case "programChange":
+        out.byte(clamp(c.program, 0, 127));
+        break;
+      case "channelAftertouch":
+        out.byte(clamp(c.pressure, 0, 127));
+        break;
+      case "pitchBend": {
+        const v = clamp(c.value + 8192, 0, 16383);
+        out.byte(v & 0x7f);
+        out.byte(v >> 7);
+      }
+    }
+    return;
+  }
+  switch (e.type) {
+    case "setTempo": {
+      const us = clamp(e.microsecondsPerQuarter, 0, 0xffffff);
+      return out.meta(0x51, [(us >> 16) & 255, (us >> 8) & 255, us & 255]);
+    }
+    case "timeSignature":
+      return out.meta(0x58, [
+        clamp(e.numerator, 0, 255),
+        clamp(Math.log2(e.denominator), 0, 255),
+        clamp(e.metronome ?? 24, 0, 255),
+        clamp(e.thirtyseconds ?? 8, 0, 255),
+      ]);
+    case "keySignature":
+      return out.meta(0x59, [
+        clamp(e.sharps, -128, 127) & 255,
+        e.minor ? 1 : 0,
+      ]);
+    case "meta":
+      return out.meta(clamp(e.metaType, 0, 255), bytesOf(e.data));
+    case "sysex": {
+      const data = bytesOf(e.data);
+      out.byte(e.escape ? 0xf7 : 0xf0);
+      out.vlq(data.length);
+      for (const b of data) out.byte(b);
+      return;
+    }
+    default: {
+      const code = TEXT_CODES[e.type];
+      if (code && "text" in e) out.meta(code, encodeText(e.text));
+    }
+  }
+}
+
+/**
+ * A MIDI file from tonal events: the shape `read` returns, ready for
+ * `write`. Each event is a note, `{ value, start, duration, velocity?,
+ * channel?, track? }`, with a MIDI number or a note name with octave as
+ * `value` and positions in quarter notes from the start (as `events` gives
+ * them back). With the options, it also writes the tempo (`beatMap`), the
+ * time signatures of a chart's played bars (`chart`) and key signatures
+ * (`keys`), on track 0.
+ *
+ * - Ticks: a position becomes `ppq` (default 480) ticks a quarter note. One
+ *   off that grid (a sixteenth triplet is on the grid of 480, a seventh of a
+ *   quarter isn't, and a position from seconds rarely is) moves to the
+ *   nearest tick: the start and the end of a note are rounded, so notes
+ *   that touch still touch, and a note that isn't of length 0 lasts at
+ *   least a tick.
+ * - Tracks: an event's `track` is the index of the track it's written to,
+ *   so the notes of a file read go back to their tracks. Format 0 (one
+ *   track) when every event is on track 0, 1 otherwise; `format` forces it.
+ *   Every track ends with the last note, or the chart's last bar if later.
+ * - Notes of one pitch, channel and track that overlap are written as they
+ *   are: MIDI can't say which note-off ends which note, and `events` pairs
+ *   each with the earliest note sounding, so notes that end in the order
+ *   they start come back the same.
+ * - The tempo: the file plays position 0 at 0 seconds, so a beat map that
+ *   plays it later is shifted; the first tempo holds from position 0; a tempo
+ *   is written in microseconds a quarter note, rounded.
+ * - Velocity from 1 to 127, default 100; channel default 0 (drums are 9).
+ * - It never throws. What it leaves out (a value that isn't a note, an
+ *   invalid start or duration, a channel that isn't 0 to 15, a meter or a key
+ *   MIDI can't write) and what it moves to a tick is said in `errors`.
+ *
+ * To name the tracks, or set their instruments, change the file before
+ * writing it: `file.tracks[1].name = "Bass"`, or put a `programChange` first
+ * in a track's events.
+ *
+ * @param events - the notes
+ * @param options - `ppq`, `beatMap`, `chart`, `keys` and `format`
+ * @returns the file, with `errors` for what was left out or moved
+ * @example
+ * const file = MidiFile.fromEvents(
+ *   [
+ *     { value: "C4", start: 0, duration: 1 },
+ *     { value: "E4", start: [3, 2], duration: [1, 2], velocity: 80 },
+ *   ],
+ *   { beatMap: BeatMap.fromTempos([{ position: 0, qpm: 90 }]) },
+ * );
+ * file.tracks[0].events.map((e) => e.type);
+ * // => ["setTempo", "noteOn", "noteOff", "noteOn", "noteOff", "endOfTrack"]
+ * writeFileSync("song.mid", MidiFile.write(file));
+ */
+export function fromEvents(
+  events: WriteNote[],
+  options: FromEventsOptions = {},
+): MidiFile {
+  const opts = options && typeof options === "object" ? options : {};
+  const ppq = opts.ppq ?? 480;
+  if (!Number.isInteger(ppq) || ppq < 1 || ppq > 0x7fff)
+    return { ...EMPTY, errors: ["ppq isn't an integer from 1 to 32767"] };
+  const errors: string[] = [];
+  const leftOut = new Map<string, number>();
+  const leaveOut = (reason: string) =>
+    leftOut.set(reason, (leftOut.get(reason) ?? 0) + 1);
+  let moved = 0;
+  // a time value in ticks, not rounded (NaN if it isn't one)
+  const exact = (value: TimeValue): number => {
+    if (typeof value === "number") return value * ppq;
+    const f = fraction(value);
+    return f ? (f[0] * ppq) / f[1] : NaN;
+  };
+  const onGrid = (ticks: number) => Math.abs(ticks - Math.round(ticks)) < 1e-6;
+  const tickAt = (ticks: number) => {
+    if (!onGrid(ticks)) moved++;
+    return Math.max(0, Math.round(ticks));
+  };
+
+  const notes: Omit<MidiNote, "unclosed">[] = [];
+  for (const e of Array.isArray(events) ? events : []) {
+    const value = e && typeof e === "object" ? e.value : null;
+    const note =
+      typeof value === "number" || typeof value === "string"
+        ? toMidi(value)
+        : null;
+    if (note === null || !Number.isInteger(note) || note < 0 || note > 127) {
+      leaveOut("whose value isn't a MIDI note or a note name with octave");
+      continue;
+    }
+    const start = exact(e.start);
+    const length = exact(e.duration);
+    if (!Number.isFinite(start + length) || start < 0 || length < 0) {
+      leaveOut("without a valid start (from 0) and duration");
+      continue;
+    }
+    const channel = e.channel ?? 0;
+    if (!Number.isInteger(channel) || channel < 0 || channel > 15) {
+      leaveOut("with a channel that isn't 0 to 15");
+      continue;
+    }
+    const track = e.track ?? 0;
+    if (!Number.isInteger(track) || track < 0 || track >= 0xffff) {
+      leaveOut("with a track that isn't an integer from 0 to 65534");
+      continue;
+    }
+    let tick = Math.round(start);
+    let end = Math.round(start + length);
+    if (
+      !onGrid(start) ||
+      !onGrid(start + length) ||
+      (length > 0 && end === tick)
+    ) {
+      moved++;
+      if (length > 0 && end === tick) end = tick + 1;
+    }
+    const velocity =
+      typeof e.velocity === "number" && Number.isFinite(e.velocity)
+        ? clamp(e.velocity, 1, 127)
+        : 100;
+    notes.push({ tick, ticks: end - tick, note, velocity, channel, track });
+  }
+  for (const [reason, n] of leftOut)
+    errors.push(`${count(n, "event")} ${reason}: left out`);
+
+  // tempo, time signatures and keys: track 0, the last one at a tick counts
+  const conductor: MidiEvent[] = [];
+  let musicEnd = 0;
+  if (opts.beatMap !== undefined) {
+    const at = new Map<number, number>();
+    let slow = 0;
+    tempos(opts.beatMap).forEach((t, i) => {
+      const ticks = exact(t.position);
+      const us = Math.round(60e6 / t.qpm);
+      if (!Number.isFinite(ticks) || !(us > 0)) return;
+      if (us > 0xffffff) slow++;
+      at.set(i === 0 ? 0 : tickAt(ticks), Math.min(us, 0xffffff));
+    });
+    for (const [tick, us] of [...at].sort((a, b) => a[0] - b[0]))
+      conductor.push({ tick, type: "setTempo", microsecondsPerQuarter: us });
+    if (slow)
+      errors.push(
+        `${count(slow, "tempo")} slower than MIDI writes (3.58 quarter notes a minute): written at that tempo`,
+      );
+  }
+  if (opts.chart !== undefined) {
+    const bars = unroll(opts.chart);
+    if (!bars.length)
+      errors.push(
+        "the chart doesn't play (see Chart.problems): no time signatures written",
+      );
+    const unwritten = new Set<string>();
+    let meter = "";
+    for (const bar of bars) {
+      const barEnd = Math.round(exact(bar.start) + exact(bar.duration));
+      if (barEnd > musicEnd) musicEnd = barEnd;
+      if (bar.meter === meter) continue;
+      meter = bar.meter;
+      const m = /^(\d+(?:\+\d+)*)\/(\d+)$/.exec(meter);
+      const numerator = m ? m[1].split("+").reduce((a, b) => a + +b, 0) : 0;
+      const denominator = m ? +m[2] : 0;
+      if (
+        numerator < 1 ||
+        numerator > 255 ||
+        !Number.isInteger(Math.log2(denominator))
+      ) {
+        unwritten.add(meter);
+        continue;
+      }
+      conductor.push({
+        tick: tickAt(exact(bar.start)),
+        type: "timeSignature",
+        numerator,
+        denominator,
+        metronome: 24,
+        thirtyseconds: 8,
+      });
+    }
+    if (unwritten.size)
+      errors.push(
+        `the meters ${[...unwritten].map((m) => `"${m}"`).join(", ")} have no MIDI time signature: left out`,
+      );
+  }
+  if (opts.keys !== undefined) {
+    let bad = 0;
+    for (const k of Array.isArray(opts.keys) ? opts.keys : []) {
+      const key = keySignature(k?.value);
+      const ticks = k ? exact(k.start) : NaN;
+      if (!key || !Number.isFinite(ticks) || ticks < 0) bad++;
+      else
+        conductor.push({ tick: tickAt(ticks), type: "keySignature", ...key });
+    }
+    if (bad)
+      errors.push(
+        `${count(bad, "key")} not "<tonic> major" or "<tonic> minor" (up to 7 sharps or flats) at a valid start: left out`,
+      );
+  }
+  if (moved)
+    errors.push(
+      `${count(moved, "event")} off the grid of ${ppq} ticks a quarter note: moved to the nearest tick`,
+    );
+
+  // the tracks: at a tick, the tempo, time and key signatures first, then
+  // the notes that end, the notes that start (those that end first, first),
+  // and the notes of length 0
+  const format =
+    opts.format === 0 || opts.format === 1
+      ? opts.format
+      : notes.some((n) => n.track > 0)
+        ? 1
+        : 0;
+  const trackOf = (n: { track: number }) => (format === 0 ? 0 : n.track);
+  const trackCount = notes.reduce((m, n) => Math.max(m, trackOf(n) + 1), 1);
+  type Entry = {
+    tick: number;
+    rank: number;
+    a: number;
+    b: number;
+    e: MidiEvent;
+  };
+  const lists: Entry[][] = Array.from({ length: trackCount }, () => []);
+  const RANK = { setTempo: 0, timeSignature: 1, keySignature: 2 } as const;
+  conductor.forEach((e, i) =>
+    lists[0].push({
+      tick: e.tick,
+      rank: RANK[e.type as keyof typeof RANK],
+      a: i,
+      b: 0,
+      e,
+    }),
+  );
+  for (const n of notes) {
+    const { tick, ticks, note, velocity, channel } = n;
+    const end = tick + ticks;
+    const list = lists[trackOf(n)];
+    const key = (channel << 7) | note;
+    list.push({
+      tick,
+      rank: 4,
+      a: end,
+      b: key,
+      e: { tick, type: "noteOn", channel, note, velocity },
+    });
+    list.push({
+      tick: end,
+      rank: ticks ? 3 : 5,
+      a: key,
+      b: 0,
+      e: { tick: end, type: "noteOff", channel, note, velocity: 64 },
+    });
+  }
+  const end = lists.reduce(
+    (m, list) => list.reduce((m2, x) => Math.max(m2, x.tick), m),
+    musicEnd,
+  );
+  const tracks: MidiTrack[] = lists.map((list) => {
+    list.sort(
+      (x, y) => x.tick - y.tick || x.rank - y.rank || x.a - y.a || x.b - y.b,
+    );
+    const events = list.map((x) => x.e);
+    events.push({ tick: end, type: "endOfTrack" });
+    return { name: "", events, end };
+  });
+  return { format, ppq, tracks, errors };
+}
+
+/** A key, "Eb major" or "C minor", as a MIDI key signature (or null). */
+function keySignature(
+  value: unknown,
+): { sharps: number; minor: boolean } | null {
+  const m =
+    typeof value === "string"
+      ? /^\s*([a-g])(#|b)?\s+(major|minor)\s*$/i.exec(value)
+      : null;
+  if (!m) return null;
+  const minor = m[3].toLowerCase() === "minor";
+  const tonic = m[1].toUpperCase() + (m[2] ?? "");
+  const i = (minor ? MINOR : MAJOR).indexOf(tonic);
+  return i < 0 ? null : { sharps: i - 7, minor };
+}
+
+/** "1 event", "3 events" */
+function count(n: number, noun: string): string {
+  return `${n} ${noun}${n === 1 ? "" : "s"}`;
+}
+
+/** A number rounded and clamped to a range (the minimum if it isn't one). */
+function clamp(n: number, min: number, max: number): number {
+  return Number.isFinite(n) ? Math.min(max, Math.max(min, Math.round(n))) : min;
+}
+
+function bytesOf(data: unknown): number[] {
+  return Array.isArray(data) || data instanceof Uint8Array
+    ? Array.from(data, (b: number) => clamp(b, 0, 255))
+    : [];
+}
+
+/** A byte per character, as `read` reads text; UTF-8 if one is past 255. */
+function encodeText(s: unknown): number[] {
+  const value = typeof s === "string" ? s : "";
+  const bytes: number[] = [];
+  for (let i = 0; i < value.length; i++) {
+    const code = value.charCodeAt(i);
+    if (code > 255) return Array.from(new TextEncoder().encode(value));
+    bytes.push(code);
+  }
+  return bytes;
+}
+
+const MAX_DELTA = 0x0fffffff;
+
+/** A growing buffer of bytes. */
+class Bytes {
+  private buffer = new Uint8Array(1024);
+  length = 0;
+  byte(b: number) {
+    if (this.length === this.buffer.length) {
+      const bigger = new Uint8Array(this.buffer.length * 2);
+      bigger.set(this.buffer);
+      this.buffer = bigger;
+    }
+    this.buffer[this.length++] = b;
+  }
+  u16(n: number) {
+    this.byte((n >> 8) & 255);
+    this.byte(n & 255);
+  }
+  u32(n: number) {
+    this.u16((n >>> 16) & 0xffff);
+    this.u16(n & 0xffff);
+  }
+  setU32(at: number, n: number) {
+    this.buffer[at] = (n >>> 24) & 255;
+    this.buffer[at + 1] = (n >>> 16) & 255;
+    this.buffer[at + 2] = (n >>> 8) & 255;
+    this.buffer[at + 3] = n & 255;
+  }
+  vlq(n: number) {
+    if (n >= 1 << 21) this.byte(((n >> 21) & 0x7f) | 0x80);
+    if (n >= 1 << 14) this.byte(((n >> 14) & 0x7f) | 0x80);
+    if (n >= 1 << 7) this.byte(((n >> 7) & 0x7f) | 0x80);
+    this.byte(n & 0x7f);
+  }
+  /**
+   * The time to the next event: one longer than a delta can say (0x0fffffff
+   * ticks) is split with empty text events
+   */
+  delta(n: number) {
+    while (n > MAX_DELTA) {
+      this.vlq(MAX_DELTA);
+      this.meta(0x01, []);
+      n -= MAX_DELTA;
+    }
+    this.vlq(n);
+  }
+  text(s: string) {
+    for (let i = 0; i < s.length; i++) this.byte(s.charCodeAt(i));
+  }
+  meta(type: number, data: number[]) {
+    this.byte(0xff);
+    this.byte(type);
+    this.vlq(data.length);
+    for (const b of data) this.byte(b);
+  }
+  bytes(): Uint8Array {
+    return this.buffer.slice(0, this.length);
+  }
 }
 
 /** The events of a type in every track, sorted by tick (stable: track order). */
