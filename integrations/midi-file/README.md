@@ -57,9 +57,29 @@ Each note-on with its note-off, in ticks: `{ tick, ticks, note, velocity, channe
 
 ### `MidiFile.events(file, options?)`
 
-The notes as tonal events, in quarter notes from `origin`: `{ value, start, duration, velocity, channel, track }`, with the MIDI note number as `value`. Drums are channel 9. Options: `pairing` and `origin`.
+The notes as tonal events, in quarter notes from `origin`: `{ value, start, duration, velocity, channel, track }`, with the MIDI note number as `value`. Drums are channel 9. Options: `pairing`, `origin` and `sustain`.
+
+A note's duration is how long its key was down. With `{ sustain: true }`, the sustain pedal of its channel holds it, as [`Events.sustain`](/packages/events) does with the spans of `MidiFile.pedals`: a note released while the pedal is down lasts until the pedal is up or its key is played again, and keeps its key's duration as `keyDuration`. Recorded piano (a keyboard, a transcription) needs it for what sounds: in a collection of 1,276 piano performances, two thirds of the notes are held longer, by a median of half a quarter note.
+
+```js
+const notes = MidiFile.events(file, { sustain: true });
+notes[0]; // => { value: 48, start: [0, 1], duration: [4, 1], velocity: 80, channel: 0, track: 0, keyDuration: [1, 2] }
+```
 
 The value is a number because a MIDI file doesn't say how a note is spelled: use `Note.fromMidi` for names, or spell them in their key. To split the notes by voice, `Map.groupBy(events, (e) => `${e.track}:${e.channel}`)`.
+
+### `MidiFile.pedals(file, options?)`
+
+When the sustain pedal (controller 64) of each channel is down, from its events in any track: `{ start, duration, channel }` spans in quarter notes from `origin`, sorted by start. The pedal is down from a value of `threshold` (64, as MIDI says) and up below it. A pedal never released lasts until the end of the file. For another threshold, hold the notes of each channel with `Events.sustain`:
+
+```js
+MidiFile.pedals(file); // => [{ start: [0, 1], duration: [4, 1], channel: 0 }]
+const pedals = MidiFile.pedals(file, { threshold: 40 });
+const held = Events.sustain(
+  notes.filter((n) => n.channel === 0),
+  pedals.filter((p) => p.channel === 0),
+);
+```
 
 ### `MidiFile.beatMap(file, options?)`
 

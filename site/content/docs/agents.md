@@ -571,13 +571,17 @@ Events.inRange(melody, 0, 2); // F4
 segments marked `tie: "start" | "continue" | "stop"`. A melody written over a
 chart's bars (start counted through the written bars) is played on the form
 with `Events.unroll(melody, chart, options)`, the counterpart of
-`Chart.chords(chart, options)`: together they're a lead sheet. Reserved fields:
-`staff` and `voice` (numbers from 1), `tie`, `grace` (`true`,
-duration 0).
+`Chart.chords(chart, options)`: together they're a lead sheet.
+`Events.sustain(notes, pedals)` holds notes with a sustain pedal (`{ start,
+duration }` spans): a note released while it's down lasts until it's up or
+the same `value` starts again. Reserved fields: `staff` and `voice` (numbers
+from 1), `tie`, `grace` (`true`, duration 0), `keyDuration` (the duration
+before `sustain`).
 
 To read a MIDI file, use the integration `@tonaljs/midi-file` (not part of
 `tonal`): `MidiFile.read(bytes)` never throws (what it couldn't read is in
-`errors`), and `MidiFile.events`, `beatMap`, `chart` and `keys` give its notes
+`errors`), and `MidiFile.events` (with `{ sustain: true }` for recorded
+piano, holding the notes with the pedal), `beatMap`, `chart` and `keys` give its notes
 as events (the MIDI number as `value`), its tempo as a beat map, its bars as a
 chart without chords and its key signatures. To write one,
 `MidiFile.write(MidiFile.fromEvents(events, { beatMap, chart, keys }))`

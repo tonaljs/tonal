@@ -1,4 +1,5 @@
 import * as Chart from "@tonaljs/chart";
+import * as Time from "@tonaljs/time";
 import { describe, expect, test } from "vitest";
 import * as Events from "./index";
 import type { Event } from "./index";
@@ -126,6 +127,95 @@ describe("@tonaljs/events", () => {
         Events.shift(Events.slice(events, s, s + 4), s),
       );
       expect(Events.merge(...cut)).toEqual(events);
+    });
+  });
+
+  describe("sustain", () => {
+    const note = (value: number, start: number, duration: number) => ({
+      value,
+      start: Time.fraction(start) as [number, number],
+      duration: Time.fraction(duration) as [number, number],
+    });
+    const pedal = (start: number, duration: number) => ({
+      start: Time.fraction(start) as [number, number],
+      duration: Time.fraction(duration) as [number, number],
+    });
+    const durations = (events: { duration: [number, number] }[]) =>
+      events.map((e) => e.duration[0] / e.duration[1]);
+
+    test("held until the pedal is up", () => {
+      expect(
+        Events.sustain(
+          [note(48, 0, 0.5), note(55, 1, 0.5), note(48, 3, 1)],
+          [pedal(0, 4)],
+        ),
+      ).toEqual([
+        { ...note(48, 0, 3), keyDuration: [1, 2] },
+        { ...note(55, 1, 3), keyDuration: [1, 2] },
+        note(48, 3, 1),
+      ]);
+    });
+
+    test("until the same value starts again", () => {
+      const held = Events.sustain(
+        [note(60, 0, 1), note(60, 2, 1), note(60, 2.5, 0.25)],
+        [pedal(0, 8)],
+      );
+      // the second 60 is released after the third starts: not shortened
+      expect(durations(held)).toEqual([2, 1, 5.5]);
+    });
+
+    test("released at the pedal's edges: held where it goes down, not where it goes up", () => {
+      expect(
+        durations(
+          Events.sustain(
+            [note(60, 0, 1), note(62, 1, 1), note(64, 0, 0.5)],
+            [pedal(1, 1)],
+          ),
+        ),
+      ).toEqual([2, 1, 0.5]);
+    });
+
+    test("never shortened; released with the pedal up, unchanged", () => {
+      const events = [note(60, 0, 4), note(60, 1, 1), note(62, 6, 1)];
+      const held = Events.sustain(events, [pedal(0, 3)]);
+      // 60 at 0 is released at 4, with the pedal up; 60 at 1 is released at
+      // 2, with the pedal down, and nothing of its value starts after it
+      expect(durations(held)).toEqual([4, 2, 1]);
+      expect(held[0]).toEqual(events[0]);
+      expect(held[0]).not.toBe(events[0]);
+    });
+
+    test("pedal spans that touch or overlap are one", () => {
+      expect(
+        durations(
+          Events.sustain(
+            [note(60, 0, 1), note(62, 0, 5)],
+            [pedal(4, 2), pedal(0, 2), pedal(2, 1), pedal(2.5, 1)],
+          ),
+        ),
+      ).toEqual([3.5, 6]);
+    });
+
+    test("other fields kept, invalid events left out, no pedal", () => {
+      const events = [
+        { ...note(60, 0, 1), velocity: 80, channel: 0 },
+        { value: 62, start: [1, 1], duration: [-1, 1] },
+        null,
+      ] as never[];
+      expect(Events.sustain(events, [pedal(0, 4)])).toEqual([
+        {
+          ...note(60, 0, 4),
+          velocity: 80,
+          channel: 0,
+          keyDuration: [1, 1],
+        },
+      ]);
+      expect(Events.sustain(events, [])).toEqual([
+        { ...note(60, 0, 1), velocity: 80, channel: 0 },
+      ]);
+      expect(Events.sustain(events, null as never)).toHaveLength(1);
+      expect(Events.sustain(null as never, [pedal(0, 4)])).toEqual([]);
     });
   });
 

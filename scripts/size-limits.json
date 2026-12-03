@@ -10,6 +10,6 @@
   "import * as Tonal from \"tonal\"": 150900,
   "import { get } from \"@tonaljs/note\"": 1900,
   "import { parse } from \"@tonaljs/ireal\"": 33500,
-  "import { read, events } from \"@tonaljs/midi-file\"": 4700,
+  "import { read, events } from \"@tonaljs/midi-file\"": 8900,
   "import { write, fromEvents } from \"@tonaljs/midi-file\"": 19900
 }

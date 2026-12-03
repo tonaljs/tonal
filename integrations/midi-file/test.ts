@@ -608,6 +608,72 @@ describe("@tonaljs/midi-file", () => {
     });
   });
 
+  describe("pedals and sustain", () => {
+    // ppq 96: the pedal of channel 0 down from 0 to 4 quarters (a second
+    // "down" ignored), of channel 1 from 1, never released; C3 and G3 on
+    // channel 0 released while it's down, E4 on channel 1
+    const pedalled = smf(0, 96, [
+      track([
+        [0, 0xb0, 64, 127],
+        [0, 0x90, 48, 80],
+        [48, 0x80, 48, 0],
+        [48, 0xb1, 64, 100],
+        [0, 0xb0, 64, 90],
+        [0, 0x90, 55, 80],
+        [0, 0x91, 64, 70],
+        [48, 0x80, 55, 0],
+        [0, 0x81, 64, 0],
+        [240, 0xb0, 64, 0],
+        [96, 0x90, 48, 80],
+        [96, 0x80, 48, 0],
+      ]),
+    ]);
+
+    test("pedals: spans by channel", () => {
+      const file = MidiFile.read(pedalled);
+      expect(MidiFile.pedals(file)).toEqual([
+        { start: [0, 1], duration: [4, 1], channel: 0 },
+        { start: [1, 1], duration: [5, 1], channel: 1 },
+      ]);
+      // with a threshold of 95, the 90 of channel 0 puts its pedal up
+      expect(MidiFile.pedals(file, { threshold: 95 })).toEqual([
+        { start: [0, 1], duration: [1, 1], channel: 0 },
+        { start: [1, 1], duration: [5, 1], channel: 1 },
+      ]);
+      expect(MidiFile.pedals(file, { threshold: 101 })).toEqual([
+        { start: [0, 1], duration: [1, 1], channel: 0 },
+      ]);
+      expect(MidiFile.pedals(file, { origin: 96 })[0].start).toEqual([-1, 1]);
+    });
+
+    test("events with sustain: each channel with its pedal", () => {
+      const file = MidiFile.read(pedalled);
+      const key = MidiFile.events(file);
+      expect(key.map((e) => [e.value, e.duration])).toEqual([
+        [48, [1, 2]],
+        [55, [1, 2]],
+        [64, [1, 2]],
+        [48, [1, 1]],
+      ]);
+      expect(
+        MidiFile.events(file, { sustain: true }).map((e) => [
+          e.value,
+          e.duration,
+          e.keyDuration,
+        ]),
+      ).toEqual([
+        [48, [4, 1], [1, 2]],
+        [55, [3, 1], [1, 2]],
+        [64, [5, 1], [1, 2]],
+        [48, [1, 1], undefined],
+      ]);
+      // a file without a pedal: the same events
+      expect(MidiFile.events(MidiFile.read(song), { sustain: true })).toEqual(
+        MidiFile.events(MidiFile.read(song)),
+      );
+    });
+  });
+
   describe("keys", () => {
     test("key signatures", () => {
       expect(MidiFile.keys(MidiFile.read(song))).toEqual([
@@ -1050,6 +1116,7 @@ describe("@tonaljs/midi-file", () => {
       expect(MidiFile.beatMap(bad)).toEqual([]);
       expect(MidiFile.chart(bad).empty).toBe(true);
       expect(MidiFile.keys(bad)).toEqual([]);
+      expect(MidiFile.pedals(bad)).toEqual([]);
     }
   });
 });
