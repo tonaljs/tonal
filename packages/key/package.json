@@ -23,7 +23,8 @@
     "@tonaljs/pitch-note": "6.2.2",
     "@tonaljs/progression": "4.12.0",
     "@tonaljs/roman-numeral": "4.10.4",
-    "@tonaljs/scale-type": "4.10.3"
+    "@tonaljs/scale-type": "4.10.3",
+    "@tonaljs/time": "1.0.1"
   },
   "devDependencies": {
     "@tonaljs/scale": "4.17.1"

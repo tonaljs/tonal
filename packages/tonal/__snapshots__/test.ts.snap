@@ -148,6 +148,7 @@ exports[`tonal > Modules exports functions 1`] = `
   "Key": [
     "analyzeChord",
     "borrowedChords",
+    "detect",
     "majorKey",
     "majorKeyChords",
     "majorTonicFromKeySignature",
