@@ -1,5 +1,5 @@
 ---
-"@tonaljs/midi-file": major
+"@tonaljs/midi-file": minor
 ---
 
 New integration `@tonaljs/midi-file`: read MIDI files (Standard MIDI Files).
@@ -10,3 +10,5 @@ New integration `@tonaljs/midi-file`: read MIDI files (Standard MIDI Files).
 - `beatMap(file, { origin })`: the tempo events as a beat map (120 before the first, as MIDI says).
 - `chart(file, { origin })`: the time signature events as a chart without chords.
 - `keys(file, { origin })`: the key signatures, as `{ value: "Eb major", start, sharps, minor }`.
+
+Experimental: it starts at 0.x, so a minor version can change its API, and so can a minor version of `@tonaljs/events` or `@tonaljs/beat-map`, which it returns.

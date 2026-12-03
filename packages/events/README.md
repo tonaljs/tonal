@@ -5,7 +5,8 @@
 An event is something played in time: a note of a melody, a chord, a drum hit. It's plain data, `{ value, start, duration }`, with the position and the length in quarter notes as exact fractions (see [`Time`](/packages/time)):
 
 ```js
-import { Chart, Events } from "tonal";
+import * as Events from "@tonaljs/events";
+import { Chart } from "tonal";
 
 const melody = [
   { value: "F4", start: [0, 1], duration: [1, 1] },
@@ -23,21 +24,15 @@ This module doesn't make events, it works on the ones you have: from a reader (M
 
 ## Usage
 
-ES6:
+Experimental: `@tonaljs/events` is at 0.x and isn't part of `tonal` yet, so a minor version can change its API. Install it on its own:
 
-```js
-import { Events } from "tonal";
+```bash
+npm i @tonaljs/events
 ```
 
-node:
-
 ```js
-const { Events } = require("tonal");
-```
-
-single module:
-
-```js
+import * as Events from "@tonaljs/events";
+// or only the functions you use
 import { byChord, inRange, unroll } from "@tonaljs/events";
 ```
 

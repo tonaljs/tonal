@@ -5,7 +5,7 @@
 [`Time`](/packages/time) says where things are, in quarter notes. A beat map says when they're played, in seconds: a sorted list of positions and their times. It's plain data, so it comes from anywhere: tempo changes (a MIDI file, a score's tempo marks), the beats a beat tracker finds in a recording, or beats tapped by hand.
 
 ```js
-import { BeatMap } from "tonal";
+import * as BeatMap from "@tonaljs/beat-map";
 
 const map = BeatMap.fromTempos([
   { position: 0, qpm: 120 },
@@ -19,21 +19,15 @@ It computes times, it doesn't play them: a scheduling or audio library plays.
 
 ## Usage
 
-ES6:
+Experimental: `@tonaljs/beat-map` is at 0.x and isn't part of `tonal` yet, so a minor version can change its API. Install it on its own:
 
-```js
-import { BeatMap } from "tonal";
+```bash
+npm i @tonaljs/beat-map
 ```
 
-node:
-
 ```js
-const { BeatMap } = require("tonal");
-```
-
-single module:
-
-```js
+import * as BeatMap from "@tonaljs/beat-map";
+// or only the functions you use
 import { fromTempos, toSeconds } from "@tonaljs/beat-map";
 ```
 

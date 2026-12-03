@@ -23,8 +23,8 @@ import { Chord, Interval, Key, Note, Scale } from "tonal";
 `tonal` exports one namespace per module (`Note`, `Interval`, `Chord`,
 `ChordType`, `Scale`, `ScaleType`, `Key`, `Mode`, `Chart`, `Midi`, `Pcset`,
 `Progression`, `RomanNumeral`, `Range`, `Collection`, `Voicing`,
-`VoiceLeading`, `Time`, `Events`, `BeatMap`, `TimeSignature`, `DurationValue`,
-`RhythmPattern`, `Pattern`, `AbcNotation`) and a few top-level functions (`note`,
+`VoiceLeading`, `Time`, `TimeSignature`, `DurationValue`, `RhythmPattern`,
+`Pattern`, `AbcNotation`) and a few top-level functions (`note`,
 `interval`, `transpose`, `distance`). Each namespace is also its own npm package:
 `import * as Chord from "@tonaljs/chord"`. Use `tonal`: every module is
 side-effect free, so a bundler keeps only the namespaces you import. In a
@@ -488,8 +488,8 @@ is `"F#2"`.
 
 tonal describes where things are in musical time: `Time`, `TimeSignature`,
 `DurationValue`, `RhythmPattern` and `Chart` cover positions, meters, note
-values, rhythm patterns and chord charts. `BeatMap` says when they're played,
-in seconds. Playback, clocks and scheduling stay outside: use an audio or
+values, rhythm patterns and chord charts. A beat map (`@tonaljs/beat-map`)
+says when they're played, in seconds. Playback, clocks and scheduling stay outside: use an audio or
 scheduling library for those.
 
 `Time` measures in quarter notes and returns exact fractions,
@@ -512,6 +512,11 @@ on the downbeat and half per level below (in 4/4 beat 3 is 0.5, beats 2 and 4
 0.25, an eighth off the beat 0.125; in 6/8 the second dotted quarter is 0.5).
 For a chart, whose meter can change, pass the position in its bar.
 
+`@tonaljs/events` and `@tonaljs/beat-map` are experimental: they're at 0.x
+and not part of `tonal` yet, so a minor version can change their API. Install
+and import them on their own (`import * as BeatMap from "@tonaljs/beat-map"`,
+`import * as Events from "@tonaljs/events"`).
+
 For seconds, use a beat map: a sorted list of `{ position, time }`
 (quarter notes, seconds), at a constant rate between entries. Build it from
 tempo changes (`qpm`, quarter notes per minute, not beats: a 6/8 at 60
@@ -519,6 +524,8 @@ dotted quarters is `qpm: 90`) or from the beat times of a recording; `toPosition
 a fraction, because what's played isn't on a grid:
 
 ```js
+import * as BeatMap from "@tonaljs/beat-map";
+
 const map = BeatMap.fromTempos([
   { position: 0, qpm: 120 },
   { position: 8, qpm: 60 },
@@ -546,6 +553,9 @@ queries and changes lists of them, and never mutates them. Spans are
 half-open, and `inRange` takes what starts in the range:
 
 ```js
+import * as Events from "@tonaljs/events";
+import { Chart } from "tonal";
+
 const melody = [
   { value: "F4", start: [0, 1], duration: [1, 1] },
   { value: "B4", start: [5, 2], duration: [3, 2] },
