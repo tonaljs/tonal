@@ -21,7 +21,6 @@
   "dependencies": {
     "@tonaljs/beat-map": "0.0.0",
     "@tonaljs/chart": "1.2.0",
-    "@tonaljs/events": "0.0.0",
     "@tonaljs/midi": "4.11.3",
     "@tonaljs/time": "1.0.1"
   },
@@ -32,5 +31,8 @@
   },
   "scripts": {
     "build": "tsdown"
+  },
+  "devDependencies": {
+    "@tonaljs/events": "0.0.0"
   }
 }

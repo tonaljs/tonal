@@ -1,5 +1,6 @@
 import * as BeatMap from "@tonaljs/beat-map";
 import * as Chart from "@tonaljs/chart";
+import * as Events from "@tonaljs/events";
 import { describe, expect, test } from "vitest";
 import * as MidiFile from "./index";
 
@@ -671,6 +672,78 @@ describe("@tonaljs/midi-file", () => {
       expect(MidiFile.events(MidiFile.read(song), { sustain: true })).toEqual(
         MidiFile.events(MidiFile.read(song)),
       );
+    });
+
+    test("events with sustain are Events.sustain, channel by channel", () => {
+      // absolute ticks, in two tracks: retriggers, a note played over itself,
+      // releases at the pedal's edges, a pedal up and down at one tick, a
+      // pedal never released, the same note on another channel
+      const at = (events: [number, number, number, number][]) =>
+        events
+          .sort((a, b) => a[0] - b[0])
+          .map(([t, ...rest], i, all): Ev => [
+            t - (i ? all[i - 1][0] : 0),
+            ...rest,
+          ]);
+      const file = MidiFile.read(
+        smf(1, 96, [
+          track(
+            at([
+              [0, 0xb0, 64, 127],
+              [0, 0x90, 60, 80],
+              [48, 0x80, 60, 0],
+              [96, 0x90, 60, 80],
+              [96, 0x90, 62, 80],
+              [144, 0x80, 62, 0],
+              [20, 0x90, 67, 80],
+              [30, 0x90, 67, 80],
+              [40, 0x80, 67, 0],
+              [50, 0x80, 67, 0],
+              [192, 0xb0, 64, 0],
+              [192, 0xb0, 64, 127],
+              [192, 0x80, 60, 0],
+              [200, 0x90, 64, 80],
+              [240, 0x80, 64, 0],
+              [288, 0xb0, 64, 0],
+              [288, 0x90, 65, 80],
+              [300, 0x80, 65, 0],
+              [400, 0x90, 64, 80],
+              [410, 0x80, 64, 0],
+            ]),
+          ),
+          track(
+            at([
+              [0, 0x91, 60, 80],
+              [10, 0x81, 60, 0],
+              [5, 0xb1, 64, 127],
+              [50, 0xb1, 64, 0],
+              [300, 0xb1, 64, 127],
+              [310, 0x91, 60, 80],
+              [320, 0x81, 60, 0],
+              [480, 0x91, 61, 80],
+              [490, 0x81, 61, 0],
+            ]),
+          ),
+        ]),
+      );
+      for (const origin of [0, 96]) {
+        const events = MidiFile.events(file, { origin });
+        const pedals = MidiFile.pedals(file, { origin });
+        const reference = [...events];
+        for (const channel of [0, 1]) {
+          const indexes = events.flatMap((e, i) =>
+            e.channel === channel ? [i] : [],
+          );
+          const held = Events.sustain(
+            indexes.map((i) => events[i]),
+            pedals.filter((p) => p.channel === channel),
+          );
+          indexes.forEach((i, k) => (reference[i] = held[k]));
+        }
+        const sustained = MidiFile.events(file, { origin, sustain: true });
+        expect(sustained).toEqual(reference);
+        expect(sustained.filter((e) => e.keyDuration).length).toBe(7);
+      }
     });
   });
 

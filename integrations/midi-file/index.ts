@@ -1,6 +1,5 @@
 import { type BeatMap, tempos } from "@tonaljs/beat-map";
 import { type Chart, type ChartBar, unroll } from "@tonaljs/chart";
-import { sustain } from "@tonaljs/events";
 import { toMidi } from "@tonaljs/midi";
 import { type Fraction, type TimeValue, fraction } from "@tonaljs/time";
 
@@ -457,7 +456,9 @@ export function events(
   if (!isFile(file) || !file.ppq) return [];
   const origin = originOf(options);
   if (origin === null) return [];
-  const result = notes(file, options).map((n) => {
+  const list = notes(file, options);
+  const until = options?.sustain ? sustained(file, list) : null;
+  return list.map((n, i) => {
     const e: MidiNoteEvent = {
       value: n.note,
       start: ratio(n.tick - origin, file.ppq),
@@ -467,27 +468,69 @@ export function events(
       track: n.track,
     };
     if (n.unclosed) e.unclosed = true;
+    if (until && until[i] > n.tick + n.ticks) {
+      e.keyDuration = e.duration;
+      e.duration = ratio(until[i] - n.tick, file.ppq);
+    }
     return e;
   });
-  if (!options?.sustain) return result;
-  // each channel with its own pedal, the notes back in their place
-  const byChannel = new Map<number, number[]>();
-  result.forEach((e, i) => {
-    const list = byChannel.get(e.channel) ?? [];
-    byChannel.set(e.channel, list);
-    list.push(i);
-  });
-  const all = pedals(file, { origin });
-  for (const [channel, indexes] of byChannel) {
-    const pedal = all.filter((p) => p.channel === channel);
-    if (!pedal.length) continue;
-    const held = sustain(
-      indexes.map((i) => result[i]),
-      pedal,
-    );
-    indexes.forEach((i, k) => (result[i] = held[k]));
+}
+
+/**
+ * Where each note ends with the pedal of its channel, in ticks: the rule of
+ * `Events.sustain` (a note released while the pedal is down lasts until the
+ * pedal is up, or until the same note starts again on its channel, and is
+ * never shortened), in integers, which is faster and keeps `read` and
+ * `events` small. The tests check both give the same notes.
+ */
+function sustained(file: MidiFile, list: MidiNote[]): number[] {
+  // the pedal of each channel, spans that touch or overlap joined
+  const spans = new Map<number, [number, number][]>();
+  for (const p of pedalTicks(file, 64)) {
+    const s = spans.get(p.channel) ?? [];
+    spans.set(p.channel, s);
+    const last = s[s.length - 1];
+    if (last && p.from <= last[1]) last[1] = Math.max(last[1], p.to);
+    else s.push([p.from, p.to]);
   }
-  return result;
+  // the starts of each note of each channel, sorted
+  const starts = new Map<number, number[]>();
+  for (const n of list) {
+    const key = n.channel * 128 + n.note;
+    const s = starts.get(key) ?? [];
+    starts.set(key, s);
+    s.push(n.tick);
+  }
+  for (const s of starts.values()) s.sort((a, b) => a - b);
+  return list.map((n) => {
+    const released = n.tick + n.ticks;
+    const s = spans.get(n.channel);
+    if (!s) return released;
+    let lo = 0;
+    let hi = s.length - 1;
+    let span: [number, number] | undefined;
+    while (lo <= hi) {
+      const mid = (lo + hi) >> 1;
+      if (released < s[mid][0]) hi = mid - 1;
+      else if (released >= s[mid][1]) lo = mid + 1;
+      else {
+        span = s[mid];
+        break;
+      }
+    }
+    if (!span) return released;
+    // the first start of the same note after this one
+    const t = starts.get(n.channel * 128 + n.note) as number[];
+    lo = 0;
+    hi = t.length;
+    while (lo < hi) {
+      const mid = (lo + hi) >> 1;
+      if (t[mid] <= n.tick) lo = mid + 1;
+      else hi = mid;
+    }
+    const until = lo < t.length && t[lo] < span[1] ? t[lo] : span[1];
+    return Math.max(until, released);
+  });
 }
 
 /**
@@ -516,22 +559,40 @@ export function pedals(
   if (origin === null) return [];
   const threshold = options?.threshold ?? 64;
   if (typeof threshold !== "number" || !Number.isFinite(threshold)) return [];
+  return pedalTicks(file, threshold).map((p) => ({
+    start: ratio(p.from - origin, file.ppq),
+    duration: ratio(p.to - p.from, file.ppq),
+    channel: p.channel,
+  }));
+}
+
+/** The pedal spans in ticks, sorted by start, then channel. */
+function pedalTicks(
+  file: MidiFile,
+  threshold: number,
+): { from: number; to: number; channel: number }[] {
   const end = file.tracks.reduce(
     (m, t) => Math.max(m, Number.isFinite(t.end) ? t.end : 0),
     0,
   );
-  const result: MidiPedal[] = [];
+  const result: { from: number; to: number; channel: number }[] = [];
   const downAt = new Map<number, number>();
   const span = (channel: number, from: number, to: number) => {
-    if (to > from)
-      result.push({
-        start: ratio(from - origin, file.ppq),
-        duration: ratio(to - from, file.ppq),
-        channel,
-      });
+    if (to > from) result.push({ from, to, channel });
   };
-  for (const e of sorted(file, "controlChange")) {
-    if (e.controller !== 64) continue;
+  // the controller 64 events, sorted only when two tracks have them
+  let pedal: Extract<MidiEvent, { type: "controlChange" }>[] = [];
+  let tracks = 0;
+  for (const t of file.tracks) {
+    const found = t.events.filter(
+      (e): e is Extract<MidiEvent, { type: "controlChange" }> =>
+        e.type === "controlChange" && e.controller === 64,
+    );
+    if (!found.length) continue;
+    pedal = tracks++ ? pedal.concat(found) : found;
+  }
+  if (tracks > 1) pedal.sort((a, b) => a.tick - b.tick);
+  for (const e of pedal) {
     const down = downAt.get(e.channel);
     if (e.value >= threshold) {
       if (down === undefined) downAt.set(e.channel, e.tick);
@@ -542,11 +603,7 @@ export function pedals(
   }
   for (const [channel, down] of downAt)
     span(channel, down, Math.max(end, down));
-  return result.sort(
-    (a, b) =>
-      a.start[0] * b.start[1] - b.start[0] * a.start[1] ||
-      a.channel - b.channel,
-  );
+  return result.sort((a, b) => a.from - b.from || a.channel - b.channel);
 }
 
 /**
