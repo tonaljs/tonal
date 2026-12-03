@@ -23,6 +23,14 @@ import {
   type PivotChordsOptions,
 } from "./pivot";
 
+export { detect } from "./detect";
+export type {
+  DetectedKey,
+  DetectKeyNote,
+  DetectKeyOptions,
+  KeyProfile,
+  KeyProfileName,
+} from "./detect";
 export type { AnalyzeChordOptions, ChordReading, ChordSource } from "./analyze";
 export type { PivotChord, PivotChordsOptions } from "./pivot";
 export type {
