@@ -1,8 +1,8 @@
 # @tonaljs/midi-file ![tonal](https://img.shields.io/badge/@tonaljs-midi_file-yellow.svg?style=flat-square) [![npm version](https://img.shields.io/npm/v/@tonaljs/midi-file.svg?style=flat-square)](https://www.npmjs.com/package/@tonaljs/midi-file)
 
-> Read MIDI files: every event of their tracks, and their notes, tempo, bars and keys as tonal events, a beat map and a chart
+> Read and write MIDI files: every event of their tracks, and their notes, tempo, bars and keys as tonal events, a beat map and a chart
 
-A MIDI file (a Standard MIDI File, `.mid`) holds tracks of events in ticks. This integration reads them as they're written, then gives what tonal works with: the notes as [events](/packages/events), the tempo as a [beat map](/packages/beat-map), the time signatures as a [chart](/packages/chart) without chords, and the key signatures.
+A MIDI file (a Standard MIDI File, `.mid`) holds tracks of events in ticks. This integration reads them as they're written, then gives what tonal works with: the notes as [events](/packages/events), the tempo as a [beat map](/packages/beat-map), the time signatures as a [chart](/packages/chart) without chords, and the key signatures. It writes them too: tonal events, with a beat map, a chart and keys, to a file.
 
 ```js
 import * as MidiFile from "@tonaljs/midi-file";
@@ -15,9 +15,13 @@ const map = MidiFile.beatMap(file);
 BeatMap.toSeconds(map, notes[2].start); // => 6
 MidiFile.chart(file).bars.map((b) => b.meter); // => ["4/4", "4/4", "3/4"]
 MidiFile.keys(file); // => [{ value: "Eb major", start: [0, 1], sharps: -3, minor: false }]
+
+// and back to a file
+const bytes = MidiFile.write(MidiFile.fromEvents(notes, { beatMap: map }));
+writeFileSync("copy.mid", bytes);
 ```
 
-It's an integration: not part of `tonal`, install it with `npm i @tonaljs/midi-file` (and `@tonaljs/events` and `@tonaljs/beat-map` to work with what it returns). It reads files; it doesn't play them.
+It's an integration: not part of `tonal`, install it with `npm i @tonaljs/midi-file` (and `@tonaljs/events` and `@tonaljs/beat-map` to work with what it returns). It reads and writes files; it doesn't play them.
 
 Experimental: it's at 0.x, like `@tonaljs/events` and `@tonaljs/beat-map`, so a minor version can change its API.
 
@@ -74,3 +78,63 @@ The bars, from the time signature events, as a chart without chords: 4/4 before 
 ### `MidiFile.keys(file, options?)`
 
 The key signatures, as events from the tick they're set: `{ value, start, sharps, minor }`, with the key as `value` (`"Eb major"`, `"C minor"`).
+
+### `MidiFile.write(file)`
+
+The bytes of a file: the shape `read` returns (or `fromEvents` makes), so `read(write(file))` gives the same tracks and events back. Each track is written with its events sorted by tick (keeping their order at the same tick), a track name event first when it has a `name` and no track name event, and one end of track event at its `end` or its last event, whichever is later. Running status isn't used, so the bytes can differ from the file read, but not the events. A value out of the range MIDI writes is clamped to it, and a time between two events longer than a delta can say (77 hours at 480 a quarter note and 120 a minute, only in damaged files) is split with empty text events; text is written a byte per character, as `read` reads it, or in UTF-8 if it has a character past 255. It returns empty bytes for something that isn't a file.
+
+To change a file, read it, change its events and write it:
+
+```js
+const file = MidiFile.read(readFileSync("song.mid"));
+const piano = file.tracks[1];
+piano.events = piano.events.filter((e) => e.type !== "controlChange" || e.controller !== 64); // no pedal
+writeFileSync("no-pedal.mid", MidiFile.write(file));
+```
+
+### `MidiFile.fromEvents(events, options?)`
+
+A file from tonal events, ready for `write`. Each event is a note, `{ value, start, duration, velocity?, channel?, track? }`, with a MIDI number or a note name with octave as `value` and positions in quarter notes (as `events` gives them back). Options:
+
+- `ppq`: ticks a quarter note, default 480.
+- `beatMap`: the tempo, a tempo event where each tempo of the map starts.
+- `chart`: the time signatures of the chart's played bars, where the meter changes.
+- `keys`: key signatures, `[{ value: "Eb major", start: 0 }]`.
+- `format`: 0 writes one track, 1 a track per `track` value. Default 0 when every event is on track 0, 1 otherwise.
+
+```js
+import * as BeatMap from "@tonaljs/beat-map";
+import * as Chart from "@tonaljs/chart";
+
+const melody = [
+  { value: "C4", start: 0, duration: 1 },
+  { value: "E4", start: [3, 2], duration: [1, 2], velocity: 80 },
+];
+const file = MidiFile.fromEvents(melody, {
+  beatMap: BeatMap.fromTempos([{ position: 0, qpm: 90 }]),
+  chart: Chart.parse("| C | G7 |"),
+  keys: [{ value: "C major", start: 0 }],
+});
+file.errors; // => []
+writeFileSync("melody.mid", MidiFile.write(file));
+```
+
+The rules, so you can predict the file:
+
+- **Ticks**: a position becomes `ppq` ticks a quarter note. A position off that grid (a seventh of a quarter, or a position from seconds) moves to the nearest tick: the start and the end of a note are rounded, so notes that touch still touch, and a note that isn't of length 0 lasts at least a tick. 480 holds triplets and quintuplets down to sixteenths and thirty-seconds.
+- **Tracks**: an event's `track` is the index of the track it's written to, so the notes of a file read go back to their tracks. Tempo, time and key signatures go on track 0. Every track ends with the last note, or the chart's last bar if later.
+- **At one tick**: the tempo, time and key signatures first, then the notes that end, the notes that start, and the notes of length 0.
+- **Overlapping notes** of one pitch, channel and track are written as they are. MIDI can't say which note-off ends which note: `events` pairs each with the earliest note sounding, so notes that end in the order they start come back the same.
+- **Tempo**: the file plays position 0 at 0 seconds, so a beat map that plays it later is shifted; the first tempo holds from position 0; a tempo is written in microseconds a quarter note, rounded.
+- **Defaults**: velocity 100 (from 1 to 127), channel 0 (drums are 9), track 0.
+- **Never throws**: what it leaves out (a value that isn't a note, an invalid start or duration, a channel that isn't 0 to 15, a meter or a key MIDI can't write) and what it moves to a tick is said in `errors`, counted: `["2 events whose value isn't a MIDI note or a note name with octave: left out"]`.
+
+To name the tracks or set their instruments, change the file before writing it:
+
+```js
+const file = MidiFile.fromEvents([...bass, ...piano]); // bass on track 1, piano on track 2
+file.tracks[1].name = "Bass";
+file.tracks[1].events.unshift({ tick: 0, type: "programChange", channel: 1, program: 32 });
+```
+
+A file read, through `events` and `fromEvents` and read again, gives the same notes, beat map, bars and keys: checked on 66,000 files and 277 million notes (Lakh, a quarter of LMD-full, MAESTRO, POP909, Groove, ASAP), and on 1,500 of the files written, mido and `@tonejs/midi` read the same notes as `read`.

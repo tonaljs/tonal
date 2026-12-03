@@ -579,8 +579,12 @@ To read a MIDI file, use the integration `@tonaljs/midi-file` (not part of
 `tonal`): `MidiFile.read(bytes)` never throws (what it couldn't read is in
 `errors`), and `MidiFile.events`, `beatMap`, `chart` and `keys` give its notes
 as events (the MIDI number as `value`), its tempo as a beat map, its bars as a
-chart without chords and its key signatures. `@tonaljs/midi` is something
-else: note names and MIDI numbers.
+chart without chords and its key signatures. To write one,
+`MidiFile.write(MidiFile.fromEvents(events, { beatMap, chart, keys }))`
+gives the bytes: `value` a MIDI number or a note name with octave, positions
+in quarter notes rounded to the nearest tick of `ppq` (480), each event's
+`track` the index of its track, and what was left out or moved in the file's
+`errors`. `@tonaljs/midi` is something else: note names and MIDI numbers.
 
 A rhythm pattern is an array of 0s and 1s, one per step, read as a loop.
 Build one from durations or onset positions (counted from 0), and read them
