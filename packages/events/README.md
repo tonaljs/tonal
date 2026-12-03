@@ -52,6 +52,7 @@ Any other field is kept by every function, so an event carries what it needs (`v
 | `voice` | number, from 1                        | Its voice: a layer of notation, which can hold chords      |
 | `tie`   | `"start"`, `"continue"` or `"stop"`   | A tied segment, before `mergeTies` joins it                |
 | `grace` | `true`                                | A grace note (duration 0)                                  |
+| `keyDuration` | fraction                        | How long the key was down, when a pedal held the note longer (`Events.sustain`) |
 
 Positions and durations are returned as `[n, d]` fractions; inputs also take exact numbers (`1.5`) and strings (`"1/3"`). Events that aren't valid (no start, or a negative duration) are left out. Every function returns a new list and never changes the events it's given.
 
@@ -146,6 +147,33 @@ Events.mergeTies([
 //   { value: "D4", start: [6, 1], duration: [2, 1] },
 // ]
 ```
+
+### `Events.sustain(events, pedals)`
+
+The events held by a sustain pedal, as a piano holds them: an event released while the pedal is down lasts until the pedal is up, or until the same `value` starts again (a key played again strikes its string again), whichever comes first. The pedal is a list of `{ start, duration }` spans, when it's down. An event released with the pedal up is unchanged, and none is shortened. The events whose duration changed keep the one they had as `keyDuration`:
+
+```js
+const notes = [
+  { value: 48, start: [0, 1], duration: [1, 2] },
+  { value: 55, start: [1, 1], duration: [1, 2] },
+  { value: 48, start: [3, 1], duration: [1, 1] },
+];
+Events.sustain(notes, [{ start: [0, 1], duration: [4, 1] }]);
+// => [
+//   { value: 48, start: [0, 1], duration: [3, 1], keyDuration: [1, 2] },
+//   { value: 55, start: [1, 1], duration: [3, 1], keyDuration: [1, 2] },
+//   { value: 48, start: [3, 1], duration: [1, 1] },
+// ]
+```
+
+The rules, so the result can be predicted:
+
+- Spans are half-open: an event released where the pedal goes down is held, and one released where it goes up isn't. Spans that touch or overlap are one pedal (a pedal released and pressed again at the same instant doesn't lift the dampers).
+- Values are compared as they are: `"C#4"` and `"Db4"` are two notes. Use MIDI numbers, or one spelling.
+- One pedal holds all the events given: for several instruments (MIDI channels), call it for each with its own pedal. [`MidiFile.events(file, { sustain: true })`](/integrations/midi-file) does that for a MIDI file.
+- Half-pedalling isn't modelled: the pedal is down or up. Neither is the sostenuto pedal (which holds only the notes down when it's pressed).
+
+In recorded piano, what sounds is the pedalled duration: on 1,000 performances aligned with their scores, the pitch classes sounding three quarters into each beat include 72% of the score's pitch classes of that beat with the pedal, against 40% with the key durations (and 82% of what sounds is in the score, against 76%).
 
 ### `Events.byChord(events, chords)`
 

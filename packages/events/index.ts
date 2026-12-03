@@ -386,3 +386,102 @@ export function unroll<E extends Timed>(
   }
   return result;
 }
+
+/** An event that `Events.sustain` made longer keeps its own duration here. */
+export type Sustained<E extends Timed> = E & {
+  /** How long the key was held: the duration before the pedal */
+  keyDuration?: Fraction;
+};
+
+/**
+ * Hold events with a sustain pedal, as a piano does: an event released while
+ * the pedal is down lasts until the pedal is up, or until the same `value`
+ * starts again (a key played again strikes its string again), whichever
+ * comes first. An event released with the pedal up is unchanged, and none is
+ * shortened. The pedal is a list of spans, `{ start, duration }`, when it's
+ * down; spans are half-open, so an event released where the pedal goes down
+ * is held, and one released where it goes up isn't. The events whose
+ * duration changed keep the one they had as `keyDuration`; the other fields
+ * are kept. Half-pedalling isn't modelled: the pedal is down or up.
+ *
+ * Only one pedal applies to the events: for several instruments (MIDI
+ * channels), call it for each with its own pedal. Values are compared as
+ * they are (`"C#4"` and `"Db4"` are two notes): use MIDI numbers or one
+ * spelling.
+ *
+ * @param events - the notes, with their key durations
+ * @param pedals - when the pedal is down: `{ start, duration }` spans
+ * @returns the events, in their order, with the pedal in their durations
+ * @example
+ * const notes = [
+ *   { value: 48, start: [0, 1], duration: [1, 2] },
+ *   { value: 55, start: [1, 1], duration: [1, 2] },
+ *   { value: 48, start: [3, 1], duration: [1, 1] },
+ * ];
+ * Events.sustain(notes, [{ start: [0, 1], duration: [4, 1] }]);
+ * // => [
+ * //   { value: 48, start: [0, 1], duration: [3, 1], keyDuration: [1, 2] },
+ * //   { value: 55, start: [1, 1], duration: [3, 1], keyDuration: [1, 2] },
+ * //   { value: 48, start: [3, 1], duration: [1, 1] },
+ * // ]
+ */
+export function sustain<E extends Timed & { value?: unknown }>(
+  events: E[],
+  pedals: Timed[],
+): Sustained<E>[] {
+  const notes = list(events);
+  // the pedal: spans sorted and joined where they touch or overlap
+  const spans: [Fraction, Fraction][] = [];
+  for (const p of sort(Array.isArray(pedals) ? pedals : [])) {
+    const from = fraction(p.start) as Fraction;
+    const to = add(p.start, p.duration) as Fraction;
+    const last = spans[spans.length - 1];
+    if (last && compare(from, last[1]) <= 0) {
+      if (compare(to, last[1]) > 0) last[1] = to;
+    } else if (compare(from, to) < 0) spans.push([from, to]);
+  }
+  if (!spans.length) return notes.map((e) => ({ ...e }));
+  // the span where a position is, if the pedal is down there
+  const spanAt = (position: Fraction): [Fraction, Fraction] | undefined => {
+    let lo = 0;
+    let hi = spans.length - 1;
+    while (lo <= hi) {
+      const mid = (lo + hi) >> 1;
+      if (compare(position, spans[mid][0]) < 0) hi = mid - 1;
+      else if (compare(position, spans[mid][1]) >= 0) lo = mid + 1;
+      else return spans[mid];
+    }
+    return undefined;
+  };
+  // the starts of each value, sorted, to find where it's played again
+  const startsOf = new Map<unknown, Fraction[]>();
+  for (const e of sort(notes)) {
+    const starts = startsOf.get(e.value) ?? [];
+    startsOf.set(e.value, starts);
+    starts.push(fraction(e.start) as Fraction);
+  }
+  const nextStart = (e: E): Fraction | undefined => {
+    const starts = startsOf.get(e.value) as Fraction[];
+    let lo = 0;
+    let hi = starts.length;
+    while (lo < hi) {
+      const mid = (lo + hi) >> 1;
+      if (compare(starts[mid], e.start) <= 0) lo = mid + 1;
+      else hi = mid;
+    }
+    return starts[lo];
+  };
+  return notes.map((e) => {
+    const released = add(e.start, e.duration) as Fraction;
+    const span = spanAt(released);
+    if (!span) return { ...e };
+    const again = nextStart(e);
+    const until = again && compare(again, span[1]) < 0 ? again : span[1];
+    if (compare(until, released) <= 0) return { ...e };
+    return {
+      ...e,
+      duration: sub(until, e.start) as Fraction,
+      keyDuration: fraction(e.duration) as Fraction,
+    };
+  });
+}

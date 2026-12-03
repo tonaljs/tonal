@@ -31,5 +31,8 @@
   },
   "scripts": {
     "build": "tsdown"
+  },
+  "devDependencies": {
+    "@tonaljs/events": "0.0.0"
   }
 }

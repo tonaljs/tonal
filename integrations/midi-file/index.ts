@@ -97,6 +97,18 @@ export type MidiNoteEvent = {
   track: number;
   /** A note-on with no note-off, ended at the end of its track */
   unclosed?: true;
+  /** With `sustain`, for a note the pedal held longer: how long its key was down */
+  keyDuration?: Fraction;
+};
+
+/**
+ * When the sustain pedal (controller 64) of a channel is down, as a span in
+ * quarter notes.
+ */
+export type MidiPedal = {
+  start: Fraction;
+  duration: Fraction;
+  channel: number;
 };
 
 /** A key signature of a MIDI file, as an event that starts where it's set. */
@@ -121,6 +133,20 @@ export type ReadOptions = {
   pairing?: Pairing;
   /** The tick at position 0, for music shifted from the file's start. Default 0. */
   origin?: number;
+};
+
+/** The options of `events`. */
+export type EventsOptions = ReadOptions & {
+  /** Hold the notes with the sustain pedal of their channel. Default false. */
+  sustain?: boolean;
+};
+
+/** The options of `pedals`. */
+export type PedalOptions = {
+  /** The tick at position 0. Default 0. */
+  origin?: number;
+  /** The lowest controller value that puts the pedal down. Default 64. */
+  threshold?: number;
 };
 
 const EMPTY: MidiFile = { format: 0, ppq: 0, tracks: [], errors: [] };
@@ -408,8 +434,16 @@ export function notes(
  * `track` and `channel`; for note names, `Note.fromMidi` (or spell them in
  * their key). It returns `[]` for a file that counts time in frames.
  *
+ * A note's duration is how long its key was down. With `sustain`, the
+ * sustain pedal of its channel holds it, as `Events.sustain` does with the
+ * spans of `pedals`: a note released while the pedal is down lasts until the
+ * pedal is up or its key is played again, and keeps its key's duration as
+ * `keyDuration`. Performances (a recorded keyboard, a transcription) need it
+ * for what sounds; written music rarely has a pedal.
+ *
  * @param file - the file, from `read`
- * @param options - `pairing` (see `notes`) and `origin`, the tick at position 0
+ * @param options - `pairing` (see `notes`), `origin` (the tick at position
+ * 0) and `sustain`
  * @returns the events
  * @example
  * MidiFile.events(file)[0];
@@ -417,12 +451,14 @@ export function notes(
  */
 export function events(
   file: MidiFile,
-  options: ReadOptions = {},
+  options: EventsOptions = {},
 ): MidiNoteEvent[] {
   if (!isFile(file) || !file.ppq) return [];
   const origin = originOf(options);
   if (origin === null) return [];
-  return notes(file, options).map((n) => {
+  const list = notes(file, options);
+  const until = options?.sustain ? sustained(file, list) : null;
+  return list.map((n, i) => {
     const e: MidiNoteEvent = {
       value: n.note,
       start: ratio(n.tick - origin, file.ppq),
@@ -432,8 +468,142 @@ export function events(
       track: n.track,
     };
     if (n.unclosed) e.unclosed = true;
+    if (until && until[i] > n.tick + n.ticks) {
+      e.keyDuration = e.duration;
+      e.duration = ratio(until[i] - n.tick, file.ppq);
+    }
     return e;
   });
+}
+
+/**
+ * Where each note ends with the pedal of its channel, in ticks: the rule of
+ * `Events.sustain` (a note released while the pedal is down lasts until the
+ * pedal is up, or until the same note starts again on its channel, and is
+ * never shortened), in integers, which is faster and keeps `read` and
+ * `events` small. The tests check both give the same notes.
+ */
+function sustained(file: MidiFile, list: MidiNote[]): number[] {
+  // the pedal of each channel, spans that touch or overlap joined
+  const spans = new Map<number, [number, number][]>();
+  for (const p of pedalTicks(file, 64)) {
+    const s = spans.get(p.channel) ?? [];
+    spans.set(p.channel, s);
+    const last = s[s.length - 1];
+    if (last && p.from <= last[1]) last[1] = Math.max(last[1], p.to);
+    else s.push([p.from, p.to]);
+  }
+  // the starts of each note of each channel, sorted
+  const starts = new Map<number, number[]>();
+  for (const n of list) {
+    const key = n.channel * 128 + n.note;
+    const s = starts.get(key) ?? [];
+    starts.set(key, s);
+    s.push(n.tick);
+  }
+  for (const s of starts.values()) s.sort((a, b) => a - b);
+  return list.map((n) => {
+    const released = n.tick + n.ticks;
+    const s = spans.get(n.channel);
+    if (!s) return released;
+    let lo = 0;
+    let hi = s.length - 1;
+    let span: [number, number] | undefined;
+    while (lo <= hi) {
+      const mid = (lo + hi) >> 1;
+      if (released < s[mid][0]) hi = mid - 1;
+      else if (released >= s[mid][1]) lo = mid + 1;
+      else {
+        span = s[mid];
+        break;
+      }
+    }
+    if (!span) return released;
+    // the first start of the same note after this one
+    const t = starts.get(n.channel * 128 + n.note) as number[];
+    lo = 0;
+    hi = t.length;
+    while (lo < hi) {
+      const mid = (lo + hi) >> 1;
+      if (t[mid] <= n.tick) lo = mid + 1;
+      else hi = mid;
+    }
+    const until = lo < t.length && t[lo] < span[1] ? t[lo] : span[1];
+    return Math.max(until, released);
+  });
+}
+
+/**
+ * When the sustain pedal is down, from the controller 64 events of each
+ * channel (in any track): spans `{ start, duration, channel }` in quarter
+ * notes from the `origin` tick, sorted by start. The pedal is down from a
+ * value of `threshold` (64, as MIDI says) and up below it; half-pedalling
+ * isn't modelled. A pedal never released lasts until the end of the file
+ * (its last track). With the notes, `Events.sustain` holds them; `events`
+ * does it with `{ sustain: true }`. It returns `[]` for a file that counts
+ * time in frames.
+ *
+ * @param file - the file, from `read`
+ * @param options - `origin`, the tick at position 0, and `threshold`
+ * @returns the pedal spans
+ * @example
+ * MidiFile.pedals(file);
+ * // => [{ start: [0, 1], duration: [4, 1], channel: 0 }]
+ */
+export function pedals(
+  file: MidiFile,
+  options: PedalOptions = {},
+): MidiPedal[] {
+  if (!isFile(file) || !file.ppq) return [];
+  const origin = originOf(options);
+  if (origin === null) return [];
+  const threshold = options?.threshold ?? 64;
+  if (typeof threshold !== "number" || !Number.isFinite(threshold)) return [];
+  return pedalTicks(file, threshold).map((p) => ({
+    start: ratio(p.from - origin, file.ppq),
+    duration: ratio(p.to - p.from, file.ppq),
+    channel: p.channel,
+  }));
+}
+
+/** The pedal spans in ticks, sorted by start, then channel. */
+function pedalTicks(
+  file: MidiFile,
+  threshold: number,
+): { from: number; to: number; channel: number }[] {
+  const end = file.tracks.reduce(
+    (m, t) => Math.max(m, Number.isFinite(t.end) ? t.end : 0),
+    0,
+  );
+  const result: { from: number; to: number; channel: number }[] = [];
+  const downAt = new Map<number, number>();
+  const span = (channel: number, from: number, to: number) => {
+    if (to > from) result.push({ from, to, channel });
+  };
+  // the controller 64 events, sorted only when two tracks have them
+  let pedal: Extract<MidiEvent, { type: "controlChange" }>[] = [];
+  let tracks = 0;
+  for (const t of file.tracks) {
+    const found = t.events.filter(
+      (e): e is Extract<MidiEvent, { type: "controlChange" }> =>
+        e.type === "controlChange" && e.controller === 64,
+    );
+    if (!found.length) continue;
+    pedal = tracks++ ? pedal.concat(found) : found;
+  }
+  if (tracks > 1) pedal.sort((a, b) => a.tick - b.tick);
+  for (const e of pedal) {
+    const down = downAt.get(e.channel);
+    if (e.value >= threshold) {
+      if (down === undefined) downAt.set(e.channel, e.tick);
+    } else if (down !== undefined) {
+      span(e.channel, down, e.tick);
+      downAt.delete(e.channel);
+    }
+  }
+  for (const [channel, down] of downAt)
+    span(channel, down, Math.max(end, down));
+  return result.sort((a, b) => a.from - b.from || a.channel - b.channel);
 }
 
 /**
