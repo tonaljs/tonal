@@ -55,7 +55,7 @@ export const defaultWeights: Readonly<HarmonyWeights> = Object.freeze({
   key: 1.35,
   tonic: 0.75,
   applied: 0.14,
-  borrowed: 0.84,
+  borrowed: 0.5,
   chromatic: 2.25,
   change: 0.75,
   changeOffBeat: 0.25,

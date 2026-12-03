@@ -169,7 +169,7 @@ More chord types make more chords that explain the same notes: sevenths beat tri
 | `key`           | 1.35    | How much the key profile counts, against the chords                          |
 | `tonic`         | 0.75    | The bonus of the tonic chord                                                 |
 | `applied`       | 0.14    | The cost of an applied dominant or leading-tone chord                        |
-| `borrowed`      | 0.84    | The cost of a chord of the parallel key                                      |
+| `borrowed`      | 0.5     | The cost of a chord of the parallel key                                      |
 | `chromatic`     | 2.25    | The cost of any other chord outside the key                                  |
 | `change`        | 0.75    | The cost of a chord change                                                   |
 | `changeOffBeat` | 0.25    | Its extra cost per level below the downbeat                                  |
@@ -183,15 +183,16 @@ Time-weighted, as chord recognition is usually scored: **root** is the share of 
 
 | Corpus                                                                                                           | Notes                               | Labels                                | Root  | majmin | Key   |
 | ---------------------------------------------------------------------------------------------------------------- | ----------------------------------- | ------------------------------------- | ----- | ------ | ----- |
-| Classical: Mozart sonatas, Beethoven quartets, Chopin mazurkas, Dvořák (95 movements, the half not used to tune) | scores                              | experts' chords and local keys        | 69.9% | 76.0%  | 82.1% |
+| Classical: Mozart sonatas, Beethoven quartets, Chopin mazurkas, Dvořák (95 movements, the half not used to tune) | scores                              | experts' chords and local keys        | 69.9% | 75.9%  | 82.3% |
 | Pop: POP909 (909 songs)                                                                                          | piano arrangements played by people | an algorithm's chords; keys annotated | 90.6% | 89.5%  | 74.0% |
-| Jazz charts played by a generated rhythm section (712 songs)                                                     | rootless voicings, walking bass     | the charts' chords                    | 40.4% | 36.7%  | 57.1% |
+| Jazz charts played by a generated rhythm section (712 songs)                                                     | rootless voicings, walking bass     | the charts' chords                    | 40.4% | 36.9%  | 57.9% |
 
-A common baseline, a Viterbi chord inference with 12 major keys and 8 chord kinds, on the same frames: 65.1% root on the classical scores, 88.4% on the pop songs and 15.9% on the jazz. Without the metric weights the classical root drops 2.4 points; without the chord-in-key scores majmin drops 3.2; with chord changes free the root drops 5.8 points and there are twice as many chords as labels.
+A common baseline, a Viterbi chord inference with 12 major keys and 8 chord kinds, on the same frames: 65.1% root on the classical scores, 88.4% on the pop songs and 15.9% on the jazz. Without the metric weights the classical root drops 2.5 points; without the chord-in-key scores majmin drops 3.2; with chord changes free the root drops 5.8 points and there are twice as many chords as labels.
 
 Limits:
 
-- **A walking bass under rootless voicings**: each beat is a frame, so a bass note that leaves the root can make another chord: a G7 voiced F A B E reads as Bm7b5 over a D in the bass. The same voicings over the roots are found. On the generated jazz above, the root is right 40% of the time.
+- **A walking bass under rootless voicings**: each beat is a frame, so a bass note that leaves the root can make another chord: with the bass walking D F A C | G B D F under Dm7 G7, the G7 voiced F A B E reads as Cmaj7, then Bm7b5. The same voicings over the roots are found. On the generated jazz above, the root is right 40% of the time.
+- **Borrowed chords at the start**: the first key is chosen from the first chords, so C Eb Ab G7 C reads as Ab major until the G7, then C major (C, Eb and Ab are all diatonic in Ab). Once C major is heard, the same chords stay in it. Pass `key` when it is known.
 - **A melody alone** names its chords badly: a jazz solo's notes are chord tones about half the time. That's harmonizing a melody, another task.
 - **Relative keys**: on pop songs the key is the right signature 98% of the time but the right mode only 74%: C major and A minor share their notes, and the profile can't always tell them apart.
 - **Drums** aren't notes: leave them out.

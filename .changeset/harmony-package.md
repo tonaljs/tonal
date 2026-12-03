@@ -8,6 +8,6 @@ A new package, `@tonaljs/harmony`: chords and keys from notes.
 - `Harmony.match(notes, { bass, vocabulary, slash, limit, weights })`: every chord of a vocabulary ranked by how well it explains some notes, with no time involved. Tensions from `Chord.tensions` count as likely extra notes, so a rootless voicing over its root names its chord.
 - `Harmony.vocabularies` (`triads`, `sevenths` by default, `jazz`) and `Harmony.defaultWeights`, every number of the model by name.
 
-On classical scores labelled by experts it finds the root 69.9% of the time and the local key 82.1% (on the half of the corpus not used to tune it); on 909 pop songs, 90.6% of the roots.
+On classical scores labelled by experts it finds the root 69.9% of the time and the local key 82.3% (on the half of the corpus not used to tune it); on 909 pop songs, 90.6% of the roots.
 
 Experimental: it starts at 0.x and isn't part of `tonal` yet, so a minor version can change its API and its weights. Install it on its own.

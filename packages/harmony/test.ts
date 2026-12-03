@@ -264,6 +264,44 @@ describe("Harmony.analyze", () => {
     ).toEqual(["Dm", "G", "C"]);
   });
 
+  test("borrowed chords stay in the key once it is heard", () => {
+    const events = blocks([
+      [["C3", "E4", "G4"], 4],
+      [["F2", "A4", "C5"], 4],
+      [["G2", "F4", "B4", "D5"], 4],
+      [["C3", "E4", "G4"], 8],
+      [["Eb3", "G4", "Bb4"], 4],
+      [["Ab2", "C4", "Eb4"], 4],
+      [["G2", "F4", "B4", "D5"], 4],
+      [["C3", "E4", "G4"], 8],
+    ]);
+    const { chords, keys } = Harmony.analyze(events);
+    expect(values(chords)).toEqual([
+      "C",
+      "F",
+      "G7",
+      "C",
+      "Eb",
+      "Ab",
+      "G7",
+      "C",
+    ]);
+    expect(values(keys)).toEqual(["C major"]);
+  });
+
+  // A known limit (see the README): the first key is chosen from the first
+  // chords, and C, Eb and Ab are all diatonic in Ab major.
+  test.fails("borrowed chords at the start", () => {
+    const events = blocks([
+      [["C3", "E4", "G4"], 4],
+      [["Eb3", "G4", "Bb4"], 4],
+      [["Ab2", "C4", "Eb4"], 4],
+      [["G2", "F4", "B4", "D5"], 4],
+      [["C3", "E4", "G4"], 8],
+    ]);
+    expect(values(Harmony.analyze(events).keys)).toEqual(["C major"]);
+  });
+
   test("roots spelled in the key", () => {
     // F major: C7 F Bb7 (IV7) F
     const inF = blocks([
