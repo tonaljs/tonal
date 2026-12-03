@@ -1,0 +1,37 @@
+{
+  "name": "@tonaljs/harmony",
+  "version": "0.0.0",
+  "description": "Chords and keys from notes: the chords that explain some notes, and chords and keys over time",
+  "keywords": [
+    "harmony",
+    "chord",
+    "key",
+    "analysis",
+    "chord recognition",
+    "music",
+    "theory"
+  ],
+  "main": "dist/index.js",
+  "module": "dist/index.mjs",
+  "files": [
+    "dist"
+  ],
+  "types": "dist/index.d.ts",
+  "sideEffects": false,
+  "dependencies": {
+    "@tonaljs/chart": "1.2.0",
+    "@tonaljs/chord": "6.8.1",
+    "@tonaljs/chord-type": "5.4.3",
+    "@tonaljs/pitch-distance": "5.1.4",
+    "@tonaljs/pitch-note": "6.2.2",
+    "@tonaljs/time": "1.0.1"
+  },
+  "author": "danigb@gmail.com",
+  "license": "MIT",
+  "publishConfig": {
+    "access": "public"
+  },
+  "scripts": {
+    "build": "tsdown"
+  }
+}
