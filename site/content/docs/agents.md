@@ -601,6 +601,35 @@ in quarter notes rounded to the nearest tick of `ppq` (480), each event's
 `track` the index of its track, and what was left out or moved in the file's
 `errors`. `@tonaljs/midi` is something else: note names and MIDI numbers.
 
+To find the chords and keys of notes over time, use `@tonaljs/harmony`
+(experimental, 0.x, not part of `tonal`): `Harmony.analyze(events, options)`
+takes events with a note name with octave or a MIDI number as `value`, and
+returns `{ chords, keys }` as spans `{ value, start, duration }` that tile the
+music from the first note's beat. Give it the bars (`meter`, `bars` from
+`Chart.unroll`, or a `chart`, like `MidiFile.chart(file)`), and leave drums
+out. One chord and key a beat (`frames: "half"` for half beats), chord types
+from a `vocabulary` (`"triads"`, `"sevenths"` by default, `"jazz"`, or type
+names), `key: "F major"` to fix the key. Roots are spelled in the key found.
+`Harmony.match(notes, { bass })` ranks the chords that explain a few notes, with
+no time; it is not `Chord.detect`, which names the exact set of notes:
+
+```js
+import * as Harmony from "@tonaljs/harmony";
+
+const file = MidiFile.read(bytes);
+const events = MidiFile.events(file, { sustain: true }).filter(
+  (e) => e.channel !== 9,
+);
+Harmony.analyze(events, { chart: MidiFile.chart(file) }).chords;
+// => [{ value: "Dm7", start: [0, 1], duration: [4, 1] }, …]
+Harmony.match(["E3", "Bb3", "D4", "A4"], { bass: "C" })[0].name; // => "C7"
+Chord.detect(["E3", "Bb3", "D4", "A4"]); // => ["BbM7b5/E"]: the set as it is
+```
+
+Its weights (`Harmony.defaultWeights`) were tuned on classical scores; a
+walking bass under rootless voicings is hard for it (each beat is decided
+again), and a melody alone names its chords badly.
+
 A rhythm pattern is an array of 0s and 1s, one per step, read as a loop.
 Build one from durations or onset positions (counted from 0), and read them
 back with the `to` functions. Don't use the deprecated `onsets`, whose numbers
