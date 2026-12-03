@@ -137,4 +137,4 @@ file.tracks[1].name = "Bass";
 file.tracks[1].events.unshift({ tick: 0, type: "programChange", channel: 1, program: 32 });
 ```
 
-A file read, through `events` and `fromEvents` and read again, gives the same notes, beat map, bars and keys: checked on 66,000 files and 277 million notes (Lakh, a quarter of LMD-full, MAESTRO, POP909, Groove, ASAP), and on 1,500 of the files written, mido and `@tonejs/midi` read the same notes as `read`.
+A file read, through `events` and `fromEvents` and read again, gives the same notes, beat map, bars and keys: checked with `read` on 66,000 files and 277 million notes (all of Lakh clean, a quarter of LMD-full, MAESTRO, POP909, Groove, ASAP). Two other readers, mido and `@tonejs/midi`, read the same notes as `read` in a sample of 2,120 of the files written (from all those collections).
