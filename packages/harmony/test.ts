@@ -163,6 +163,23 @@ describe("Harmony.analyze", () => {
     expect(values(Harmony.analyze(piano).chords)).toEqual(["Fmaj7", "Em7"]);
   });
 
+  // A known limit (see the README): each beat is decided on its own notes, so
+  // a walking bass on chord tones other than the root changes the chord. When
+  // this test starts passing, turn it into a plain test.
+  test.fails("rootless voicings over a walking bass", () => {
+    const piano = blocks([
+      [["F3", "A3", "C4", "E4"], 4],
+      [["F3", "A3", "B3", "E4"], 4],
+      [["E3", "G3", "B3", "D4"], 8],
+    ]);
+    const walk = ["D2", "F2", "A2", "C3", "G2", "B2", "D3", "F2"];
+    const bass = [...walk, "C2", "E2", "G2", "B2", "C2", "E2", "G2", "B2"].map(
+      (value, i) => ({ value, start: i, duration: 1 }),
+    );
+    const { chords } = Harmony.analyze([...piano, ...bass]);
+    expect(values(chords)).toEqual(["Dm7", "G7", "Cmaj7"]);
+  });
+
   test("a modulation, C major to G major", () => {
     const events = blocks([
       [["C3", "E4", "G4"], 4],
