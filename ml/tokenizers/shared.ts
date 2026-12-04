@@ -1,4 +1,4 @@
-import { type BeatMap, fromTempos, toSeconds } from "@tonaljs/beat-map";
+import { type BeatMap, fromTempos } from "@tonaljs/beat-map";
 import { type Fraction, type TimeValue, fraction } from "@tonaljs/time";
 
 /** 120 quarter notes a minute: the beat map when none is given */
@@ -41,11 +41,6 @@ function gcd(a: number, b: number): number {
 export function rint(x: number): number {
   const r = Math.round(x);
   return Math.abs(x % 1) === 0.5 && r % 2 !== 0 ? r - 1 : r;
-}
-
-/** The seconds of a position on a beat map (null if it isn't a position) */
-export function seconds(map: BeatMap, position: TimeValue): number | null {
-  return toSeconds(map, position);
 }
 
 /** An array of integers from a to b, both included */
