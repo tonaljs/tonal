@@ -131,7 +131,10 @@ const EMPTY = (): Harmony => ({ chords: [], keys: [] });
  * same music the same.
  *
  * The bars come from `bars` (as `Chart.unroll` gives them), a `chart`, or
- * one `meter` from 0 ("4/4"); after the last bar, bars of its meter go on. A
+ * one `meter` from 0 ("4/4"); after the last bar, bars of its meter go on.
+ * A bar's start can be any number: a float off the grid of 1/1024 (32 / 3,
+ * after a triplet) is read as the nearest fraction in thirds, fifths or
+ * sevenths of 1/1024, else rounded to 1/1024. A
  * first bar shorter than its meter, or than the bar after it, is a pickup:
  * its places are weighed as the end of a full bar of the next bar's meter.
  *
@@ -479,6 +482,22 @@ function keysOf(key: string | undefined): KeyInfo[] | null {
   return [keyInfo(tonic.chroma + (m[2] === "minor" ? 12 : 0), tonic.pc)];
 }
 
+// a bar's start: a time value; a number off the grid of 1/1024 (a float read
+// from a score, 32 / 3 after a triplet) as the nearest fraction in thirds,
+// fifths or sevenths of 1/1024, else rounded to 1/1024
+function barStart(value: unknown): Fraction | null {
+  if (typeof value !== "number") return fraction(value as TimeValue);
+  if (!Number.isFinite(value)) return null;
+  const exact = fraction(value);
+  if (exact) return exact;
+  for (const d of [3072, 5120, 7168]) {
+    const n = Math.round(value * d);
+    if (Math.abs(n / d - value) <= 1e-9 * Math.max(1, Math.abs(value)))
+      return fraction([n, d]);
+  }
+  return fraction([Math.round(value * 1024), 1024]);
+}
+
 // the bars from the options, from before 0 to past the end
 function barsOf(options: AnalyzeOptions, end: number): Bar[] | null {
   let given: { start: unknown; meter: unknown }[];
@@ -494,7 +513,7 @@ function barsOf(options: AnalyzeOptions, end: number): Bar[] | null {
   const bars: Bar[] = [];
   for (const b of given) {
     if (!b || typeof b !== "object") return null;
-    const start = fraction(b.start as TimeValue);
+    const start = barStart(b.start);
     const m = typeof b.meter === "string" ? meterOf(b.meter) : null;
     if (!start || !m || m.empty || compare(m.bar, 0) <= 0) return null;
     bars.push({ start, s: toNumber(start) as number, meter: m });

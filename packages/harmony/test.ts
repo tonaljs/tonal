@@ -249,6 +249,33 @@ describe("Harmony.analyze", () => {
     expect(Harmony.analyze(events, { chart })).toEqual(withBars);
   });
 
+  test("bars off the grid of 1/1024: the nearest fraction", () => {
+    const notes = blocks([
+      [["C3", "E4", "G4"], 4],
+      [["G2", "D4", "F4", "B4"], 4],
+    ]);
+    const bars = (start: number | [number, number]) => [
+      { start: 0, meter: "4/4" },
+      { start, meter: "4/4" },
+    ];
+    const exact = Harmony.analyze(notes, { bars: bars([32, 3]) });
+    expect(values(exact.chords)).toEqual(["C", "G7"]);
+    // a float after a triplet, as a score reader gives it
+    expect(Harmony.analyze(notes, { bars: bars(32 / 3) })).toEqual(exact);
+    // in fifths and sevenths too; anything else rounded to 1/1024
+    expect(
+      values(Harmony.analyze(notes, { bars: bars(17 / 5) }).chords),
+    ).toEqual(values(Harmony.analyze(notes, { bars: bars([17, 5]) }).chords));
+    expect(Harmony.analyze(notes, { bars: bars(Math.PI) }).chords.length).toBe(
+      2,
+    );
+    // not a number
+    expect(Harmony.analyze(notes, { bars: bars(NaN) })).toEqual({
+      chords: [],
+      keys: [],
+    });
+  });
+
   test("a fixed key", () => {
     const { keys } = Harmony.analyze(iiVI, { key: "F major" });
     expect(keys).toEqual([
