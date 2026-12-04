@@ -25,6 +25,7 @@ import {
   type Vocabulary,
   weightsOf,
 } from "./model";
+import { pcOf, respellKeys } from "./fifths";
 
 /** What `Harmony.analyze` reads: a note played in time. */
 export type AnalyzeEvent = {
@@ -137,10 +138,15 @@ const EMPTY = (): Harmony => ({ chords: [], keys: [] });
  * Consecutive frames with the same chord are one span, and so are keys.
  * Spans start at the beat of the first note and tile the music to the end
  * of the beat where the last note ends; a beat with no notes keeps the chord
- * before. Roots are spelled in the key found: in its scale (minor: natural,
- * then harmonic and melodic), an applied chord from the chord it leads to
- * (in C major, A7 and F#dim7), else with the signature's accidentals (Bb7
- * in F major, never A#7). It returns `{ chords: [], keys: [] }` when there
+ * before. The keys are spelled as a whole: a key can be spelled 12 fifths
+ * away (F# or Gb major), and the spellings minimise the accidentals of each
+ * key's signature times its duration plus 32 for each fifth a key change
+ * moves, so a short key stays near its neighbours (Gb major inside Db major,
+ * not F# major) and a long one takes the fewer accidentals; a fixed `key`
+ * keeps its spelling. Roots are spelled in the key found: in its scale
+ * (minor: natural, then harmonic and melodic), an applied chord from the
+ * chord it leads to (in C major, A7 and F#dim7), else with the signature's
+ * accidentals (Bb7 in F major, never A#7). It returns `{ chords: [], keys: [] }` when there
  * are no notes, an option isn't valid, or there would be more than 100,000
  * frames.
  *
@@ -394,6 +400,37 @@ export function analyze(
     }
   }
 
+  // the keys spelled as a whole (Db major then Gb major, not F# major), and
+  // the chords' roots in them; a fixed key keeps its spelling
+  const spelled = new Array<KeyInfo>(F);
+  if (options.key !== undefined) spelled.fill(keys[0]);
+  else {
+    const runs: { k: number; f0: number; f1: number }[] = [];
+    for (let f = 0; f < F; f++) {
+      const last = runs[runs.length - 1];
+      if (last && last.k === keyOf[f]) last.f1 = f;
+      else runs.push({ k: keyOf[f], f0: f, f1: f });
+    }
+    const tonics = respellKeys(
+      runs.map((r) => ({
+        tonic: note(keys[r.k].name).coord[0],
+        minor: keys[r.k].minor,
+        duration: frames[r.f1].e - frames[r.f0].s,
+      })),
+    );
+    const infos = new Map<string, KeyInfo>();
+    runs.forEach((r, i) => {
+      const name = pcOf(tonics[i]);
+      const id = `${r.k} ${name}`;
+      let info = infos.get(id);
+      if (!info) {
+        info = keyInfo(r.k, name);
+        infos.set(id, info);
+      }
+      spelled.fill(info, r.f0, r.f1 + 1);
+    });
+  }
+
   // spans
   const spans = (
     of: Int32Array,
@@ -416,10 +453,10 @@ export function analyze(
   return {
     chords: spans(chordOf, (f) => {
       const c = chords[chordOf[f]];
-      return `${rootIn(keys[keyOf[f]], c)}${c.symbol}`;
+      return `${rootIn(spelled[f], c)}${c.symbol}`;
     }),
     keys: spans(keyOf, (f) => {
-      const k = keys[keyOf[f]];
+      const k = spelled[f];
       return `${k.name} ${k.minor ? "minor" : "major"}`;
     }),
   };

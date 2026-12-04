@@ -94,12 +94,18 @@ Note.enharmonic("C#4"); // => "Db4"
 ```
 
 **MIDI numbers have no spelling**, so converting them to names needs a choice.
-`Note.fromMidi` uses flats, `Note.fromMidiSharps` uses sharps:
+`Note.fromMidi` uses flats, `Note.fromMidiSharps` uses sharps. When you know the
+key, `Midi.midiToNoteName(n, { key })` spells by it; for the notes of one chord,
+`Chord.spell` spells them as the chord; for notes in time (a melody, a MIDI
+file), `Harmony.spell` in `@tonaljs/harmony` uses the key and the notes around
+each note:
 
 ```js
 Note.midi("C4"); // => 60
 Note.fromMidi(61); // => "Db4"
 Note.fromMidiSharps(61); // => "C#4"
+Midi.midiToNoteName(61, { key: "A major" }); // => "C#4"
+Chord.spell([61, 65, 68, 71]); // => ["Db4", "F4", "Ab4", "Cb5"]
 ```
 
 ## Chords
@@ -609,7 +615,8 @@ music from the first note's beat. Give it the bars (`meter`, `bars` from
 `Chart.unroll`, or a `chart`, like `MidiFile.chart(file)`), and leave drums
 out. One chord and key a beat (`frames: "half"` for half beats), chord types
 from a `vocabulary` (`"triads"`, `"sevenths"` by default, `"jazz"`, or type
-names), `key: "F major"` to fix the key. Roots are spelled in the key found.
+names), `key: "F major"` to fix the key. Keys are spelled as a whole (Db major,
+not C# major) and roots in the key found.
 `Harmony.match(notes, { bass })` ranks the chords that explain a few notes, with
 no time; it is not `Chord.detect`, which names the exact set of notes:
 
@@ -624,6 +631,18 @@ Harmony.analyze(events, { chart: MidiFile.chart(file) }).chords;
 // => [{ value: "Dm7", start: [0, 1], duration: [4, 1] }, …]
 Harmony.match(["E3", "Bb3", "D4", "A4"], { bass: "C" })[0].name; // => "C7"
 Chord.detect(["E3", "Bb3", "D4", "A4"]); // => ["BbM7b5/E"]: the set as it is
+```
+
+To name the notes of a MIDI file, `Harmony.spell(events, options)` returns the
+same events with `value` spelled ("C#4"), other fields kept. It finds the keys
+with `Harmony.analyze`, unless you give `key`, `keys` (`MidiFile.keys(file)`,
+only if you trust the file's key signatures: they're often a default C major),
+or a `chart` or `chords` (their main key, and the chord tones' spelling: the
+best for jazz). It's not for a chord alone: use `Chord.spell`.
+
+```js
+Harmony.spell(events).map((e) => e.value); // => ["C4", "E4", "G#4", "A4", …]
+Harmony.spell(events, { chart }); // the chart's chords and main key
 ```
 
 Its weights (`Harmony.defaultWeights`) were tuned on classical scores; a

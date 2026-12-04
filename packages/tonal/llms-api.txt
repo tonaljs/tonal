@@ -487,6 +487,12 @@ Chord.reduced(chordName: string): string[]
   Chord.reduced("Cmaj7"); // => ["C5", "CM"]
   Chord.reduced("Cmaj9"); // => ["C5", "CM", "Cmaj7", "Csus2", "CMadd9"]
 
+Chord.spell(notes: (string | number)[]): string[]
+  Spell the notes of a chord alone, with no key and no notes around it: MIDI numbers or note names (spelled again) in, note names out, in the same order. If the notes are exactly a chord (its first reading by `Chord.detect`, in any inversion), they're spelled as that chord, at the root with fewer accidentals (Cdim7, not B#dim7), then the root whose notes have fewer accidentals (Db7 is Db F Ab Cb, three; C#7 is C# E# G# B, four), then flats. Otherwise they take the most compact spelling on the line of fifths: of every window of 12 fifths (Ab Eb Bb F C G D A E B F# C# is one), the one where the notes span the fewest fifths; ties go to fewer accidentals, then flats.
+  Chord.spell([61, 65, 68, 71]) // => ["Db4", "F4", "Ab4", "Cb5"]
+  Chord.spell([61, 65, 68, 70]) // => ["Db4", "F4", "Ab4", "Bb4"]
+  Chord.spell([66, 70, 73]) // => ["Gb4", "Bb4", "Db5"]
+
 Chord.steps(chordName: ChordNameOrTokens, tonic?: string): (_normalized: number) => string
   Get a function that returns the note of a chord by its position, 0 being the tonic (like `Chord.degrees` but 0-based). Negative steps go down. The function returns `""` if the chord isn't valid.
   [0, 1, 2, 3].map(Chord.steps("C")); // => ["C", "E", "G", "C"]
@@ -1159,6 +1165,7 @@ Types:
 type ToNoteNameOptions = {
   pitchClass?: boolean | undefined;
   sharps?: boolean | undefined;
+  key?: string | undefined;
 }
 
 ## Mode
@@ -1689,6 +1696,7 @@ Types:
 type ToNoteNameOptions = {
   pitchClass?: boolean | undefined;
   sharps?: boolean | undefined;
+  key?: string | undefined;
 }
 
 ## RhythmPattern

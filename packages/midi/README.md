@@ -69,9 +69,11 @@ Midi.midiToFreq(69, 443); // => 443
 
 ### `Midi.midiToNoteName`
 
-`midiToNoteName(midi: number, options?: { pitchClass?: boolean, sharps?: boolean }) => string`
+`midiToNoteName(midi: number, options?: { pitchClass?: boolean, sharps?: boolean, key?: string }) => string`
 
 Given a midi number, returns a note name. The altered notes will have flats unless the `sharps` option is set, and the `pitchClass` option returns the note without octave.
+
+With `key` ("A major", "F# minor", or a tonic alone, read as major), the note is spelled in the key: the notes of its scale as the scale spells them (in minor, the natural, harmonic and melodic scales), and the others in a window of 12 fifths around the tonic. In major the window goes from the flat 6th to the sharp 1st (in C major: Ab Eb Bb F C G D A E B F# C#), in minor from the flat 2nd to the sharp 4th (in A minor: Bb F C G D A E B F# C# G# D#). The windows come from how composers spell the notes outside the key in spelled scores: the raised 1st and 4th and the lowered 7th are the common spellings, and the 6th of a major key is as often raised as lowered. A key that isn't valid is ignored. To spell notes in time, where the notes around a note decide (G# going up to A in C major), see `Harmony.spell`; for a chord alone, `Chord.spell`.
 
 Examples:
 
@@ -82,7 +84,14 @@ Midi.midiToNoteName(61, { sharps: true }); // => "C#4"
 Midi.midiToNoteName(61, { pitchClass: true, sharps: true }); // => "C#"
 // it rounds to nearest note
 Midi.midiToNoteName(61.7); // => "D4"
+// in a key
+Midi.midiToNoteName(61, { key: "A major" }); // => "C#4"
+Midi.midiToNoteName(59, { key: "Gb major" }); // => "Cb4"
+[68, 70].map((n) => Midi.midiToNoteName(n, { key: "C major" })); // => ["Ab4", "Bb4"]
+[68, 70].map((n) => Midi.midiToNoteName(n, { key: "A minor" })); // => ["G#4", "Bb4"]
 ```
+
+Sources: the line of fifths is from David Temperley, _The Cognition of Basic Musical Structures_ (2001), chapter 5.
 
 ### `Midi.freqToMidi`
 

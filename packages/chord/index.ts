@@ -40,6 +40,8 @@ export type {
 } from "./substitutes";
 export { containing, substitutes, tritoneSubstitute } from "./substitutes";
 import { containing, substitutes, tritoneSubstitute } from "./substitutes";
+export { spell } from "./spell";
+import { spell } from "./spell";
 
 export { detect } from "@tonaljs/chord-detect";
 
@@ -1048,4 +1050,5 @@ export default {
   tritoneSubstitute,
   containing,
   substitutes,
+  spell,
 };

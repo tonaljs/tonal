@@ -1049,3 +1049,88 @@ describe("non-string input", () => {
     }
   });
 });
+
+describe("Chord.spell", () => {
+  const midis = (names: string[]) => {
+    // ascending from octave 4
+    const out: number[] = [];
+    for (const n of names) {
+      let m = note(n + "4").midi as number;
+      while (out.length && m <= out[out.length - 1]) m += 12;
+      out.push(m);
+    }
+    return out;
+  };
+
+  test("the examples", () => {
+    expect(Chord.spell([61, 65, 68, 71])).toEqual(["Db4", "F4", "Ab4", "Cb5"]);
+    expect(Chord.spell([66, 70, 73])).toEqual(["Gb4", "Bb4", "Db5"]);
+    expect(Chord.spell(["C", "D#", "G", "A#"])).toEqual(["C", "Eb", "G", "Bb"]);
+    expect(Chord.spell([60, 63, 66, 69])).toEqual(["C4", "Eb4", "Gb4", "Bbb4"]);
+  });
+
+  test("every chord type at every root, as the chord", () => {
+    const roots = $("C Db D Eb E F F# G Ab A Bb B");
+    // or as another chord with the same notes, which Chord.detect names
+    // first (Cm#5 as Ab/C, Cmaj7b6 as Cmaj7#5, Co7M7 as B7b9/C)
+    const asOther = (spelled: string[]) => {
+      const c = Chord.get(Chord.detect(spelled)[0] ?? "");
+      const set = (ns: string[]) => [...new Set(ns)].sort().join(" ");
+      return set(c.notes) === set(spelled);
+    };
+    const misses: string[] = [];
+    for (const t of ChordType.all()) {
+      const type = t.aliases[0] ?? t.name;
+      for (const root of roots) {
+        const notes = Chord.getChord(type, root).notes;
+        const spelled = Chord.spell(midis(notes)).map((n) => note(n).pc);
+        // as the chord, at its root or the enharmonic root (Db7 or C#7)
+        const f = note(root).coord[0];
+        const enharmonic = transpose(root, f > 0 ? "2d" : "-2d");
+        const asChord = [root, enharmonic].some(
+          (r) => Chord.getChord(type, r).notes.join(" ") === spelled.join(" "),
+        );
+        if (!asChord && !asOther(spelled))
+          misses.push(`${root}${type}: ${spelled.join(" ")}`);
+      }
+    }
+    expect(misses).toEqual([]);
+  });
+
+  test("inversions and slash chords keep the chord's spelling", () => {
+    expect(Chord.spell([65, 70, 74])).toEqual(["F4", "Bb4", "D5"]);
+    expect(Chord.spell([56, 64, 71, 76])).toEqual(["G#3", "E4", "B4", "E5"]);
+    expect(Chord.spell([54, 62, 69])).toEqual(["F#3", "D4", "A4"]);
+    expect(Chord.spell([59, 62, 65, 67])).toEqual(["B3", "D4", "F4", "G4"]);
+  });
+
+  test("not a chord: the most compact spelling on the line of fifths", () => {
+    expect(Chord.spell([60, 61, 62])).toEqual(["C4", "Db4", "D4"]);
+    expect(Chord.spell([64, 65, 66])).toEqual(["E4", "F4", "F#4"]);
+  });
+
+  test("octaves follow the letter", () => {
+    expect(Chord.spell([61, 65, 68, 71])[3]).toEqual("Cb5");
+    expect(Chord.spell([60, 64, 68])).toEqual(["C4", "E4", "G#4"]);
+    expect(Chord.spell([56, 60, 63])).toEqual(["Ab3", "C4", "Eb4"]);
+  });
+
+  test("names are spelled again, pitch classes stay pitch classes", () => {
+    expect(Chord.spell(["C#4", "E#4", "G#4", "B4"])).toEqual([
+      "Db4",
+      "F4",
+      "Ab4",
+      "Cb5",
+    ]);
+    expect(Chord.spell(["Db", "F", "G#"])).toEqual(["Db", "F", "Ab"]);
+    expect(Chord.spell([60, "E", "G4"])).toEqual(["C4", "E", "G4"]);
+  });
+
+  test("invalid notes", () => {
+    expect(Chord.spell([])).toEqual([]);
+    expect(Chord.spell(["x"])).toEqual([""]);
+    expect(Chord.spell(["C4", "x", 61])).toEqual(["C4", "", "Db4"]);
+    expect(Chord.spell([NaN, 60])).toEqual(["", "C4"]);
+    expect(Chord.spell(null as unknown as number[])).toEqual([]);
+  });
+});
