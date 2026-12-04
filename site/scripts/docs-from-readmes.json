@@ -191,5 +191,12 @@
     "folder": "integrations",
     "title": "MIDI files",
     "description": "Read MIDI files: notes as events, tempo as a beat map, bars as a chart"
+  },
+  {
+    "page": "ml/tokenizers.md",
+    "readme": "tokenizers",
+    "folder": "ml",
+    "title": "Tokenizers",
+    "description": "Tokens for symbolic music models from tonal events, and back: REMI (MidiTok's), arrival-time and compound note tokens"
   }
 ]

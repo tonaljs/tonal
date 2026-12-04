@@ -11,8 +11,9 @@
 // them into links to the site page of that package, or to the file on GitHub.
 //
 // A page can list `apps` (slugs of site/lib/apps.json): the page starts with a
-// link to try them. A page of an integration has `"folder": "integrations"`:
-// its README is in integrations/<readme>/ instead of packages/<readme>/.
+// link to try them. A page of an integration has `"folder": "integrations"`
+// (an ML package `"folder": "ml"`): its README is in <folder>/<readme>/
+// instead of packages/<readme>/.
 import { mkdirSync, readFileSync, writeFileSync } from "node:fs";
 import { dirname, join } from "node:path";
 import { fileURLToPath } from "node:url";
@@ -36,12 +37,13 @@ for (const { page, readme } of pages) {
   }
 }
 
-// `](/packages/name#hash)` and `](../name#hash)` to the package page,
-// `](./file)` to the file on GitHub. Other links are kept.
+// `](/packages/name#hash)` (or /integrations/, /ml/) and `](../name#hash)`
+// to the package page, `](./file)` to the file on GitHub. Other links are
+// kept.
 function siteLinks(line, dir) {
   return line
     .replace(
-      /\]\((?:\/packages\/|\.\.\/)([\w-]+)\/?(#[^)]*)?\)/g,
+      /\]\((?:\/(?:packages|integrations|ml)\/|\.\.\/)([\w-]+)\/?(#[^)]*)?\)/g,
       (link, name, hash = "") => {
         const url = packageUrls.get(name);
         return url ? `](${url}${hash})` : link;

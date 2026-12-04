@@ -11,5 +11,6 @@
   "import { get } from \"@tonaljs/note\"": 1900,
   "import { parse } from \"@tonaljs/ireal\"": 33500,
   "import { read, events } from \"@tonaljs/midi-file\"": 6000,
-  "import { write, fromEvents } from \"@tonaljs/midi-file\"": 19900
+  "import { write, fromEvents } from \"@tonaljs/midi-file\"": 19900,
+  "import { Remi } from \"@tonaljs/tokenizers\"": 30600
 }
