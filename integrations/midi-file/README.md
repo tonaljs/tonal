@@ -10,7 +10,7 @@ import * as BeatMap from "@tonaljs/beat-map";
 
 const file = MidiFile.read(readFileSync("song.mid")); // or the bytes of a fetch
 const notes = MidiFile.events(file);
-// => [{ value: 60, start: [0, 1], duration: [1, 1], velocity: 90, channel: 0, track: 1 }, …]
+// => [{ value: 60, start: [0, 1], duration: [1, 1], velocity: 90, channel: 0, track: 1, program: 0 }, …]
 const map = MidiFile.beatMap(file);
 BeatMap.toSeconds(map, notes[2].start); // => 6
 MidiFile.chart(file).bars.map((b) => b.meter); // => ["4/4", "4/4", "3/4"]
@@ -53,17 +53,17 @@ file.tracks[1].events[2]; // => { tick: 0, type: "noteOn", channel: 0, note: 60,
 
 ### `MidiFile.notes(file, options?)`
 
-Each note-on with its note-off, in ticks: `{ tick, ticks, note, velocity, channel, track }`, sorted by tick and note. Option: `pairing`.
+Each note-on with its note-off, in ticks: `{ tick, ticks, note, velocity, channel, track, program }`, sorted by tick and note. `program` is the instrument of the note's channel when it starts: the last program change of that channel in its track (0 before any). Option: `pairing`.
 
 ### `MidiFile.events(file, options?)`
 
-The notes as tonal events, in quarter notes from `origin`: `{ value, start, duration, velocity, channel, track }`, with the MIDI note number as `value`. Drums are channel 9. Options: `pairing`, `origin` and `sustain`.
+The notes as tonal events, in quarter notes from `origin`: `{ value, start, duration, velocity, channel, track, program }`, with the MIDI note number as `value`. Drums are channel 9. Options: `pairing`, `origin` and `sustain`.
 
 A note's duration is how long its key was down. With `{ sustain: true }`, the sustain pedal of its channel holds it, as [`Events.sustain`](/packages/events) does with the spans of `MidiFile.pedals`: a note released while the pedal is down lasts until the pedal is up or its key is played again, and keeps its key's duration as `keyDuration`. Recorded piano (a keyboard, a transcription) needs it for what sounds: in a collection of 1,276 piano performances, two thirds of the notes are held longer, by a median of half a quarter note.
 
 ```js
 const notes = MidiFile.events(file, { sustain: true });
-notes[0]; // => { value: 48, start: [0, 1], duration: [4, 1], velocity: 80, channel: 0, track: 0, keyDuration: [1, 2] }
+notes[0]; // => { value: 48, start: [0, 1], duration: [4, 1], velocity: 80, channel: 0, track: 0, program: 0, keyDuration: [1, 2] }
 ```
 
 The value is a number because a MIDI file doesn't say how a note is spelled: use `Note.fromMidi` for names, or spell them in their key. To split the notes by voice, `Map.groupBy(events, (e) => `${e.track}:${e.channel}`)`.
@@ -146,15 +146,15 @@ The rules, so you can predict the file:
 - **At one tick**: the tempo, time and key signatures first, then the notes that end, the notes that start, and the notes of length 0.
 - **Overlapping notes** of one pitch, channel and track are written as they are. MIDI can't say which note-off ends which note: `events` pairs each with the earliest note sounding, so notes that end in the order they start come back the same.
 - **Tempo**: the file plays position 0 at 0 seconds, so a beat map that plays it later is shifted; the first tempo holds from position 0; a tempo is written in microseconds a quarter note, rounded.
-- **Defaults**: velocity 100 (from 1 to 127), channel 0 (drums are 9), track 0.
-- **Never throws**: what it leaves out (a value that isn't a note, an invalid start or duration, a channel that isn't 0 to 15, a meter or a key MIDI can't write) and what it moves to a tick is said in `errors`, counted: `["2 events whose value isn't a MIDI note or a note name with octave: left out"]`.
+- **Instruments**: a note's `program` (0 to 127) writes a program change before it when its track and channel have another program (0 before any), so the events of a file read keep their instruments. A channel plays one program at a time: notes of one channel and track that start together with different programs all play the last one.
+- **Defaults**: velocity 100 (from 1 to 127), channel 0 (drums are 9), track 0; no `program`: the channel's.
+- **Never throws**: what it leaves out (a value that isn't a note, an invalid start or duration, a channel that isn't 0 to 15, a program that isn't 0 to 127, a meter or a key MIDI can't write) and what it moves to a tick is said in `errors`, counted: `["2 events whose value isn't a MIDI note or a note name with octave: left out"]`.
 
-To name the tracks or set their instruments, change the file before writing it:
+To name the tracks, change the file before writing it:
 
 ```js
 const file = MidiFile.fromEvents([...bass, ...piano]); // bass on track 1, piano on track 2
 file.tracks[1].name = "Bass";
-file.tracks[1].events.unshift({ tick: 0, type: "programChange", channel: 1, program: 32 });
 ```
 
 A file read, through `events` and `fromEvents` and read again, gives the same notes, beat map, bars and keys: checked with `read` on 66,000 files and 277 million notes (all of Lakh clean, a quarter of LMD-full, MAESTRO, POP909, Groove, ASAP). Two other readers, mido and `@tonejs/midi`, read the same notes as `read` in a sample of 2,120 of the files written (from all those collections).

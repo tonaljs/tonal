@@ -7,6 +7,8 @@ export default defineConfig({
       "packages/**/*.test.ts",
       "integrations/**/test.ts",
       "integrations/**/*.test.ts",
+      "ml/**/test.ts",
+      "ml/**/*.test.ts",
     ],
     typecheck: {
       enabled: true,

@@ -8,8 +8,8 @@ import { join, relative } from "node:path";
 import { promisify } from "node:util";
 
 const root = join(import.meta.dirname, "..");
-// the packages of tonal and its integrations
-const FOLDERS = ["packages", "integrations"].map((f) => join(root, f));
+// the packages of tonal, its integrations and its ML packages
+const FOLDERS = ["packages", "integrations", "ml"].map((f) => join(root, f));
 const attw = join(root, "node_modules", ".bin", "attw");
 
 async function checkPackage(dir) {

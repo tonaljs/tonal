@@ -1,0 +1,34 @@
+{
+  "name": "@tonaljs/tokenizers",
+  "version": "0.0.0",
+  "description": "Tokens for symbolic music models from tonal events and back: MidiTok's REMI (from its tokenizer JSON), the Anticipatory Music Transformer's arrival-time tokens and a compound note token",
+  "keywords": [
+    "tokenizer",
+    "midi",
+    "remi",
+    "miditok",
+    "machine learning",
+    "music",
+    "events"
+  ],
+  "main": "dist/index.js",
+  "module": "dist/index.mjs",
+  "files": [
+    "dist"
+  ],
+  "types": "dist/index.d.ts",
+  "sideEffects": false,
+  "dependencies": {
+    "@tonaljs/beat-map": "0.0.0",
+    "@tonaljs/chart": "1.2.0",
+    "@tonaljs/time": "1.0.1"
+  },
+  "author": "danigb@gmail.com",
+  "license": "MIT",
+  "publishConfig": {
+    "access": "public"
+  },
+  "scripts": {
+    "build": "tsdown"
+  }
+}

@@ -6,8 +6,8 @@ import { join, relative } from "node:path";
 import { pathToFileURL } from "node:url";
 import { compileFunction } from "node:vm";
 
-// the packages of tonal and its integrations
-const FOLDERS = ["packages", "integrations"].map((f) =>
+// the packages of tonal, its integrations and its ML packages
+const FOLDERS = ["packages", "integrations", "ml"].map((f) =>
   join(import.meta.dirname, "..", f),
 );
 const require = createRequire(import.meta.url);

@@ -605,7 +605,37 @@ chart without chords and its key signatures. To write one,
 gives the bytes: `value` a MIDI number or a note name with octave, positions
 in quarter notes rounded to the nearest tick of `ppq` (480), each event's
 `track` the index of its track, and what was left out or moved in the file's
-`errors`. `@tonaljs/midi` is something else: note names and MIDI numbers.
+`errors`. Each note has the `program` (instrument) of its channel in its
+track, and `fromEvents` writes a program change where it changes.
+`@tonaljs/midi` is something else: note names and MIDI numbers.
+
+To feed notes to a model of symbolic music, use `@tonaljs/tokenizers`
+(experimental, 0.x, an ML package, not part of `tonal`). `Remi` makes the
+REMI tokens of a MidiTok tokenizer (3.0 or 3.1): `Remi.fromMidiTok(text)`
+reads its `tokenizer.json` (pass the text, not parsed JSON), `Remi.encode(
+tokenizer, events, { chart, beatMap })` gives a list of token sequences (one
+for each track, channel and program, or one for every program in one stream),
+`Remi.ids` turns a sequence into ids, and `Remi.decode(tokenizer, tokens)`
+gives `{ notes, meters, tempos }` back, notes ready for `MidiFile.fromEvents`.
+An unsupported config (chords, pedals, BPE…) gives an empty tokenizer with
+`problems`. `Anticipation.encode(events, { beatMap })` gives the arrival-time
+triples of the Anticipatory Music Transformer (seconds, no velocity), and
+`CompoundNote.encode(events, { beatMap })` one row a note, `[delta, pitch,
+duration, velocity]`, for a piano (hold the notes with `{ sustain: true }`
+first):
+
+```js
+import { Remi } from "@tonaljs/tokenizers";
+
+const tokenizer = Remi.fromMidiTok(readFileSync("tokenizer.json", "utf8"));
+const file = MidiFile.read(bytes);
+const tokens = Remi.encode(tokenizer, MidiFile.events(file), {
+  chart: MidiFile.chart(file),
+  beatMap: MidiFile.beatMap(file),
+});
+const ids = tokens.map((sequence) => Remi.ids(tokenizer, sequence));
+const { notes } = Remi.decode(tokenizer, generated); // a model's tokens
+```
 
 To find the chords and keys of notes over time, use `@tonaljs/harmony`
 (experimental, 0.x, not part of `tonal`): `Harmony.analyze(events, options)`
