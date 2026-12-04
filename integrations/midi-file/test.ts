@@ -260,6 +260,7 @@ describe("@tonaljs/midi-file", () => {
           velocity: 100,
           channel: 0,
           track: 0,
+          program: 0,
           unclosed: true,
         },
       ]);
@@ -293,8 +294,24 @@ describe("@tonaljs/midi-file", () => {
   describe("notes", () => {
     test("each note-on with its note-off", () => {
       expect(MidiFile.notes(MidiFile.read(song))).toEqual([
-        { tick: 0, ticks: 480, note: 60, velocity: 90, channel: 0, track: 1 },
-        { tick: 480, ticks: 480, note: 64, velocity: 80, channel: 0, track: 1 },
+        {
+          tick: 0,
+          ticks: 480,
+          note: 60,
+          velocity: 90,
+          channel: 0,
+          track: 1,
+          program: 0,
+        },
+        {
+          tick: 480,
+          ticks: 480,
+          note: 64,
+          velocity: 80,
+          channel: 0,
+          track: 1,
+          program: 0,
+        },
         {
           tick: 3840,
           ticks: 1440,
@@ -302,6 +319,7 @@ describe("@tonaljs/midi-file", () => {
           velocity: 100,
           channel: 0,
           track: 1,
+          program: 0,
         },
       ]);
     });
@@ -348,7 +366,15 @@ describe("@tonaljs/midi-file", () => {
         ]),
       );
       expect(MidiFile.notes(file)).toEqual([
-        { tick: 0, ticks: 0, note: 60, velocity: 100, channel: 0, track: 0 },
+        {
+          tick: 0,
+          ticks: 0,
+          note: 60,
+          velocity: 100,
+          channel: 0,
+          track: 0,
+          program: 0,
+        },
         {
           tick: 0,
           ticks: 192,
@@ -356,6 +382,7 @@ describe("@tonaljs/midi-file", () => {
           velocity: 100,
           channel: 0,
           track: 0,
+          program: 0,
           unclosed: true,
         },
       ]);
@@ -387,6 +414,41 @@ describe("@tonaljs/midi-file", () => {
   });
 
   describe("events", () => {
+    test("program: its channel's, at the note-on, in its track", () => {
+      const file = MidiFile.read(
+        smf(1, 96, [
+          track([
+            [0, 0xc0, 33], // channel 0: bass
+            [0, 0x90, 40, 100],
+            [96, 0x80, 40, 0],
+            [0, 0xc0, 34], // another bass from the next note on
+            [0, 0x90, 41, 100],
+            [0, 0x99, 36, 100], // drums: channel 9
+            [96, 0x80, 41, 0],
+            [0, 0x89, 36, 0],
+          ]),
+          // another track: channel 0 is a piano until it changes
+          track([
+            [0, 0x90, 60, 100],
+            [96, 0x80, 60, 0],
+          ]),
+        ]),
+      );
+      expect(
+        MidiFile.events(file).map((e) => [
+          e.value,
+          e.track,
+          e.channel,
+          e.program,
+        ]),
+      ).toEqual([
+        [40, 0, 0, 33],
+        [60, 1, 0, 0],
+        [36, 0, 9, 0],
+        [41, 0, 0, 34],
+      ]);
+    });
+
     test("notes in quarter notes", () => {
       expect(MidiFile.events(MidiFile.read(song))).toEqual([
         {
@@ -396,6 +458,7 @@ describe("@tonaljs/midi-file", () => {
           velocity: 90,
           channel: 0,
           track: 1,
+          program: 0,
         },
         {
           value: 64,
@@ -404,6 +467,7 @@ describe("@tonaljs/midi-file", () => {
           velocity: 80,
           channel: 0,
           track: 1,
+          program: 0,
         },
         {
           value: 67,
@@ -412,6 +476,7 @@ describe("@tonaljs/midi-file", () => {
           velocity: 100,
           channel: 0,
           track: 1,
+          program: 0,
         },
       ]);
     });
@@ -992,6 +1057,7 @@ describe("@tonaljs/midi-file", () => {
           velocity: 100,
           channel: 0,
           track: 0,
+          program: 0,
         },
         {
           value: 64,
@@ -1000,8 +1066,39 @@ describe("@tonaljs/midi-file", () => {
           velocity: 80,
           channel: 2,
           track: 0,
+          program: 0,
         },
       ]);
+    });
+
+    test("programs: a program change where a channel's changes", () => {
+      const file = MidiFile.fromEvents([
+        { value: 40, start: 0, duration: 1, program: 33 },
+        { value: 41, start: 1, duration: 1, program: 33 },
+        { value: 42, start: 2, duration: 1, program: 34 },
+        { value: 60, start: 0, duration: 1, channel: 1 },
+        { value: 62, start: 1, duration: 1, channel: 1, program: 0 },
+      ]);
+      expect(
+        file.tracks[0].events
+          .filter((e) => e.type === "programChange")
+          .map((e) => [e.tick, (e as { program: number }).program]),
+      ).toEqual([
+        [0, 33],
+        [960, 34],
+      ]);
+      expect(back(file).map((e) => [e.value, e.program])).toEqual([
+        [40, 33],
+        [60, 0],
+        [41, 33],
+        [62, 0],
+        [42, 34],
+      ]);
+      expect(
+        MidiFile.fromEvents([
+          { value: 60, start: 0, duration: 1, program: 128 },
+        ]).errors,
+      ).toEqual(["1 event with a program that isn't 0 to 127: left out"]);
     });
 
     test("the notes of a file read come back the same", () => {
@@ -1021,7 +1118,7 @@ describe("@tonaljs/midi-file", () => {
         // overlapping notes of one pitch that end in the order they start
         { value: 64, start: [0, 1], duration: [2, 1] },
         { value: 64, start: [1, 1], duration: [2, 1] },
-      ].map((n) => ({ ...n, velocity: 90, channel: 0, track: 0 }));
+      ].map((n) => ({ ...n, velocity: 90, channel: 0, track: 0, program: 0 }));
       expect(back(MidiFile.fromEvents(notes))).toEqual(
         [...notes].sort(
           (a, b) =>
@@ -1165,7 +1262,15 @@ describe("@tonaljs/midi-file", () => {
         '2 keys not "<tonic> major" or "<tonic> minor" (up to 7 sharps or flats) at a valid start: left out',
       ]);
       expect(MidiFile.notes(file)).toEqual([
-        { tick: 0, ticks: 480, note: 60, velocity: 1, channel: 0, track: 0 },
+        {
+          tick: 0,
+          ticks: 480,
+          note: 60,
+          velocity: 1,
+          channel: 0,
+          track: 0,
+          program: 0,
+        },
       ]);
     });
 

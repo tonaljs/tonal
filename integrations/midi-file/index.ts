@@ -82,6 +82,8 @@ export type MidiNote = {
   velocity: number;
   channel: number;
   track: number;
+  /** The program (instrument, 0 to 127) of its channel at its note-on, in its track */
+  program: number;
   /** A note-on with no note-off, ended at the end of its track */
   unclosed?: true;
 };
@@ -95,6 +97,8 @@ export type MidiNoteEvent = {
   velocity: number;
   channel: number;
   track: number;
+  /** The program (instrument, 0 to 127) of its channel at its note-on, in its track */
+  program: number;
   /** A note-on with no note-off, ended at the end of its track */
   unclosed?: true;
   /** With `sustain`, for a note the pedal held longer: how long its key was down */
@@ -366,14 +370,16 @@ function readTrack(
  * velocity 0 is a note-off), in ticks, sorted by tick and note. A note-on
  * with no note-off ends at the end of its track, marked `unclosed`. A
  * note-off with no note sounding is left out. How a note-on of a pitch that's
- * already sounding pairs is the `pairing` option (see `Pairing`).
+ * already sounding pairs is the `pairing` option (see `Pairing`). A note's
+ * `program` is the instrument of its channel when it starts: the last
+ * program change of that channel in its track (0 before any).
  *
  * @param file - the file, from `read`
  * @param options - `pairing`, "stack" (default) or "retrigger"
  * @returns the notes, in ticks
  * @example
  * MidiFile.notes(file)[0];
- * // => { tick: 0, ticks: 480, note: 60, velocity: 90, channel: 0, track: 1 }
+ * // => { tick: 0, ticks: 480, note: 60, velocity: 90, channel: 0, track: 1, program: 0 }
  */
 export function notes(
   file: MidiFile,
@@ -384,7 +390,12 @@ export function notes(
   const result: MidiNote[] = [];
   file.tracks.forEach((track, t) => {
     // the note-ons sounding, by channel and note, earliest first
-    const sounding = new Map<number, { tick: number; velocity: number }[]>();
+    const sounding = new Map<
+      number,
+      { tick: number; velocity: number; program: number }[]
+    >();
+    // the program of each channel: its last program change in this track
+    const program = new Array<number>(16).fill(0);
     const retriggeredAt = new Map<number, number>();
     const last = Number.isFinite(track.end) ? track.end : 0;
     const close = (key: number, tick: number, unclosed = false) => {
@@ -397,11 +408,13 @@ export function notes(
         velocity: on.velocity,
         channel: key >> 7,
         track: t,
+        program: on.program,
       };
       if (unclosed) note.unclosed = true;
       result.push(note);
     };
     for (const e of track.events) {
+      if (e.type === "programChange") program[e.channel] = e.program;
       if (e.type !== "noteOn" && e.type !== "noteOff") continue;
       const key = (e.channel << 7) | e.note;
       const queue = sounding.get(key) ?? [];
@@ -411,7 +424,11 @@ export function notes(
           while (queue.length && queue[0].tick < e.tick) close(key, e.tick);
           retriggeredAt.set(key, e.tick);
         }
-        queue.push({ tick: e.tick, velocity: e.velocity });
+        queue.push({
+          tick: e.tick,
+          velocity: e.velocity,
+          program: program[e.channel],
+        });
       } else if (queue.length && queue[0].tick < e.tick) close(key, e.tick);
       // a note-off at the tick of its note-on: a note of length 0, unless a
       // retrigger at this tick already ended the note it was for
@@ -428,9 +445,10 @@ export function notes(
 
 /**
  * The notes of a MIDI file as tonal events, `{ value, start, duration,
- * velocity, channel, track }`, with the MIDI note number as `value` and
- * positions in quarter notes from the `origin` tick, sorted by start. Drums
- * are the notes of channel 9. To group them by voice, use `Map.groupBy` on
+ * velocity, channel, track, program }`, with the MIDI note number as `value`
+ * and positions in quarter notes from the `origin` tick, sorted by start.
+ * Drums are the notes of channel 9. `program` is the instrument of the
+ * note's channel when it starts (see `notes`). To group them by voice, use `Map.groupBy` on
  * `track` and `channel`; for note names, `Note.fromMidi` (or spell them in
  * their key). It returns `[]` for a file that counts time in frames.
  *
@@ -447,7 +465,7 @@ export function notes(
  * @returns the events
  * @example
  * MidiFile.events(file)[0];
- * // => { value: 60, start: [0, 1], duration: [1, 1], velocity: 90, channel: 0, track: 1 }
+ * // => { value: 60, start: [0, 1], duration: [1, 1], velocity: 90, channel: 0, track: 1, program: 0 }
  */
 export function events(
   file: MidiFile,
@@ -466,6 +484,7 @@ export function events(
       velocity: n.velocity,
       channel: n.channel,
       track: n.track,
+      program: n.program,
     };
     if (n.unclosed) e.unclosed = true;
     if (until && until[i] > n.tick + n.ticks) {
@@ -842,6 +861,12 @@ export type WriteNote = {
   channel?: number;
   /** The index of the file's track it's written to. Default 0. */
   track?: number;
+  /**
+   * The program (instrument, 0 to 127) of its channel: a program change is
+   * written before the note when its track and channel have another one (0
+   * before any). Default: the one its channel has.
+   */
+  program?: number;
 };
 
 /** A key signature to write: its key ("Eb major", "C minor") from `start`. */
@@ -1057,7 +1082,7 @@ function writeEvent(out: Bytes, e: MidiEvent): void {
 /**
  * A MIDI file from tonal events: the shape `read` returns, ready for
  * `write`. Each event is a note, `{ value, start, duration, velocity?,
- * channel?, track? }`, with a MIDI number or a note name with octave as
+ * channel?, track?, program? }`, with a MIDI number or a note name with octave as
  * `value` and positions in quarter notes from the start (as `events` gives
  * them back). With the options, it also writes the tempo (`beatMap`), the
  * time signatures of a chart's played bars (`chart`) and key signatures
@@ -1081,13 +1106,19 @@ function writeEvent(out: Bytes, e: MidiEvent): void {
  *   plays it later is shifted; the first tempo holds from position 0; a tempo
  *   is written in microseconds a quarter note, rounded.
  * - Velocity from 1 to 127, default 100; channel default 0 (drums are 9).
+ * - Instruments: a note's `program` writes a program change before it when
+ *   its track and channel have another program (0 before any), so the
+ *   events of a file read keep their instruments. A channel plays one
+ *   program at a time: notes of one channel and track that start together
+ *   with different programs all play the last one. Without `program`, a
+ *   note plays its channel's.
  * - It never throws. What it leaves out (a value that isn't a note, an
- *   invalid start or duration, a channel that isn't 0 to 15, a meter or a key
- *   MIDI can't write) and what it moves to a tick is said in `errors`.
+ *   invalid start or duration, a channel that isn't 0 to 15, a program that
+ *   isn't 0 to 127, a meter or a key MIDI can't write) and what it moves to
+ *   a tick is said in `errors`.
  *
- * To name the tracks, or set their instruments, change the file before
- * writing it: `file.tracks[1].name = "Bass"`, or put a `programChange` first
- * in a track's events.
+ * To name the tracks, change the file before writing it:
+ * `file.tracks[1].name = "Bass"`.
  *
  * @param events - the notes
  * @param options - `ppq`, `beatMap`, `chart`, `keys` and `format`
@@ -1130,6 +1161,8 @@ export function fromEvents(
   };
 
   const notes: Omit<MidiNote, "unclosed">[] = [];
+  // the program each note asks for (-1: keep its channel's)
+  const programs: number[] = [];
   for (const e of Array.isArray(events) ? events : []) {
     const value = e && typeof e === "object" ? e.value : null;
     const note =
@@ -1170,7 +1203,26 @@ export function fromEvents(
       typeof e.velocity === "number" && Number.isFinite(e.velocity)
         ? clamp(e.velocity, 1, 127)
         : 100;
-    notes.push({ tick, ticks: end - tick, note, velocity, channel, track });
+    const program =
+      e.program === undefined
+        ? -1
+        : Number.isInteger(e.program) && e.program >= 0 && e.program <= 127
+          ? e.program
+          : NaN;
+    if (Number.isNaN(program)) {
+      leaveOut("with a program that isn't 0 to 127");
+      continue;
+    }
+    notes.push({
+      tick,
+      ticks: end - tick,
+      note,
+      velocity,
+      channel,
+      track,
+      program: Math.max(program, 0),
+    });
+    programs.push(program);
   }
   for (const [reason, n] of leftOut)
     errors.push(`${count(n, "event")} ${reason}: left out`);
@@ -1281,6 +1333,26 @@ export function fromEvents(
       e,
     }),
   );
+  // a program change where a note's channel changes program, in each track
+  // (a channel plays one program at a time: notes of a channel that start
+  // together with different programs all get the last one)
+  const current = new Map<number, number>();
+  notes
+    .map((n, i) => ({ n, program: programs[i] }))
+    .filter((x) => x.program >= 0)
+    .sort((x, y) => x.n.tick - y.n.tick)
+    .forEach(({ n, program }) => {
+      const key = trackOf(n) * 16 + n.channel;
+      if ((current.get(key) ?? 0) === program) return;
+      current.set(key, program);
+      lists[trackOf(n)].push({
+        tick: n.tick,
+        rank: 4,
+        a: -1,
+        b: 0,
+        e: { tick: n.tick, type: "programChange", channel: n.channel, program },
+      });
+    });
   for (const n of notes) {
     const { tick, ticks, note, velocity, channel } = n;
     const end = tick + ticks;
