@@ -29,6 +29,18 @@ const rootless = ["E3", "Bb3", "D4", "A4"];
 Harmony.match(rootless, { bass: "C", limit: 2 }).map((c) => c.name); // => ["C7", "Am"]
 ```
 
+And spell MIDI notes by the music around them, with the keys it finds (or a key, a chart, chords):
+
+```js
+const line = [60, 62, 64, 66, 67, 68, 69].map((value, i) => ({
+  value,
+  start: i,
+  duration: 1,
+}));
+Harmony.spell(line).map((n) => n.value); // => ["C4", "D4", "E4", "F#4", "G4", "G#4", "A4"]
+Harmony.spell(line, { key: "Eb major" }).map((n) => n.value); // => ["C4", "D4", "E4", "F#4", "G4", "Ab4", "A4"]
+```
+
 It reads notes, not audio, and it doesn't play anything: tonal computes.
 
 ## Usage
@@ -42,7 +54,7 @@ npm i @tonaljs/harmony
 ```js
 import * as Harmony from "@tonaljs/harmony";
 // or only the functions you use
-import { analyze, match } from "@tonaljs/harmony";
+import { analyze, match, spell } from "@tonaljs/harmony";
 ```
 
 A MIDI file, with `@tonaljs/midi-file`: its notes held by the sustain pedal, without the drums (channel 10), and its bars:
@@ -105,7 +117,7 @@ The model works on pitch classes; the names come from the key found:
 - a root in the key's scale is spelled as in the scale (minor: the natural minor, then the raised 7th and 6th);
 - an applied chord is spelled from the chord it leads to: in C major, A7 (to Dm) and F#dim7 (to G);
 - anything else with the key signature's accidentals: Bb7 in F major, A#7 in E major; with no accidentals (C major) C#, Eb, F#, Ab and Bb;
-- keys as `Key.detect` spells their tonics (Db major, C# minor), or as written in the `key` option.
+- keys spelled as a whole: a key can be spelled 12 fifths away (F# or Gb major), and the spellings minimise the accidentals of each key's signature times its duration, plus 32 for each fifth a key change moves. A short key stays near its neighbours (Gb major inside Db major, not F# major), a long one takes the fewer accidentals (Db major, not C# major; a tie of six goes to Gb). A `key` option keeps its spelling.
 
 `match` has no key: it spells a root as one of its notes with that pitch class is written, else with the fewer accidentals (Db, Eb, F#, Ab, Bb).
 
@@ -145,6 +157,50 @@ Equal scores go to the root nearer C going up, then to the vocabulary's order. I
 Harmony.match(["C2", "E3", "Bb3", "D4", "A4"])[0].name; // => "C7"
 Harmony.match(["G2", "C4", "E4", "G4"], { slash: true })[0].name; // => "C/G"
 ```
+
+### `Harmony.spell(events, options?)`
+
+Spell notes in time: MIDI numbers (or note names, spelled again) to the note names the music asks for, so 61 is C#4 in A major, Db4 in Ab major, and C#4 in C major when it goes up to D. The same events come back, in their order, with `value` spelled (a pitch class without octave stays without) and every other field kept; an event whose value isn't a note is returned as it is.
+
+- `events`: `{ value, start, duration }`, positions in quarter notes; a `duration` of 0 is a grace note, spelled but left out of the key search.
+- `key`: one key for every note (`"Eb major"`, `"C# minor"`, or a tonic alone).
+- `keys`: keys over time, each `{ value, start }` from its start on, as `MidiFile.keys(file)` gives them. A MIDI file's key signatures are often wrong (a default C major): pass them only when you trust them.
+- `chart`: its chords (rule 1 below) and its main key, the most common of `Progression.keys` over them by duration (a tune's ii–Vs don't change how it's written).
+- `chords`: chord symbols over time, `{ value, start, duration }`, if there's no chart: the same as a chart's.
+- `meter`, `bars`: for `analyze`, when it finds the keys.
+
+The keys come from `key`, else `keys`, else the chart's or the chords' main key, else `analyze` (with its keys spelled as a whole, above). Then each note, in the key at its start, by the first rule that applies:
+
+1. **Chords**: a note outside the key's scale that is a tone of the chord at its start takes the chord's spelling (E7's G# in C major).
+2. **A rising chromatic note**: a note outside the key's scale whose next note in its line (the nearest pitch within a whole tone, at the next onsets up to 2 quarters after it ends) is a semitone higher is its leading tone, a diatonic semitone below it (G# to A in C major, not Ab).
+3. **The key's window**, as `Midi.midiToNoteName` with `key`: the notes of the key's scale as the scale spells them, the others from the flat 6th to the sharp 1st in major, from the flat 2nd to the sharp 4th in minor. So a chromatic scale in C major is C C# D D# E F F# G G# A A# B going up, and C B Bb A Ab G F# F E Eb D C# going down.
+
+The same rule for falling notes (Ab to G) is left out: on spelled scores it makes things worse, since composers write F#–F in a V/V as often as Gb–F. A chord alone, with no time, is another task: `Chord.spell`.
+
+```js
+const chart = Chart.parse("| Cmaj7 | E7 | Am7 | Dm7 G7 | Cmaj7 |");
+const melody = [64, 67, 71, 68, 69, 72, 74, 71, 72].map((value, i) => ({
+  value,
+  start: 2 * i,
+  duration: 2,
+}));
+Harmony.spell(melody, { chart })
+  .map((n) => n.value)
+  .join(" "); // => "E4 G4 B4 G#4 A4 C5 D5 B4 C5"
+```
+
+How well it works, on the notes of spelled scores (the half not used to choose the rules), with Meredith's ps13 algorithm for comparison:
+
+| Corpus                                                                  | Options                  | Notes right | ps13  |
+| ----------------------------------------------------------------------- | ------------------------ | ----------- | ----- |
+| Piano scores, Bach to Scriabin (116 scores)                             | none                     | 91.0%       | 82.4% |
+| The same scores played by pianists (367 performances, as MIDI)          | none                     | 90.0%       | 77.3% |
+| Mozart sonatas, Beethoven quartets, Chopin mazurkas, Dvořák (96 pieces) | none                     | 98.4%       | 94.0% |
+| Lead-sheet melodies: jazz standards, pop, folk (251 tunes)              | none                     | 99.0%       | 97.6% |
+| Jazz walking bass lines transcribed from records (24 tunes)             | none                     | 94.1%       | 96.5% |
+| The same bass lines                                                     | the tunes' chord symbols | 97.0%       |       |
+
+With the scores' own key signatures as `keys`, the piano scores reach 95.4%. A whole piano piece takes 10 to 50 ms, nearly all of it `analyze`; with `key`, under a millisecond.
 
 ### `Harmony.vocabularies`
 
@@ -199,6 +255,8 @@ Limits:
 
 ## Sources
 
+- David Temperley, _The Cognition of Basic Musical Structures_ (2001), chapter 5: spelling on the line of fifths, by notes close together, chromatic notes that move by step, and the harmony. `spell`'s windows and weights were measured on spelled scores.
+- David Meredith, "The ps13 pitch spelling algorithm", _Journal of New Music Research_ 35/2 (2006): the comparison.
 - David Temperley, _Music and Probability_ (2007): the key profiles, counted from the excerpts of Kostka and Payne's _Tonal Harmony_, and the idea of scoring keys and structures by their probability.
 - The tensions of each chord: `Chord.tensions`.
 - Andrew J. Viterbi, "Error bounds for convolutional codes and an asymptotically optimum decoding algorithm" (1967): the best path through the frames.

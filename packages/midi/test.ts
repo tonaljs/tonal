@@ -56,6 +56,76 @@ describe("midi", () => {
     expect(Midi.midiToNoteName(Infinity)).toEqual("");
   });
 
+  describe("midiToNoteName with a key", () => {
+    const spell = (key: string) => (n: number) =>
+      Midi.midiToNoteName(n, { key, pitchClass: true });
+    // a note name from its position on the line of fifths (C 0, G 1, F -1)
+    const pcName = (f: number) => {
+      const alt = Math.floor((f + 1) / 7);
+      return (
+        "FCGDAEB"[(((f + 1) % 7) + 7) % 7] +
+        (alt < 0 ? "b".repeat(-alt) : "#".repeat(alt))
+      );
+    };
+
+    test("every note of the key's scale as the scale spells it", () => {
+      // the tonics of the 15 major and 15 minor key signatures
+      for (let t = -7; t <= 7; t++) {
+        // major: the 4th to the 7th, around the tonic
+        for (let d = -1; d <= 5; d++) {
+          const n = pcName(t + d);
+          expect(spell(`${pcName(t)} major`)(Midi.toMidi(`${n}4`)!)).toEqual(n);
+        }
+        // minor (from A minor, 3 fifths up): natural, harmonic and melodic
+        const m = t + 3;
+        for (const d of [-4, -3, -2, -1, 0, 1, 2, 3, 5]) {
+          const n = pcName(m + d);
+          expect(spell(`${pcName(m)} minor`)(Midi.toMidi(`${n}4`)!)).toEqual(n);
+        }
+      }
+    });
+
+    test("notes outside the key: the window around the tonic", () => {
+      const chromatic = [60, 61, 62, 63, 64, 65, 66, 67, 68, 69, 70, 71];
+      // major: from the flat 6th to the sharp 1st
+      expect(chromatic.map(spell("C major")).join(" ")).toEqual(
+        "C C# D Eb E F F# G Ab A Bb B",
+      );
+      // minor: from the flat 2nd to the sharp 4th
+      expect(chromatic.map(spell("A minor")).join(" ")).toEqual(
+        "C C# D D# E F F# G G# A Bb B",
+      );
+      expect(chromatic.map(spell("Eb major")).join(" ")).toEqual(
+        "C Db D Eb E F Gb G Ab A Bb Cb",
+      );
+      expect(chromatic.map(spell("F# major")).join(" ")).toEqual(
+        "B# C# D D# E E# F# F## G# A A# B",
+      );
+    });
+
+    test("octaves follow the letter", () => {
+      expect(Midi.midiToNoteName(59, { key: "Gb major" })).toEqual("Cb4");
+      expect(Midi.midiToNoteName(60, { key: "C# major" })).toEqual("B#3");
+      expect(Midi.midiToNoteName(61, { key: "A major" })).toEqual("C#4");
+      expect(Midi.midiToNoteName(-1, { key: "Gb major" })).toEqual("Cb-1");
+    });
+
+    test("key names", () => {
+      expect(Midi.midiToNoteName(61, { key: "A" })).toEqual("C#4");
+      expect(Midi.midiToNoteName(61, { key: "eb" })).toEqual("Db4");
+      expect(Midi.midiToNoteName(63, { key: "  c#  Minor " })).toEqual("D#4");
+      // a key that isn't valid is ignored
+      expect(Midi.midiToNoteName(61, { key: "A dorian" })).toEqual("Db4");
+      expect(Midi.midiToNoteName(61, { key: "A4 major" })).toEqual("Db4");
+      expect(Midi.midiToNoteName(61, { key: "" })).toEqual("Db4");
+      // key wins over sharps
+      expect(Midi.midiToNoteName(61, { key: "Ab", sharps: true })).toEqual(
+        "Db4",
+      );
+      expect(Midi.midiToNoteName(NaN, { key: "C" })).toEqual("");
+    });
+  });
+
   test("midiToNoteName with negative numbers", () => {
     expect(Midi.midiToNoteName(-1)).toEqual("B-2");
     expect(Midi.midiToNoteName(-1, { sharps: true })).toEqual("B-2");

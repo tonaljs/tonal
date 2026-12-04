@@ -1,11 +1,12 @@
-import type { Chart } from "@tonaljs/chart";
+import { type Chart, parse as parseChart } from "@tonaljs/chart";
 import { describe, expect, test } from "vitest";
+import { respellKeys } from "./fifths";
 import * as Harmony from "./index";
 
 type Ev = { value: string | number; start: number; duration: number };
 
 // block chords: each chord's notes, `beats` quarters long, one after another
-const blocks = (chords: [string[], number][]): Ev[] => {
+const blocks = (chords: [(string | number)[], number][]): Ev[] => {
   const out: Ev[] = [];
   let start = 0;
   for (const [notes, beats] of chords) {
@@ -386,6 +387,191 @@ describe("Harmony.analyze", () => {
     const ms = performance.now() - t0;
     expect(chords).toHaveLength(300);
     expect(ms).toBeLessThan(500);
+  });
+});
+
+describe("keys spelled as a whole", () => {
+  const key = (name: string, duration: number) => ({
+    tonic: { Db: -5, Gb: -6, "F#": 6, B: 5, C: 0, "C#": 7 }[
+      name.split(" ")[0]
+    ]!,
+    minor: name.endsWith("minor"),
+    duration,
+  });
+  test("a short key stays near the keys around it", () => {
+    // Db major with a short tonicization of F# (Gb) major
+    expect(
+      respellKeys([
+        key("Db major", 64),
+        key("F# major", 8),
+        key("Db major", 32),
+      ]),
+    ).toEqual([-5, -6, -5]);
+    // a long key takes the fewer accidentals: C# major is Db
+    expect(respellKeys([key("C# major", 64)])).toEqual([-5]);
+    // a tie (six sharps or six flats) goes to flats
+    expect(respellKeys([key("F# major", 64)])).toEqual([-6]);
+    expect(respellKeys([])).toEqual([]);
+  });
+
+  test("Harmony.analyze: a piece in flats keeps its flats", () => {
+    const db = [49, 61, 65, 68];
+    const gb = [54, 61, 66, 70];
+    const ab7 = [56, 60, 63, 66];
+    const db7 = [49, 59, 65, 68];
+    const cb = [47, 63, 66, 71];
+    const piece = blocks(
+      [db, gb, ab7, db, db, gb, ab7, db, db7, gb, cb, db7, gb, ab7, db].map(
+        (c) => [c, 4] as [number[], number],
+      ),
+    );
+    const { keys, chords } = Harmony.analyze(piece);
+    expect(values(keys)).toEqual(["Gb major"]);
+    expect(values(chords).join(" ")).toEqual(
+      "Db Gb Ab7 Db Gb Ab7 Db Db7 Gb Cb Db7 Gb Ab7 Db",
+    );
+  });
+});
+
+describe("Harmony.spell", () => {
+  // a line: each note a quarter `step` long, one after another
+  const line = (midis: number[], step = 1) =>
+    midis.map((value, i) => ({ value, start: i * step, duration: step }));
+  const spelled = (events: { value: unknown }[]) =>
+    events.map((e) => e.value).join(" ");
+
+  test("the examples", () => {
+    const notes = line([60, 62, 64, 66, 67, 68, 69]);
+    expect(spelled(Harmony.spell(notes))).toEqual("C4 D4 E4 F#4 G4 G#4 A4");
+    expect(spelled(Harmony.spell(notes, { key: "Eb major" }))).toEqual(
+      "C4 D4 E4 F#4 G4 Ab4 A4",
+    );
+  });
+
+  test("a chromatic scale: raised going up, the key's window going down", () => {
+    const up = line([60, 61, 62, 63, 64, 65, 66, 67, 68, 69, 70, 71, 72], 0.5);
+    expect(spelled(Harmony.spell(up, { key: "C major" }))).toEqual(
+      "C4 C#4 D4 D#4 E4 F4 F#4 G4 G#4 A4 A#4 B4 C5",
+    );
+    const down = line(
+      [72, 71, 70, 69, 68, 67, 66, 65, 64, 63, 62, 61, 60],
+      0.5,
+    );
+    expect(spelled(Harmony.spell(down, { key: "C major" }))).toEqual(
+      "C5 B4 Bb4 A4 Ab4 G4 F#4 F4 E4 Eb4 D4 C#4 C4",
+    );
+  });
+
+  test("the next note of the line: within a whole tone, up to 2 quarters after", () => {
+    // G# to A an octave away isn't its line: the window (Ab)
+    expect(spelled(Harmony.spell(line([68, 81]), { key: "C major" }))).toEqual(
+      "Ab4 A5",
+    );
+    // a rest of more than 2 quarters breaks the line
+    const far = [
+      { value: 68, start: 0, duration: 1 },
+      { value: 69, start: 4, duration: 1 },
+    ];
+    expect(spelled(Harmony.spell(far, { key: "C major" }))).toEqual("Ab4 A4");
+    // in a chord, the nearest pitch of the next onset
+    const voices = [
+      { value: 55, start: 0, duration: 1 },
+      { value: 68, start: 0, duration: 1 },
+      { value: 53, start: 1, duration: 1 },
+      { value: 69, start: 1, duration: 1 },
+    ];
+    expect(spelled(Harmony.spell(voices, { key: "C major" }))).toEqual(
+      "G3 G#4 F3 A4",
+    );
+  });
+
+  test("chords: a note outside the key takes the chord's spelling", () => {
+    // E7 in C major: G#, though it doesn't go up to A
+    const notes = line([64, 68, 71, 74, 72], 1);
+    const chords = [
+      { value: "E7", start: 0, duration: 4 },
+      { value: "C", start: 4, duration: 4 },
+    ];
+    expect(spelled(Harmony.spell(notes, { key: "C major" }))).toEqual(
+      "E4 Ab4 B4 D5 C5",
+    );
+    expect(spelled(Harmony.spell(notes, { key: "C major", chords }))).toEqual(
+      "E4 G#4 B4 D5 C5",
+    );
+    // a chart: its chords, and its main key
+    const chart = parseChart("| Cmaj7 | E7 | Am7 | Dm7 G7 | Cmaj7 |");
+    const melody = line([64, 67, 71, 68, 69, 72, 74, 71, 72], 2);
+    expect(spelled(Harmony.spell(melody, { chart }))).toEqual(
+      "E4 G4 B4 G#4 A4 C5 D5 B4 C5",
+    );
+  });
+
+  test("keys over time: each from its start, the first before it", () => {
+    const notes = line([61, 61, 61]);
+    const keys = [
+      { value: "A major", start: 1 },
+      { value: "Ab major", start: 2 },
+    ];
+    expect(spelled(Harmony.spell(notes, { keys }))).toEqual("C#4 C#4 Db4");
+    // a key that isn't valid is left out
+    expect(
+      spelled(
+        Harmony.spell(notes, { keys: [{ value: "X", start: 0 }, ...keys] }),
+      ),
+    ).toEqual("C#4 C#4 Db4");
+    // `key` wins
+    expect(spelled(Harmony.spell(notes, { key: "Ab", keys }))).toEqual(
+      "Db4 Db4 Db4",
+    );
+  });
+
+  test("events: other fields kept, order kept, names spelled again", () => {
+    const events = [
+      { value: "C#4", start: 1, duration: 1, velocity: 90 },
+      { value: 60, start: 0, duration: 1, velocity: 80 },
+      { value: "N.C.", start: 0, duration: 4 },
+      { value: "G#", start: 2, duration: 1 },
+      { value: 63.4, start: 3, duration: 0 },
+    ];
+    expect(Harmony.spell(events, { key: "Ab major" })).toEqual([
+      { value: "Db4", start: 1, duration: 1, velocity: 90 },
+      { value: "C4", start: 0, duration: 1, velocity: 80 },
+      { value: "N.C.", start: 0, duration: 4 },
+      { value: "Ab", start: 2, duration: 1 },
+      { value: "Eb4", start: 3, duration: 0 },
+    ]);
+  });
+
+  test("fractions and grace notes", () => {
+    const events = [
+      { value: 68, start: [0, 1], duration: [0, 1] },
+      { value: 69, start: [1, 3], duration: [2, 3] },
+    ];
+    expect(spelled(Harmony.spell(events, { key: "C major" }))).toEqual(
+      "G#4 A4",
+    );
+  });
+
+  test("the same input gives the same output", () => {
+    const notes = line([60, 63, 66, 68, 70, 61, 65, 72]);
+    expect(Harmony.spell(notes)).toEqual(Harmony.spell(notes));
+  });
+
+  test("nothing to spell, or options that aren't valid", () => {
+    expect(Harmony.spell([])).toEqual([]);
+    expect(Harmony.spell(null as unknown as [])).toEqual([]);
+    const notes = line([61]);
+    expect(
+      spelled(Harmony.spell(notes, null as unknown as Harmony.SpellOptions)),
+    ).toEqual(spelled(Harmony.spell(notes)));
+    expect(spelled(Harmony.spell(notes, { key: "nope" }))).toEqual(
+      spelled(Harmony.spell(notes)),
+    );
+    // bars off the grid: Harmony.analyze with one 4/4
+    const bars = [{ start: 32 / 3, meter: "4/4" }];
+    expect(spelled(Harmony.spell(notes, { bars }))).toEqual(
+      spelled(Harmony.spell(notes)),
+    );
   });
 });
 

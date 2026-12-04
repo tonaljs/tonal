@@ -329,14 +329,9 @@ export function keyInfo(index: number, tonicName?: string): KeyInfo {
     if (within(triad(4)) || within(triad(3))) targets.add(r);
   }
   // the scale's spelling, then the signature's direction
-  const relative = minor ? (tonic + 3) % 12 : tonic;
-  const major = MAJOR_TONICS[relative];
+  const signature = note(name).coord[0] - (minor ? 3 : 0);
   const spelling = (
-    major === "C"
-      ? NEUTRAL
-      : major.includes("b") || major === "F"
-        ? FLATS
-        : SHARPS
+    signature === 0 ? NEUTRAL : signature < 0 ? FLATS : SHARPS
   ).slice();
   const steps = minor ? [...NATURAL, ...RAISED] : MAJOR;
   const done = new Set<number>();

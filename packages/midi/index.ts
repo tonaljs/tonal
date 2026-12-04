@@ -81,32 +81,89 @@ export function freqToMidi(freq: number): number {
 }
 
 export interface ToNoteNameOptions {
+  /** Drop the octave: "Db" instead of "Db4" */
   pitchClass?: boolean;
+  /** Altered notes with sharps instead of flats (ignored with `key`) */
   sharps?: boolean;
+  /**
+   * Spell in a key: "A major", "F# minor", or a tonic alone ("Eb", read as
+   * major). A key that isn't valid is ignored.
+   */
+  key?: string;
 }
 
 const SHARPS = "C C# D D# E F F# G G# A A# B".split(" ");
 const FLATS = "C Db D Eb E F Gb G Ab A Bb B".split(" ");
+const LETTERS = "FCGDAEB";
+const SEMITONES: Record<string, number> = {
+  C: 0,
+  D: 2,
+  E: 4,
+  F: 5,
+  G: 7,
+  A: 9,
+  B: 11,
+};
+
+// the lowest fifth of a key's window, from its tonic, or null if not valid
+function windowOf(key: string): number | null {
+  const m = /^\s*(\S+?)(?:\s+(major|minor))?\s*$/i.exec(key);
+  if (!m) return null;
+  const tonic = props(m[1]);
+  if (tonic.empty || tonic.oct !== undefined) return null;
+  const minor = m[2] !== undefined && m[2].toLowerCase() === "minor";
+  // major: from the flat 6th to the sharp 1st; minor: the flat 2nd to the sharp 4th
+  return tonic.coord[0] + (minor ? -5 : -4);
+}
+
 /**
  * Get the note name of a midi number. Altered notes use flats unless
  * `sharps: true`, and `pitchClass: true` drops the octave. Decimals are
  * rounded to the nearest note, and NaN or infinite numbers give "".
  *
+ * With `key`, the note is spelled in the key: every note of its scale as the
+ * scale spells it (in minor, the natural, harmonic and melodic scales), and
+ * the others in a window of 12 fifths around the tonic. In major, from the
+ * flat 6th to the sharp 1st (in C major: Ab Eb Bb F C G D A E B F# C#); in
+ * minor, from the flat 2nd to the sharp 4th (in A minor: Bb F C G D A E B F#
+ * C# G# D#). The windows come from how composers spell the notes outside the
+ * key in spelled scores (raised 1st and 4th, lowered 7th; the 6th of a major
+ * key as often raised as lowered). For notes in time, where the notes
+ * around a note decide (G# going to A in C major), see `Harmony.spell`.
+ *
+ * Sources: the line of fifths is from David Temperley, *The Cognition of
+ * Basic Musical Structures* (2001), chapter 5.
+ *
  * @function
  * @param {number} midi - the midi note number
- * @param {Object} options - `{ sharps: false, pitchClass: false }` by default
+ * @param {Object} options - `{ sharps: false, pitchClass: false }` by default, or a `key`
  * @return {string} the note name
  * @example
  * Midi.midiToNoteName(61) // => "Db4"
  * Midi.midiToNoteName(61, { pitchClass: true }) // => "Db"
  * Midi.midiToNoteName(61, { sharps: true }) // => "C#4"
  * Midi.midiToNoteName(61.7) // => "D4"
+ * Midi.midiToNoteName(61, { key: "A major" }) // => "C#4"
+ * Midi.midiToNoteName(59, { key: "Gb major" }) // => "Cb4"
+ * [68, 70].map((n) => Midi.midiToNoteName(n, { key: "C major" })) // => ["Ab4", "Bb4"]
+ * [68, 70].map((n) => Midi.midiToNoteName(n, { key: "A minor" })) // => ["G#4", "Bb4"]
  */
 export function midiToNoteName(midi: number, options: ToNoteNameOptions = {}) {
   if (isNaN(midi) || midi === -Infinity || midi === Infinity) return "";
   midi = Math.round(midi);
+  const chroma = ((midi % 12) + 12) % 12;
+  const lo = typeof options.key === "string" ? windowOf(options.key) : null;
+  if (lo !== null) {
+    // the position of the pitch class on the line of fifths, in the window
+    const fifths = lo + ((((((7 * chroma) % 12) - lo) % 12) + 12) % 12);
+    const letter = LETTERS[(((fifths + 1) % 7) + 7) % 7];
+    const alt = Math.floor((fifths + 1) / 7);
+    const pc = letter + (alt < 0 ? "b".repeat(-alt) : "#".repeat(alt));
+    if (options.pitchClass) return pc;
+    return pc + ((midi - SEMITONES[letter] - alt) / 12 - 1);
+  }
   const pcs = options.sharps === true ? SHARPS : FLATS;
-  const pc = pcs[((midi % 12) + 12) % 12];
+  const pc = pcs[chroma];
   if (options.pitchClass) {
     return pc;
   }
