@@ -108,7 +108,7 @@ Frames with the same chord in a row are one span, and so are keys. Spans start a
 
 ### Bars
 
-From `bars` (`{ start, meter }`, what `Chart.unroll` gives), a `chart` (its bars played once) or one `meter` from 0 (default "4/4"). After the last bar, bars of its meter go on. A first bar shorter than its meter, or than the bar after it, is a pickup: its beats are weighed as the end of a full bar of the next bar's meter.
+From `bars` (`{ start, meter }`, what `Chart.unroll` gives), a `chart` (its bars played once) or one `meter` from 0 (default "4/4"). After the last bar, bars of its meter go on. A bar's start can be a fraction or any number: a float that isn't a multiple of 1/1024, as a score reader gives after a triplet (`32 / 3`), is read as the nearest fraction in thirds, fifths or sevenths of 1/1024 (`[32, 3]`), else rounded to 1/1024. A first bar shorter than its meter, or than the bar after it, is a pickup: its beats are weighed as the end of a full bar of the next bar's meter.
 
 ### Spelling
 

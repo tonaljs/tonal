@@ -310,7 +310,7 @@ function keysOf(
       ? { chart: o.chart }
       : { meter: o.meter, bars: o.bars };
   let found = analyze(events, placed).keys;
-  // options that aren't valid (bars off the grid): one 4/4 from 0
+  // options that aren't valid: one 4/4 from 0
   if (!found.length) found = analyze(events).keys;
   // Harmony.analyze spells its keys as a whole
   return found.map((k, i) => ({
