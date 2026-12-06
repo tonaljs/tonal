@@ -1,6 +1,7 @@
 import { detect } from "@tonaljs/chord-detect";
 import {
   ChordType,
+  ChordTypeName,
   all as chordTypes,
   get as getChordType,
 } from "@tonaljs/chord-type";
@@ -193,7 +194,7 @@ export function get(src: ChordNameOrTokens): Chord {
  * Chord.getChord("maj7").intervals; // => ["1P", "3M", "5P", "7M"]
  */
 export function getChord(
-  typeName: string,
+  typeName: ChordTypeName,
   optionalTonic?: string,
   optionalBass?: string,
 ): Chord {
