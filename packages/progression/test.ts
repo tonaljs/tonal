@@ -46,6 +46,7 @@ describe("@tonaljs/progression", () => {
     expect(inC($("iim7 viio viio7 viim7b5 viiø iim"))).toEqual(
       $("Dm7 Bo Bo7 Bm7b5 Bø Dm"),
     );
+    expect(inC($("viiø7 iiø7"))).toEqual($("Bø7 Dø7"));
     expect(inC($("iisus4 ii+"))).toEqual($("Dsus4 D+"));
   });
 
