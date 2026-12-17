@@ -464,7 +464,7 @@ Chord.get(src: ChordNameOrTokens): Chord
   Chord.get("C7/E").notes; // => ["E", "G", "Bb", "C"]
   Chord.get(["C", "maj7"]).symbol; // => "Cmaj7"
 
-Chord.getChord(typeName: string, optionalTonic?: string, optionalBass?: string): Chord
+Chord.getChord(typeName: ChordTypeName, optionalTonic?: string, optionalBass?: string): Chord
   Get a chord from a chord type name, an optional tonic and an optional bass. It returns the same object as `Chord.get`, and `{ empty: true, ... }` if the type, the tonic or the bass isn't valid. Unlike `Chord.get`, the type isn't parsed from a symbol: `Chord.getChord("maj7", "C")` is `Chord.get("Cmaj7")`.
   Chord.getChord("maj7", "C").notes; // => ["C", "E", "G", "B"]
   Chord.getChord("maj7", "C", "E").notes; // => ["E", "G", "B", "C"]
@@ -562,6 +562,9 @@ type ChordScaleOptions = {
   tensions?: string[] | undefined;
 }
 
+type ChordTypeName = (string & {}) | KnownChordTypeName
+  A chord type name: a long name or a symbol. Any string is accepted; editors suggest the names in tonal's dictionary (`KnownChordTypeName`), such as "major seventh", "maj7" or "m7b5".
+
 type ClassifyOptions = {
   scale?: string | undefined;
   key?: string | undefined;
@@ -621,7 +624,7 @@ ChordType.all(): ChordType[]
   ChordType.all().length; // => 115
   ChordType.all()[0].name; // => "fifth"
 
-ChordType.chordType(type: ChordTypeName): ChordType
+ChordType.chordType(type: ChordTypeName | PcsetNum): ChordType
   [deprecated] Use ChordType.get instead.
 
 ChordType.complexity(intervals: string[]): number
@@ -638,7 +641,7 @@ ChordType.family(intervals: string[]): ChordFamily
   ChordType.family(["1P", "3M", "5P", "7m"]); // => "dominant"
   ChordType.family(["1P", "4P", "5P", "7m"]); // => "suspended"
 
-ChordType.get(type: ChordTypeName): ChordType
+ChordType.get(type: ChordTypeName | PcsetNum): ChordType
   Get a chord type (a chord without tonic) by its name, alias, chroma or set number. It returns an empty chord type (`{ empty: true, ... }`) if it's not in the dictionary. The type has `name`, `aliases`, `intervals`, `quality` and `family`. To get a chord with notes, use `Chord.get`.
   ChordType.get("major").name; // => "major"
   ChordType.get("maj7").intervals; // => ["1P", "3M", "5P", "7M"]
@@ -678,8 +681,6 @@ type ChordType = {
   normalized: string;
   intervals: IntervalName[];
 }
-
-type ChordTypeName = string | number
 
 type IntervalName = KnownIntervalName | (string & {})
   An interval name. Any string is accepted, quality first too ("M3"); editors suggest the common names (`KnownIntervalName`): every interval up to 15, up or down, number first as tonal writes them, such as "3M" or "-5P".
@@ -2046,7 +2047,7 @@ ScaleType.all(): ScaleType[]
 ScaleType.entries(): ScaleType[]
   [deprecated] Use ScaleType.all instead.
 
-ScaleType.get(type: ScaleTypeName): ScaleType
+ScaleType.get(type: ScaleTypeName | PcsetNum): ScaleType
   Get a scale type (a scale without tonic) by its name, alias, chroma or set number. It returns an empty scale type (`{ empty: true, ... }`) if it's not in the dictionary. The type has `name`, `aliases` and `intervals`, and `family` and `degree` when it's a mode of a parent scale like "harmonic major". To get a scale with notes, use `Scale.get`.
   ScaleType.get("major").name; // => "major"
   ScaleType.get("ionian").name; // => "major"
@@ -2063,7 +2064,7 @@ ScaleType.names(): string[]
 ScaleType.removeAll(): void
   Remove every scale type from the dictionary, to define your own with `ScaleType.add`. It changes the dictionary for the whole program.
 
-ScaleType.scaleType(type: ScaleTypeName): ScaleType
+ScaleType.scaleType(type: ScaleTypeName | PcsetNum): ScaleType
   [deprecated] Use ScaleType.get instead.
 
 Constants:
@@ -2086,8 +2087,6 @@ type ScaleType = {
   normalized: string;
   intervals: IntervalName[];
 }
-
-type ScaleTypeName = string | number
 
 ## Time
 

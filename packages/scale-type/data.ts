@@ -1,6 +1,7 @@
 // SCALES
 // Format: ["intervals", "name", "alias1", "alias2", ...]
-const SCALES: string[][] = [
+// `as const` keeps each name and alias as a literal, for `KnownScaleTypeName`
+const SCALES = [
   // Basic scales
   ["1P 2M 3M 5P 6M", "major pentatonic", "pentatonic"],
   ["1P 2M 3M 4P 5P 6M 7M", "major", "ionian"],
@@ -212,7 +213,7 @@ const SCALES: string[][] = [
 
   // 12-note scales
   ["1P 2m 2M 3m 3M 4P 5d 5P 6m 6M 7m 7M", "chromatic"],
-];
+] as const;
 
 // FAMILIES
 // A family is a parent scale and its modes (its rotations). Every scale type

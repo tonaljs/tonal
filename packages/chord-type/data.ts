@@ -4,7 +4,8 @@
  * Source: https://en.wikibooks.org/wiki/Music_Theory/Complete_List_of_Chord_Patterns
  * Format: ["intervals", "full name", "abrv1 abrv2"]
  */
-const CHORDS: string[][] = [
+// `as const` keeps each name and symbol as a literal, for `KnownChordTypeName`
+const CHORDS = [
   // ==Major==
   ["1P 3M 5P", "major", "M ^  maj"],
   ["1P 3M 5P 7M", "major seventh", "maj7 Δ ma7 M7 Maj7 ^7"],
@@ -146,6 +147,6 @@ const CHORDS: string[][] = [
   ["1P 4P 5P 7m 9m 13m", "", "7sus4b9b13 7b9b13sus4 7susb9b13"],
   ["1P 4P 7m 10m", "", "quartal 4"],
   ["1P 5P 7m 9m 11P", "", "11b9"],
-];
+] as const;
 
 export default CHORDS;

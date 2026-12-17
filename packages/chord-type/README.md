@@ -210,6 +210,10 @@ ChordType.keys().includes("maj7"); // => true
 
 Remove every chord type from the dictionary. Other modules that use it (`Chord`, `Scale.scaleChords`...) won't find any chord afterwards.
 
+## Types
+
+`ChordTypeName` accepts any string, and lists the long names and symbols of the chord types in the dictionary so editors can suggest them (`KnownChordTypeName`: "major seventh", "maj7", "m7b5"...). `ChordType.get` and `Chord.getChord` take it. Chord types added with `ChordType.add` or `ChordType.addAlias` work the same, they just aren't suggested.
+
 ## How to...
 
 ### How to get triad chord names?

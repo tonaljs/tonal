@@ -43,10 +43,31 @@ const NoChordType: ChordType = {
   aliases: [],
 };
 
-type ChordTypeName = string | PcsetChroma | PcsetNum;
+// The words of a space separated list: "M ^  maj" -> "M" | "^" | "" | "maj"
+type Words<S extends string> = S extends `${infer Word} ${infer Rest}`
+  ? Word | Words<Rest>
+  : S;
+type ChordRow = (typeof data)[number];
+
+/**
+ * The long names and symbols of the chord types in tonal's dictionary, such
+ * as "major seventh", "maj7", "m7b5" or "7#5sus4".
+ */
+export type KnownChordTypeName = Exclude<ChordRow[1] | Words<ChordRow[2]>, "">;
+
+// Any string is still a valid name, since `ChordType.add` and
+// `ChordType.addAlias` add new ones and `get` also takes a chroma. The known
+// names are there for editors to suggest: `string & {}` keeps them, where a
+// plain `string` would swallow them.
+/**
+ * A chord type name: a long name or a symbol. Any string is accepted; editors
+ * suggest the names in tonal's dictionary (`KnownChordTypeName`), such as
+ * "major seventh", "maj7" or "m7b5".
+ */
+export type ChordTypeName = KnownChordTypeName | (string & {});
 
 let dictionary: ChordType[] = [];
-let index: Record<ChordTypeName, ChordType> = Object.create(null);
+let index: Record<PcsetChroma | PcsetNum, ChordType> = Object.create(null);
 
 /**
  * Get a chord type (a chord without tonic) by its name, alias, chroma or set
@@ -63,7 +84,7 @@ let index: Record<ChordTypeName, ChordType> = Object.create(null);
  * ChordType.get("100010010000").name; // => "major"
  * ChordType.get("nonsense").empty; // => true
  */
-export function get(type: ChordTypeName): ChordType {
+export function get(type: ChordTypeName | PcsetNum): ChordType {
   return index[type] || NoChordType;
 }
 
@@ -274,7 +295,7 @@ function outsideMajorScale(fifths: number[]): number {
   return fifths.length - Math.max(0, ...inside);
 }
 
-data.forEach(([ivls, fullName, names]: string[]) =>
+data.forEach(([ivls, fullName, names]) =>
   add(ivls.split(" "), names.split(" "), fullName),
 );
 dictionary.sort((a, b) => a.setNum - b.setNum);

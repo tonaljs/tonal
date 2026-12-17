@@ -125,6 +125,10 @@ Scale names vary between sources. tonal uses the most common name and keeps othe
 - **hungarian gypsy**, **gypsy** and **romani minor** name `1 2 b3 #4 5 b6 b7` in some sources, `1 2 b3 #4 5 b6 7` (hungarian minor) in others, and "gypsy" is tonal's alias for double harmonic major. The first one is "aeolian #4" in tonal.
 - **leading whole tone** is spelled with a minor seventh (`1 2 3 #4 #5 b7 7`); as the second mode of neapolitan major it's also "lydian augmented #6".
 
+## Types
+
+`ScaleTypeName` accepts any string, and lists the names and aliases of the scale types in the dictionary so editors can suggest them (`KnownScaleTypeName`: "major", "dorian", "major pentatonic"...). `ScaleType.get` takes it. Scale types added with `ScaleType.add` or `ScaleType.addAlias` work the same, they just aren't suggested.
+
 ## How to...
 
 ### How to get all pentatonics names?

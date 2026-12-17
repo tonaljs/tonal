@@ -45,10 +45,33 @@ FAMILIES.forEach(([ivls, family]) => {
   });
 });
 
-type ScaleTypeName = string | PcsetChroma | PcsetNum;
+// The names of a dictionary row, after its intervals
+type RowNames<Row> = Row extends readonly [
+  string,
+  ...infer Names extends readonly string[],
+]
+  ? Names[number]
+  : never;
+
+/**
+ * The names and aliases of the scale types in tonal's dictionary, such as
+ * "major", "ionian", "major pentatonic" or "dorian b5".
+ */
+export type KnownScaleTypeName = RowNames<(typeof data)[number]>;
+
+// Any string is still a valid name, since `ScaleType.add` and
+// `ScaleType.addAlias` add new ones and `get` also takes a chroma. The known
+// names are there for editors to suggest: `string & {}` keeps them, where a
+// plain `string` would swallow them.
+/**
+ * A scale type name. Any string is accepted; editors suggest the names and
+ * aliases in tonal's dictionary (`KnownScaleTypeName`), such as "major",
+ * "dorian" or "major pentatonic".
+ */
+export type ScaleTypeName = KnownScaleTypeName | (string & {});
 
 let dictionary: ScaleType[] = [];
-let index: Record<ScaleTypeName, ScaleType> = Object.create(null);
+let index: Record<PcsetChroma | PcsetNum, ScaleType> = Object.create(null);
 
 /**
  * Get the names of all the scale types in the dictionary, in the dictionary
@@ -79,7 +102,7 @@ export function names() {
  * ScaleType.get("dorian b5").degree; // => 2
  * ScaleType.get("nonsense").empty; // => true
  */
-export function get(type: ScaleTypeName): ScaleType {
+export function get(type: ScaleTypeName | PcsetNum): ScaleType {
   return index[type] || NoScaleType;
 }
 
@@ -168,9 +191,7 @@ export function addAlias(scale: ScaleType, alias: string) {
   index[alias] = scale;
 }
 
-data.forEach(([ivls, name, ...aliases]: string[]) =>
-  add(ivls.split(" "), name, aliases),
-);
+data.forEach(([ivls, name, ...aliases]) => add(ivls.split(" "), name, aliases));
 
 /** @deprecated */
 export default {
