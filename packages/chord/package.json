@@ -1,6 +1,6 @@
 {
   "name": "@tonaljs/chord",
-  "version": "6.8.1",
+  "version": "6.9.0",
   "description": "Musical chords and its relations",
   "keywords": [
     "chord",
@@ -17,14 +17,14 @@
   "types": "dist/index.d.ts",
   "sideEffects": false,
   "dependencies": {
-    "@tonaljs/chord-detect": "4.12.0",
-    "@tonaljs/chord-type": "5.4.3",
+    "@tonaljs/chord-detect": "4.12.1",
+    "@tonaljs/chord-type": "5.5.0",
     "@tonaljs/collection": "4.9.4",
     "@tonaljs/interval": "^5.2.1",
     "@tonaljs/pcset": "4.10.9",
     "@tonaljs/pitch-distance": "5.1.4",
     "@tonaljs/pitch-note": "6.2.2",
-    "@tonaljs/scale-type": "4.10.3"
+    "@tonaljs/scale-type": "4.11.0"
   },
   "author": "danigb@gmail.com",
   "license": "MIT",

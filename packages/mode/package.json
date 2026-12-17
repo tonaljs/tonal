@@ -1,6 +1,6 @@
 {
   "name": "@tonaljs/mode",
-  "version": "4.9.11",
+  "version": "4.9.12",
   "description": "Functions to work with musical modes",
   "keywords": [
     "mode",
@@ -21,7 +21,7 @@
     "@tonaljs/pitch-distance": "5.1.4",
     "@tonaljs/interval": "5.2.1",
     "@tonaljs/pcset": "4.10.9",
-    "@tonaljs/scale-type": "4.10.3"
+    "@tonaljs/scale-type": "4.11.0"
   },
   "author": "danigb@gmail.com",
   "license": "MIT",

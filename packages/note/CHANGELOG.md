@@ -1,5 +1,12 @@
 # @tonaljs/note
 
+## 4.14.2
+
+### Patch Changes
+
+- Updated dependencies [57d6bc6]
+  - @tonaljs/midi@4.12.0
+
 ## 4.14.1
 
 ### Patch Changes

@@ -1,5 +1,40 @@
 # tonal
 
+## 6.20.0
+
+### Minor Changes
+
+- 57d6bc6: `Chord.spell(notes)`: spell the notes of a chord alone, MIDI numbers or note names. If they're exactly a chord (`Chord.detect`, any inversion), as that chord at the root with fewer accidentals: `Chord.spell([61, 65, 68, 71])` is `["Db4", "F4", "Ab4", "Cb5"]`. Otherwise, the most compact spelling on the line of fifths. Every chord type at every root comes back as the chord (or another chord with the same notes), and 88% to 92% of the chords of spelled classical scores as written.
+- b460282: `Key.detect(notes, { profile })`: find the key of some notes (names, MIDI numbers, or events weighted by their `duration`) with the Krumhansl–Schmuckler algorithm. The 24 major and minor keys, best first, `{ name, tonic, type, score }`, with five profiles (`"temperley"`, the default, `"krumhansl"`, `"aarden"`, `"bellman"`, `"simple"`) or your own. The scores are music21's with the same profiles; on whole pieces it finds the annotated key of 90% of 191 classical scores and 82% of 909 pop songs.
+- 57d6bc6: `Midi.midiToNoteName(midi, { key })`: spell a MIDI number in a key ("A major", "F# minor", or a tonic alone). The notes of the key's scale as the scale spells them (in minor, the natural, harmonic and melodic scales); the others in a window of 12 fifths around the tonic, from the flat 6th to the sharp 1st in major and from the flat 2nd to the sharp 4th in minor. `Midi.midiToNoteName(61, { key: "A major" })` is `"C#4"`, and `{ key: "Ab major" }` gives `"Db4"`.
+- e63ed81: `Time.metricWeight(position, timeSignature)`: how strong a place in the bar is, 1 on the downbeat and half for each level below it, with the levels from the meter's pulses (in 4/4 the third beat is 1/2, the second and fourth 1/4; in 6/8 the second dotted quarter is 1/2; in 2+2+3/8 each group starts at 1/2). The beat strengths of music21, with triplets at the level of the eighths.
+
+### Patch Changes
+
+- f5e7797: `ø7` is an alias of the half-diminished chord, like `h7` (and `ø9` and `h9` of the ninth): `Bø7` is B D F A. Before, `Chord.get("Bø7")` was empty, and so was the chord of the numeral `viiø7` in `Progression.fromRomanNumerals`.
+- Updated dependencies [f5e7797]
+- Updated dependencies [57d6bc6]
+- Updated dependencies [b460282]
+- Updated dependencies [57d6bc6]
+- Updated dependencies [e481ce3]
+- Updated dependencies [1cef604]
+- Updated dependencies [e63ed81]
+  - @tonaljs/chord-type@5.5.0
+  - @tonaljs/chord@6.9.0
+  - @tonaljs/key@4.15.0
+  - @tonaljs/midi@4.12.0
+  - @tonaljs/time@1.1.0
+  - @tonaljs/scale-type@4.11.0
+  - @tonaljs/progression@4.12.1
+  - @tonaljs/scale@4.17.2
+  - @tonaljs/chart@1.2.1
+  - @tonaljs/voicing@5.4.6
+  - @tonaljs/voicing-dictionary@5.1.18
+  - @tonaljs/note@4.14.2
+  - @tonaljs/range@4.9.12
+  - @tonaljs/mode@4.9.12
+  - @tonaljs/voice-leading@5.2.6
+
 ## 6.19.1
 
 ### Patch Changes

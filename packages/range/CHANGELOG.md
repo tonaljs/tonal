@@ -1,5 +1,12 @@
 # @tonaljs/range
 
+## 4.9.12
+
+### Patch Changes
+
+- Updated dependencies [57d6bc6]
+  - @tonaljs/midi@4.12.0
+
 ## 4.9.11
 
 ### Patch Changes

@@ -1,5 +1,23 @@
 # @tonaljs/key
 
+## 4.15.0
+
+### Minor Changes
+
+- b460282: `Key.detect(notes, { profile })`: find the key of some notes (names, MIDI numbers, or events weighted by their `duration`) with the Krumhansl–Schmuckler algorithm. The 24 major and minor keys, best first, `{ name, tonic, type, score }`, with five profiles (`"temperley"`, the default, `"krumhansl"`, `"aarden"`, `"bellman"`, `"simple"`) or your own. The scores are music21's with the same profiles; on whole pieces it finds the annotated key of 90% of 191 classical scores and 82% of 909 pop songs.
+
+### Patch Changes
+
+- Updated dependencies [57d6bc6]
+- Updated dependencies [e481ce3]
+- Updated dependencies [1cef604]
+- Updated dependencies [e63ed81]
+  - @tonaljs/chord@6.9.0
+  - @tonaljs/time@1.1.0
+  - @tonaljs/scale-type@4.11.0
+  - @tonaljs/progression@4.12.1
+  - @tonaljs/note@4.14.2
+
 ## 4.14.1
 
 ### Patch Changes

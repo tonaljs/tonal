@@ -1,5 +1,20 @@
 # @tonaljs/chord
 
+## 6.9.0
+
+### Minor Changes
+
+- 57d6bc6: `Chord.spell(notes)`: spell the notes of a chord alone, MIDI numbers or note names. If they're exactly a chord (`Chord.detect`, any inversion), as that chord at the root with fewer accidentals: `Chord.spell([61, 65, 68, 71])` is `["Db4", "F4", "Ab4", "Cb5"]`. Otherwise, the most compact spelling on the line of fifths. Every chord type at every root comes back as the chord (or another chord with the same notes), and 88% to 92% of the chords of spelled classical scores as written.
+
+### Patch Changes
+
+- 1cef604: Chord and scale type names for editors to suggest: `ChordTypeName` and `ScaleTypeName` still accept any string, and list the names, symbols and aliases in the dictionary (`KnownChordTypeName`, `KnownScaleTypeName`), so `ChordType.get`, `ScaleType.get` and `Chord.getChord` suggest them.
+- Updated dependencies [f5e7797]
+- Updated dependencies [1cef604]
+  - @tonaljs/chord-type@5.5.0
+  - @tonaljs/scale-type@4.11.0
+  - @tonaljs/chord-detect@4.12.1
+
 ## 6.8.1
 
 ### Patch Changes

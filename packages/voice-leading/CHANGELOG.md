@@ -1,5 +1,11 @@
 # @tonaljs/voice-leading
 
+## 5.2.6
+
+### Patch Changes
+
+- @tonaljs/note@4.14.2
+
 ## 5.2.5
 
 ### Patch Changes

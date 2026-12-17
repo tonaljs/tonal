@@ -1,6 +1,6 @@
 {
   "name": "@tonaljs/range",
-  "version": "4.9.11",
+  "version": "4.9.12",
   "description": "Create (musical) note ranges",
   "keywords": [
     "range",
@@ -17,7 +17,7 @@
   "sideEffects": false,
   "dependencies": {
     "@tonaljs/collection": "4.9.4",
-    "@tonaljs/midi": "4.11.3"
+    "@tonaljs/midi": "4.12.0"
   },
   "author": "danigb@gmail.com",
   "license": "MIT",

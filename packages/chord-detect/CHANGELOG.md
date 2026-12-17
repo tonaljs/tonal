@@ -1,5 +1,13 @@
 # @tonaljs/chord-detect
 
+## 4.12.1
+
+### Patch Changes
+
+- Updated dependencies [f5e7797]
+- Updated dependencies [1cef604]
+  - @tonaljs/chord-type@5.5.0
+
 ## 4.12.0
 
 ### Minor Changes

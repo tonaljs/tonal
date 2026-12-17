@@ -1,5 +1,13 @@
 # @tonaljs/chord-dictionary
 
+## 4.8.18
+
+### Patch Changes
+
+- Updated dependencies [f5e7797]
+- Updated dependencies [1cef604]
+  - @tonaljs/chord-type@5.5.0
+
 ## 4.8.17
 
 ### Patch Changes

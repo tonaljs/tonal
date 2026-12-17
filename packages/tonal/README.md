@@ -146,9 +146,10 @@ transpose("A4", "P5");
 
 ## Integrations
 
-Integrations read external formats into tonal's data. They aren't part of `tonal`; install the ones you need:
+Integrations read external formats into tonal's data, and write some back. They aren't part of `tonal`; install the ones you need:
 
 - [@tonaljs/ireal](https://github.com/tonaljs/tonal/tree/main/integrations/ireal): iReal Pro links (`irealb://`) as playlists of songs with a `Chart` each.
+- [@tonaljs/midi-file](https://github.com/tonaljs/tonal/tree/main/integrations/midi-file): read and write MIDI files, with their notes as events, their tempo as a beat map and their bars as a `Chart` (experimental, 0.x).
 
 ## Documentation
 
@@ -194,6 +195,8 @@ Using a coding agent? Point it to [llms.txt](https://tonaljs.github.io/tonal/llm
 #### Time, rhythm, patterns
 
 - [@tonaljs/time](https://github.com/tonaljs/tonal/tree/main/packages/time): Musical time as exact fractions of quarter notes: positions, durations, meters and bar:beat
+- [@tonaljs/events](https://github.com/tonaljs/tonal/tree/main/packages/events): Events in musical time: query, move, cut, join and place notes and chords played over a chart (experimental, 0.x: not in `tonal` yet)
+- [@tonaljs/beat-map](https://github.com/tonaljs/tonal/tree/main/packages/beat-map): From musical time to seconds and back: beat maps from tempo changes or beats, quantize and groove (experimental, 0.x: not in `tonal` yet)
 - [@tonaljs/pattern](https://github.com/tonaljs/tonal/tree/main/packages/pattern): Note patterns: arpeggio orders and melodic sequences as lists of indexes
 - [@tonaljs/rhythm-pattern](https://github.com/tonaljs/tonal/tree/main/packages/rhythm-pattern): Generate, read and measure rhythm patterns (Euclidean rhythms, evenness, oddity...)
 - [@tonaljs/time-signature](https://github.com/tonaljs/tonal/tree/main/packages/time-signature): Parse time signatures
