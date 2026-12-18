@@ -101,7 +101,10 @@ function pageFromReadme(readme, page) {
     "# don't edit this file: edit the README",
     `title: ${title}`,
   ];
-  if (description) frontmatter.push(`description: ${description}`);
+  // quoted: a description can have ": ", which plain YAML reads as a mapping
+  if (description) {
+    frontmatter.push(`description: ${JSON.stringify(description)}`);
+  }
   // the npm badge of the page: the package is the README folder
   frontmatter.push(`package: ${name}`, "---");
   const content = [intro.join("\n"), body.join("\n").trim()]
