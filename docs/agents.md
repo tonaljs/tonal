@@ -22,8 +22,8 @@ import { Chord, Interval, Key, Note, Scale } from "tonal";
 `tonal` exports one namespace per module (`Note`, `Interval`, `Chord`,
 `ChordType`, `Scale`, `ScaleType`, `Key`, `Mode`, `Chart`, `Midi`, `Pcset`,
 `Progression`, `RomanNumeral`, `Range`, `Collection`, `Voicing`,
-`VoiceLeading`, `Time`, `TimeSignature`, `DurationValue`,
-`RhythmPattern`, `Pattern`, `AbcNotation`) and a few top-level functions (`note`,
+`VoiceLeading`, `Time`, `TimeSignature`, `DurationValue`, `RhythmPattern`,
+`Pattern`, `AbcNotation`) and a few top-level functions (`note`,
 `interval`, `transpose`, `distance`). Each namespace is also its own npm package:
 `import * as Chord from "@tonaljs/chord"`. Use `tonal`: every module is
 side-effect free, so a bundler keeps only the namespaces you import. In a
@@ -93,12 +93,18 @@ Note.enharmonic("C#4"); // => "Db4"
 ```
 
 **MIDI numbers have no spelling**, so converting them to names needs a choice.
-`Note.fromMidi` uses flats, `Note.fromMidiSharps` uses sharps:
+`Note.fromMidi` uses flats, `Note.fromMidiSharps` uses sharps. When you know the
+key, `Midi.midiToNoteName(n, { key })` spells by it; for the notes of one chord,
+`Chord.spell` spells them as the chord; for notes in time (a melody, a MIDI
+file), `Harmony.spell` in `@tonaljs/harmony` uses the key and the notes around
+each note:
 
 ```js
 Note.midi("C4"); // => 60
 Note.fromMidi(61); // => "Db4"
 Note.fromMidiSharps(61); // => "C#4"
+Midi.midiToNoteName(61, { key: "A major" }); // => "C#4"
+Chord.spell([61, 65, 68, 71]); // => ["Db4", "F4", "Ab4", "Cb5"]
 ```
 
 ## Chords
@@ -250,6 +256,14 @@ Key.minorKey("A").harmonic.chords; // => ["AmMaj7", "Bm7b5", "C+maj7", "Dm7", "E
   ```js
   Scale.rank([], { chords: ["Dm7", "G7", "Cmaj7"] })[0].name; // => "C major"
   ```
+
+- To find the key of notes (names, MIDI numbers, or events weighted by
+  `duration`), `Key.detect(notes, { profile })` ranks the 24 major and minor
+  keys, best first, `{ name, tonic, type, score }` (Krumhansl–Schmuckler):
+  `Key.detect(["A3", "C4", "E4", "G#4", "B4", "A4"])[0].name` is
+  `"A minor"`. It's right for about 90% of classical pieces and 82% of pop
+  songs, less on short passages and jazz lines: check how close the second
+  key's score is. It returns `[]` with no notes.
 
 - To modulate, `Key.pivotChords(from, to, { sevenths, chromatic })` lists the
   chords two keys share with their numeral in each (`"Em": "iii"` in C,
@@ -487,9 +501,9 @@ is `"F#2"`.
 
 tonal describes where things are in musical time: `Time`, `TimeSignature`,
 `DurationValue`, `RhythmPattern` and `Chart` cover positions, meters, note
-values, rhythm patterns and chord charts. When they play (tempo, seconds) isn't
-in tonal yet; it's planned, step by step. Playback, clocks and scheduling stay
-outside: use an audio or scheduling library for those.
+values, rhythm patterns and chord charts. A beat map (`@tonaljs/beat-map`)
+says when they're played, in seconds. Playback, clocks and scheduling stay outside: use an audio or
+scheduling library for those.
 
 `Time` measures in quarter notes and returns exact fractions,
 `[numerator, denominator]`: a dotted quarter is `[3, 2]`, a triplet eighth
@@ -506,7 +520,163 @@ Time.duration("q."); // => [3, 2]
 Time.onsets([1, 0, 0, 1, 0, 0, 1, 0], [1, 2]); // => [[0, 1], [3, 2], [3, 1]]
 ```
 
-For seconds, convert at the end: `Time.toNumber(position) * 60 / bpm`.
+`Time.metricWeight(position, meter)` says how strong a place in the bar is: 1
+on the downbeat and half per level below (in 4/4 beat 3 is 0.5, beats 2 and 4
+0.25, an eighth off the beat 0.125; in 6/8 the second dotted quarter is 0.5).
+For a chart, whose meter can change, pass the position in its bar.
+
+`@tonaljs/events` and `@tonaljs/beat-map` are experimental: they're at 0.x
+and not part of `tonal` yet, so a minor version can change their API. Install
+and import them on their own (`import * as BeatMap from "@tonaljs/beat-map"`,
+`import * as Events from "@tonaljs/events"`).
+
+For seconds, use a beat map: a sorted list of `{ position, time }`
+(quarter notes, seconds), at a constant rate between entries. Build it from
+tempo changes (`qpm`, quarter notes per minute, not beats: a 6/8 at 60
+dotted quarters is `qpm: 90`) or from the beat times of a recording; `toPosition` returns a number, not
+a fraction, because what's played isn't on a grid:
+
+```js
+import * as BeatMap from "@tonaljs/beat-map";
+
+const map = BeatMap.fromTempos([
+  { position: 0, qpm: 120 },
+  { position: 8, qpm: 60 },
+]);
+BeatMap.toSeconds(map, 9); // => 5
+BeatMap.toPosition(map, 5); // => 9
+BeatMap.tempos(BeatMap.fromBeats([0, 0.5, 1.5])); // => [{ position: [0, 1], qpm: 120 }, { position: [1, 1], qpm: 60 }]
+```
+
+To put played positions on a grid, `BeatMap.quantize(positions, { divisions })`
+chooses a division per beat (default `[1, 2, 3, 4]`; pass the ones the style
+has) and returns `{ position, offset, division }` per position, with the
+offset (what was played beyond the step) kept. Don't round to one fine grid:
+it puts swung eighths on triplets.
+
+Swing and feel are groove templates, `{ division, beat, offsets, velocities? }`
+(an offset in quarter notes per step of the beat): `BeatMap.swing(ratio)` (2 is
+a triplet swing), `BeatMap.grooveFrom(quantized)` from a performance,
+`BeatMap.applyGroove(groove, position)` to play a written position (a number)
+and `BeatMap.straighten(groove, played)` to undo it before quantizing.
+
+Notes and chords in time are events, plain objects `{ value, start, duration }`
+in quarter notes, with any other field kept (`velocity`, `voice`…). `Events`
+queries and changes lists of them, and never mutates them. Spans are
+half-open, and `inRange` takes what starts in the range:
+
+```js
+import * as Events from "@tonaljs/events";
+import { Chart } from "tonal";
+
+const melody = [
+  { value: "F4", start: [0, 1], duration: [1, 1] },
+  { value: "B4", start: [5, 2], duration: [3, 2] },
+];
+const chords = Chart.chords(Chart.parse("| Dm7 G7 |"));
+Events.byChord(melody, chords).map((s) => [
+  s.value,
+  s.events.map((e) => e.value),
+]);
+// => [["Dm7", ["F4"]], ["G7", ["B4"]]]
+Events.soundingAt(melody, 3); // B4
+Events.inRange(melody, 0, 2); // F4
+```
+
+`Events.shift`, `slice` and `merge` move, cut and join lists; `mergeTies` joins
+segments marked `tie: "start" | "continue" | "stop"`. A melody written over a
+chart's bars (start counted through the written bars) is played on the form
+with `Events.unroll(melody, chart, options)`, the counterpart of
+`Chart.chords(chart, options)`: together they're a lead sheet.
+`Events.sustain(notes, pedals)` holds notes with a sustain pedal (`{ start,
+duration }` spans): a note released while it's down lasts until it's up or
+the same `value` starts again. Reserved fields: `staff` and `voice` (numbers
+from 1), `tie`, `grace` (`true`, duration 0), `keyDuration` (the duration
+before `sustain`).
+
+To read a MIDI file, use the integration `@tonaljs/midi-file` (not part of
+`tonal`): `MidiFile.read(bytes)` never throws (what it couldn't read is in
+`errors`), and `MidiFile.events` (with `{ sustain: true }` for recorded
+piano, holding the notes with the pedal), `beatMap`, `chart` and `keys` give its notes
+as events (the MIDI number as `value`), its tempo as a beat map, its bars as a
+chart without chords and its key signatures. To write one,
+`MidiFile.write(MidiFile.fromEvents(events, { beatMap, chart, keys }))`
+gives the bytes: `value` a MIDI number or a note name with octave, positions
+in quarter notes rounded to the nearest tick of `ppq` (480), each event's
+`track` the index of its track, and what was left out or moved in the file's
+`errors`. Each note has the `program` (instrument) of its channel in its
+track, and `fromEvents` writes a program change where it changes.
+`@tonaljs/midi` is something else: note names and MIDI numbers.
+
+To feed notes to a model of symbolic music, use `@tonaljs/tokenizers`
+(experimental, 0.x, an ML package, not part of `tonal`). `Remi` makes the
+REMI tokens of a MidiTok tokenizer (3.0 or 3.1): `Remi.fromMidiTok(text)`
+reads its `tokenizer.json` (pass the text, not parsed JSON), `Remi.encode(
+tokenizer, events, { chart, beatMap })` gives a list of token sequences (one
+for each track, channel and program, or one for every program in one stream),
+`Remi.ids` turns a sequence into ids, and `Remi.decode(tokenizer, tokens)`
+gives `{ notes, meters, tempos }` back, notes ready for `MidiFile.fromEvents`.
+An unsupported config (chords, pedals, BPE…) gives an empty tokenizer with
+`problems`. `Anticipation.encode(events, { beatMap })` gives the arrival-time
+triples of the Anticipatory Music Transformer (seconds, no velocity), and
+`CompoundNote.encode(events, { beatMap })` one row a note, `[delta, pitch,
+duration, velocity]`, for a piano (hold the notes with `{ sustain: true }`
+first):
+
+```js
+import { Remi } from "@tonaljs/tokenizers";
+
+const tokenizer = Remi.fromMidiTok(readFileSync("tokenizer.json", "utf8"));
+const file = MidiFile.read(bytes);
+const tokens = Remi.encode(tokenizer, MidiFile.events(file), {
+  chart: MidiFile.chart(file),
+  beatMap: MidiFile.beatMap(file),
+});
+const ids = tokens.map((sequence) => Remi.ids(tokenizer, sequence));
+const { notes } = Remi.decode(tokenizer, generated); // a model's tokens
+```
+
+To find the chords and keys of notes over time, use `@tonaljs/harmony`
+(experimental, 0.x, not part of `tonal`): `Harmony.analyze(events, options)`
+takes events with a note name with octave or a MIDI number as `value`, and
+returns `{ chords, keys }` as spans `{ value, start, duration }` that tile the
+music from the first note's beat. Give it the bars (`meter`, `bars` from
+`Chart.unroll`, or a `chart`, like `MidiFile.chart(file)`), and leave drums
+out. One chord and key a beat (`frames: "half"` for half beats), chord types
+from a `vocabulary` (`"triads"`, `"sevenths"` by default, `"jazz"`, or type
+names), `key: "F major"` to fix the key. Keys are spelled as a whole (Db major,
+not C# major) and roots in the key found.
+`Harmony.match(notes, { bass })` ranks the chords that explain a few notes, with
+no time; it is not `Chord.detect`, which names the exact set of notes:
+
+```js
+import * as Harmony from "@tonaljs/harmony";
+
+const file = MidiFile.read(bytes);
+const events = MidiFile.events(file, { sustain: true }).filter(
+  (e) => e.channel !== 9,
+);
+Harmony.analyze(events, { chart: MidiFile.chart(file) }).chords;
+// => [{ value: "Dm7", start: [0, 1], duration: [4, 1] }, …]
+Harmony.match(["E3", "Bb3", "D4", "A4"], { bass: "C" })[0].name; // => "C7"
+Chord.detect(["E3", "Bb3", "D4", "A4"]); // => ["BbM7b5/E"]: the set as it is
+```
+
+To name the notes of a MIDI file, `Harmony.spell(events, options)` returns the
+same events with `value` spelled ("C#4"), other fields kept. It finds the keys
+with `Harmony.analyze`, unless you give `key`, `keys` (`MidiFile.keys(file)`,
+only if you trust the file's key signatures: they're often a default C major),
+or a `chart` or `chords` (their main key, and the chord tones' spelling: the
+best for jazz). It's not for a chord alone: use `Chord.spell`.
+
+```js
+Harmony.spell(events).map((e) => e.value); // => ["C4", "E4", "G#4", "A4", …]
+Harmony.spell(events, { chart }); // the chart's chords and main key
+```
+
+Its weights (`Harmony.defaultWeights`) were tuned on classical scores; a
+walking bass under rootless voicings is hard for it (each beat is decided
+again), and a melody alone names its chords badly.
 
 A rhythm pattern is an array of 0s and 1s, one per step, read as a loop.
 Build one from durations or onset positions (counted from 0), and read them

@@ -1,4 +1,4 @@
-# tonal 6.19.0 API
+# tonal 6.20.0 API
 
 Every public function of the `tonal` npm package, generated from its
 TypeScript source. One entry per function: the signature, then a one-line
@@ -464,7 +464,7 @@ Chord.get(src: ChordNameOrTokens): Chord
   Chord.get("C7/E").notes; // => ["E", "G", "Bb", "C"]
   Chord.get(["C", "maj7"]).symbol; // => "Cmaj7"
 
-Chord.getChord(typeName: string, optionalTonic?: string, optionalBass?: string): Chord
+Chord.getChord(typeName: ChordTypeName, optionalTonic?: string, optionalBass?: string): Chord
   Get a chord from a chord type name, an optional tonic and an optional bass. It returns the same object as `Chord.get`, and `{ empty: true, ... }` if the type, the tonic or the bass isn't valid. Unlike `Chord.get`, the type isn't parsed from a symbol: `Chord.getChord("maj7", "C")` is `Chord.get("Cmaj7")`.
   Chord.getChord("maj7", "C").notes; // => ["C", "E", "G", "B"]
   Chord.getChord("maj7", "C", "E").notes; // => ["E", "G", "B", "C"]
@@ -486,6 +486,12 @@ Chord.reduced(chordName: string): string[]
   Get the symbols of the chords whose notes are all in a chord and are fewer, on the same tonic. It returns `[]` if the chord isn't valid. The opposite of `Chord.extended`.
   Chord.reduced("Cmaj7"); // => ["C5", "CM"]
   Chord.reduced("Cmaj9"); // => ["C5", "CM", "Cmaj7", "Csus2", "CMadd9"]
+
+Chord.spell(notes: (string | number)[]): string[]
+  Spell the notes of a chord alone, with no key and no notes around it: MIDI numbers or note names (spelled again) in, note names out, in the same order. If the notes are exactly a chord (its first reading by `Chord.detect`, in any inversion), they're spelled as that chord, at the root with fewer accidentals (Cdim7, not B#dim7), then the root whose notes have fewer accidentals (Db7 is Db F Ab Cb, three; C#7 is C# E# G# B, four), then flats. Otherwise they take the most compact spelling on the line of fifths: of every window of 12 fifths (Ab Eb Bb F C G D A E B F# C# is one), the one where the notes span the fewest fifths; ties go to fewer accidentals, then flats.
+  Chord.spell([61, 65, 68, 71]) // => ["Db4", "F4", "Ab4", "Cb5"]
+  Chord.spell([61, 65, 68, 70]) // => ["Db4", "F4", "Ab4", "Bb4"]
+  Chord.spell([66, 70, 73]) // => ["Gb4", "Bb4", "Db5"]
 
 Chord.steps(chordName: ChordNameOrTokens, tonic?: string): (_normalized: number) => string
   Get a function that returns the note of a chord by its position, 0 being the tonic (like `Chord.degrees` but 0-based). Negative steps go down. The function returns `""` if the chord isn't valid.
@@ -556,6 +562,9 @@ type ChordScaleOptions = {
   tensions?: string[] | undefined;
 }
 
+type ChordTypeName = (string & {}) | KnownChordTypeName
+  A chord type name: a long name or a symbol. Any string is accepted; editors suggest the names in tonal's dictionary (`KnownChordTypeName`), such as "major seventh", "maj7" or "m7b5".
+
 type ClassifyOptions = {
   scale?: string | undefined;
   key?: string | undefined;
@@ -615,7 +624,7 @@ ChordType.all(): ChordType[]
   ChordType.all().length; // => 115
   ChordType.all()[0].name; // => "fifth"
 
-ChordType.chordType(type: ChordTypeName): ChordType
+ChordType.chordType(type: ChordTypeName | PcsetNum): ChordType
   [deprecated] Use ChordType.get instead.
 
 ChordType.complexity(intervals: string[]): number
@@ -632,7 +641,7 @@ ChordType.family(intervals: string[]): ChordFamily
   ChordType.family(["1P", "3M", "5P", "7m"]); // => "dominant"
   ChordType.family(["1P", "4P", "5P", "7m"]); // => "suspended"
 
-ChordType.get(type: ChordTypeName): ChordType
+ChordType.get(type: ChordTypeName | PcsetNum): ChordType
   Get a chord type (a chord without tonic) by its name, alias, chroma or set number. It returns an empty chord type (`{ empty: true, ... }`) if it's not in the dictionary. The type has `name`, `aliases`, `intervals`, `quality` and `family`. To get a chord with notes, use `Chord.get`.
   ChordType.get("major").name; // => "major"
   ChordType.get("maj7").intervals; // => ["1P", "3M", "5P", "7M"]
@@ -672,8 +681,6 @@ type ChordType = {
   normalized: string;
   intervals: IntervalName[];
 }
-
-type ChordTypeName = string | number
 
 type IntervalName = KnownIntervalName | (string & {})
   An interval name. Any string is accepted, quality first too ("M3"); editors suggest the common names (`KnownIntervalName`): every interval up to 15, up or down, number first as tonal writes them, such as "3M" or "-5P".
@@ -922,6 +929,12 @@ Key.borrowedChords(key: string): BorrowedChord[]
   Key.borrowedChords("C major").map((b) => b.chord); // => ["Dm7b5", "Ebmaj7", "Fm7", "Fm6", "Gm7", "Abmaj7", "Bb7", "Dbmaj7", "Bbmaj7", "Cmaj7#11"]
   Key.borrowedChords("A minor").map((b) => b.chord); // => ["Amaj7", "Bm7", "Dmaj7"]
 
+Key.detect(notes: DetectKeyNote[], options?: DetectKeyOptions): DetectedKey[]
+  Find the key of some notes: every major and minor key, ranked by how well the notes fit it, best first. The notes are counted by pitch class (each note once, or for its `duration` when it's an event), and the counts are compared with a key profile, the weight of each pitch class in a key, by their correlation (the Krumhansl–Schmuckler algorithm). Short or chromatic passages are ambiguous: a key and its relative score close, so look at the scores, not only at the first key. Equal scores go to the key with fewer accidentals, then to major, then to the tonic nearer C going up. Tonics are spelled with the signature of fewer accidentals (Db major, C# minor; F# major and D# minor with six). It returns `[]` when there are no notes, or when every pitch class weighs the same.
+  Key.detect(["C4", "E4", "G4", "F4", "D4", "B3", "C4"])[0].name; // => "C major"
+  Key.detect(["A3", "C4", "E4", "G#4", "B4", "A4"]).map((k) => k.name).slice(0, 2); // => ["A minor", "A major"]
+  Key.detect([{ value: "D4", duration: 2 }, { value: "F4", duration: 1 }, { value: "A4", duration: 1 }, { value: "C#5", duration: [1, 2] }])[0].name; // => "D minor"
+
 Key.majorKey(tonic: string): MajorKey
   Get a major key: its signature, scale, triads, seventh chords, harmonic functions and secondary and substitute dominants. For an invalid tonic it returns a key with empty strings and arrays.
   Key.majorKey("F").scale; // => ["F", "G", "A", "Bb", "C", "D", "E"]
@@ -988,9 +1001,28 @@ type ChordReading = {
 type ChordSource = 'tritone substitute' | 'backdoor' | 'related ii' | 'secondary dominant' | 'passing diminished' | 'diatonic' | 'borrowed' | 'common-tone diminished' | 'chromatic'
   Where a reading of a chord in a key comes from.
 
+type DetectKeyNote = string | number | { value: string | number; duration?: TimeValue; }
+  What `Key.detect` takes: a note name, a MIDI number, or an event of one.
+
+type DetectKeyOptions = {
+  profile?: KeyProfileName | KeyProfile | undefined;
+}
+
+type DetectedKey = {
+  name: string;
+  tonic: string;
+  type: 'major' | 'minor';
+  score: number;
+}
+
 type KeyChord = {
   name: string;
   roles: string[];
+}
+
+type KeyProfile = {
+  major: number[];
+  minor: number[];
 }
 
 type KeyScale = {
@@ -1134,6 +1166,7 @@ Types:
 type ToNoteNameOptions = {
   pitchClass?: boolean | undefined;
   sharps?: boolean | undefined;
+  key?: string | undefined;
 }
 
 ## Mode
@@ -1664,6 +1697,7 @@ Types:
 type ToNoteNameOptions = {
   pitchClass?: boolean | undefined;
   sharps?: boolean | undefined;
+  key?: string | undefined;
 }
 
 ## RhythmPattern
@@ -2013,7 +2047,7 @@ ScaleType.all(): ScaleType[]
 ScaleType.entries(): ScaleType[]
   [deprecated] Use ScaleType.all instead.
 
-ScaleType.get(type: ScaleTypeName): ScaleType
+ScaleType.get(type: ScaleTypeName | PcsetNum): ScaleType
   Get a scale type (a scale without tonic) by its name, alias, chroma or set number. It returns an empty scale type (`{ empty: true, ... }`) if it's not in the dictionary. The type has `name`, `aliases` and `intervals`, and `family` and `degree` when it's a mode of a parent scale like "harmonic major". To get a scale with notes, use `Scale.get`.
   ScaleType.get("major").name; // => "major"
   ScaleType.get("ionian").name; // => "major"
@@ -2030,7 +2064,7 @@ ScaleType.names(): string[]
 ScaleType.removeAll(): void
   Remove every scale type from the dictionary, to define your own with `ScaleType.add`. It changes the dictionary for the whole program.
 
-ScaleType.scaleType(type: ScaleTypeName): ScaleType
+ScaleType.scaleType(type: ScaleTypeName | PcsetNum): ScaleType
   [deprecated] Use ScaleType.get instead.
 
 Constants:
@@ -2053,8 +2087,6 @@ type ScaleType = {
   normalized: string;
   intervals: IntervalName[];
 }
-
-type ScaleTypeName = string | number
 
 ## Time
 
@@ -2100,6 +2132,12 @@ Time.meter(timeSignature: TimeSignatureLiteral | Meter): Meter
   Get a meter from a time signature, in quarter notes: the length of its bar, of its beat and of each of its pulses.
   Time.meter("6/8") // => { empty: false, name: "6/8", bar: [3, 1], beat: [1, 2], pulses: [[3, 2], [3, 2]] }
   Time.meter("2+2+3/8").pulses // => [[1, 1], [1, 1], [3, 2]]
+
+Time.metricWeight(position: TimeValue, timeSignature: TimeSignatureLiteral | Meter): number | null
+  Get the metric weight of a position in a meter: 1 on the downbeat, and half for each level below it, so a stronger place has a larger weight. The levels come from the meter's pulses (see `Time.meter`):
+  Time.metricWeight(0, "4/4") // => 1
+  Time.metricWeight(2, "4/4") // => 0.5
+  Time.metricWeight([1, 2], "4/4") // => 0.125
 
 Time.mul(a: TimeValue, b: TimeValue): Fraction | null
   Multiply two time values: a duration by a number of times, or by a tuplet ratio. It returns `null` if one isn't valid.

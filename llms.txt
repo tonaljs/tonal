@@ -55,7 +55,9 @@ you need in the API list instead of guessing their names.
 
 ## Time, Rhythm and Patterns
 
+- [Beat map](https://tonaljs.github.io/tonal/docs/time/beat-map.md): From positions to seconds and back, with tempo changes or the beats of a recording; quantize and groove
 - [Time duration](https://tonaljs.github.io/tonal/docs/time/duration.md)
+- [Events](https://tonaljs.github.io/tonal/docs/time/events.md): Notes and chords in time: query, move, cut, join, and play a melody on a chart's form
 - [Note Patterns](https://tonaljs.github.io/tonal/docs/time/note-patterns.md): Arpeggio orders and melodic sequences as lists of indexes
 - [Rhythm Patterns](https://tonaljs.github.io/tonal/docs/time/patterns.md): Generate, read and measure rhythm patterns
 - [Time signatures](https://tonaljs.github.io/tonal/docs/time/signatures.md)
@@ -69,6 +71,11 @@ you need in the API list instead of guessing their names.
 ## Integrations
 
 - [iReal Pro links](https://tonaljs.github.io/tonal/docs/integrations/ireal.md): Read iReal Pro links as playlists of songs, with a Chart each
+- [MIDI files](https://tonaljs.github.io/tonal/docs/integrations/midi-file.md): Read MIDI files: notes as events, tempo as a beat map, bars as a chart
+
+## Machine learning
+
+- [Tokenizers](https://tonaljs.github.io/tonal/docs/ml/tokenizers.md): Tokens for symbolic music models from tonal events, and back: REMI (MidiTok's), arrival-time and compound note tokens
 
 ## Utils
 
