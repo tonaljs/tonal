@@ -9,8 +9,8 @@ importers:
   .:
     dependencies:
       '@tonaljs/ireal':
-        specifier: 0.1.0
-        version: 0.1.0
+        specifier: 0.1.1
+        version: 0.1.1
       fumadocs-core:
         specifier: 16.19.3
         version: 16.19.3(@mdx-js/mdx@3.1.1)(@types/estree-jsx@1.0.5)(@types/hast@3.0.5)(@types/mdast@4.0.4)(@types/react@19.3.0)(flexsearch@0.7.21)(lucide-react@1.73.0(@types/react@19.3.0)(react@19.3.1))(next@16.4.6(@types/node@26.6.6)(react-dom@19.3.1(react@19.3.1))(react@19.3.1))(react-dom@19.3.1(react@19.3.1))(react@19.3.1)(zod@4.6.7)
@@ -39,8 +39,8 @@ importers:
         specifier: 1.2.1
         version: 1.2.1
       tonal:
-        specifier: 6.19.0
-        version: 6.19.0
+        specifier: 6.20.0
+        version: 6.20.0
       zod:
         specifier: ^4.6.7
         version: 4.6.7
@@ -996,17 +996,17 @@ packages:
   '@tonaljs/array@4.8.10':
     resolution: {integrity: sha512-qTkyQLM0EVQXjSIeCtVw4SHzMaNirZYfnECdaOVXU5wKsJDiWVobncbHYs7i71okNIR8QVTm/sz8p3X/BVECAA==}
 
-  '@tonaljs/chart@1.2.0':
-    resolution: {integrity: sha512-LhiRmHqoSajFpBhDQzK9S9SGmTwNzss+lTsuXbZKbYK96dzOht/wp5+bnST+sTXbMM7r4DlXi4FZrjIXUqXSUg==}
+  '@tonaljs/chart@1.2.1':
+    resolution: {integrity: sha512-mTJAIom9Uy+FKso/qoyJTWGKtulExs1DN/SUtd0/lt/nDahPhTnDyAofkVM7IrVklNjaRxfoZkBURz+GOga+RA==}
 
-  '@tonaljs/chord-detect@4.12.0':
-    resolution: {integrity: sha512-1xUUbq9iDAgGKPiiAb56ZIM1tO6XRJsklC8i0Y5iNL33zrinEdj3ImQXdya9of6ePHhSCZ7l4IQNPbBiJ878Fw==}
+  '@tonaljs/chord-detect@4.12.1':
+    resolution: {integrity: sha512-yC7fQhvZ+9QC5D8rQrbL2Kjf1qjYn34wYxg7jXdGPXmG2WTzPw5j/uum3AaVgsMW3UeaYYr4tqx7ukMA8sZjNA==}
 
-  '@tonaljs/chord-type@5.4.3':
-    resolution: {integrity: sha512-AYlLwjZHZfFEAgAH55RZ3+XwHGzLZ1aKZZnRK9wrXg0hKlCz0zldhg/iX5D+S8NilXfZAE8aGQuHixBClB7gNg==}
+  '@tonaljs/chord-type@5.5.0':
+    resolution: {integrity: sha512-xvPwNyIdDEdwWs2CoU1PK5F36OegCTjZK+IHH2MA5ghxECp+kgjAFa9D5xxW09GddKUpmMaMmy4x/roDSTceLg==}
 
-  '@tonaljs/chord@6.8.1':
-    resolution: {integrity: sha512-qcqsnQr1za9+Vqb4Xwi7FFTXa//LAKhWxkuIGZtmYqFdnf4RtZJ5GA+PayoGKXCeaJtQhK14ZGdMOvlOzN4vRg==}
+  '@tonaljs/chord@6.9.0':
+    resolution: {integrity: sha512-TYwc6HX8dC5+88v549iHsipaw64h/4VmkjrCgdJJfQacVxQvQ5kNJig7tCY6JWmZf0MtPCov1cJv8/vaj1NbSw==}
 
   '@tonaljs/collection@4.9.4':
     resolution: {integrity: sha512-u8bQu7mDqnemtF3OiUfeZ08L0RbB3Fi1IGN60eWyE9JZlPRodrYDfjGdUNARDl7GF+hjQDIbT9sNb3QtqjHkNg==}
@@ -1020,20 +1020,20 @@ packages:
   '@tonaljs/interval@5.2.1':
     resolution: {integrity: sha512-pY1/cEQr2wENqjZGyMTgL/xvVUDU78YbalNJjrW4Kh8WgFm6wO/PTrQsYNWV71It82zmvy+cS8yCo8D2bCbErw==}
 
-  '@tonaljs/ireal@0.1.0':
-    resolution: {integrity: sha512-SbPFoG+LDNivyunbEtNuOPWbyjO0pfAGcL5pfNnciPKi18RzePqjl6zYxgy+7hFG1OVL+oKMdLtH+MdifOIb1A==}
+  '@tonaljs/ireal@0.1.1':
+    resolution: {integrity: sha512-epbC/O8aynOMrzzrMFKZLPZHb732c6IQ1eGr9qrQmEYjQ7bT3oocgmscLYrDXz+7lzJdHGQqwXANNCv3g3SmRQ==}
 
-  '@tonaljs/key@4.14.1':
-    resolution: {integrity: sha512-N6rlL8LfHuEJl4UWIuPb4xi5IcGzwdxleu/UgBdGQEcDuT+/XemIg2U2XsPqLWgtbbJmefsMSUjB6zwjMydoMQ==}
+  '@tonaljs/key@4.15.0':
+    resolution: {integrity: sha512-NHBZn4xaXdr/AYRu7as3/xkfe9G3BQ00H1/FeuArwDewXV2q5xEZ1D89ZHhtNqsSBK9kT8CG+2ZGGTTUPO+xdQ==}
 
-  '@tonaljs/midi@4.11.3':
-    resolution: {integrity: sha512-d/u40x4hZxGGsBYV3Gtw2dTB0kTuivjQR+evVx2Q+wLj3cYqHQAHVc8cgdAzo1dgv3WtKs9yvbRaDBp4RGd3hQ==}
+  '@tonaljs/midi@4.12.0':
+    resolution: {integrity: sha512-c1C5GbfV/tLkmXfyduYXn9uh1kKoRyyUK6/4YLT7i/zEh3m/SE+EVlxvv0DtjQ5w0qr7rV/pFtiz/mAtFNFUjg==}
 
-  '@tonaljs/mode@4.9.11':
-    resolution: {integrity: sha512-faTKUuabv9bcaBNOfIMPgwyfMbxEigVLts3Ods2/HdAu0LiI4WXE0Wp+/As//XHYCawgPsVwk/wxboUOCujJDA==}
+  '@tonaljs/mode@4.9.12':
+    resolution: {integrity: sha512-dRInuvQPaUfkcfXNLwNhmftXS3rtD1g/W7ZnVRNIVZ6Tfjz4RTCrgjEwkMOWY3qM5hK3XFxHtWfE8zXwtpggvA==}
 
-  '@tonaljs/note@4.14.1':
-    resolution: {integrity: sha512-3/vPD5fAc15cLYVneyrIX3YrPKaSsuOvJRQq7b4AsmqQC5BMGDTstR6n+WEk74k3rVB0QgiVNkFdDzbGb1MBnw==}
+  '@tonaljs/note@4.14.2':
+    resolution: {integrity: sha512-PpK7l9X5m4c2U6SDO4T03NVU1fR7vx2Fz5WcqQU4U72KMp9+h58/RSV5HoDNtXInO5W0uVeNPNM1XWODKnFN1g==}
 
   '@tonaljs/pattern@1.0.1':
     resolution: {integrity: sha512-QfDsKIJ5UTMKJAo5olF130BJIJF/VUZv7ncZYzpvxl9uzcFl45mcYAtVBTXXUcR/4vdcAWV6+qGk0ZnzKra93A==}
@@ -1053,11 +1053,11 @@ packages:
   '@tonaljs/pitch@5.0.5':
     resolution: {integrity: sha512-hSjevO+GpSYo9yLRNjooNkPE9csBxRZJFM6512faxf4YWBOoYhJdomvIpzCQmKr6jsvKXrknFn2rURsskwjT4w==}
 
-  '@tonaljs/progression@4.12.0':
-    resolution: {integrity: sha512-8Y7PShScs/tSt07t5JyHHPcQKTRBGQx9ftYwOJA+t05Qa4vGZYliCAvjT1hmKKB7jPou7fYMk5BJGQsIvzYTyg==}
+  '@tonaljs/progression@4.12.1':
+    resolution: {integrity: sha512-SOKazAZQKQYXrgD2BSLaOSrZRQfaJDaRERhqZdyZXJEZzTKtNRxNQhvRG0OBZYnoSV5P4oY8xGnwEj3JJIhAug==}
 
-  '@tonaljs/range@4.9.11':
-    resolution: {integrity: sha512-h3+VT/LRius5/xghVuodGN5MtpK7oH9NCwKEs6V28QOozsYM1N6NMEs/pykgfIpHE/+6IboUAPMIn7/SF3XcGQ==}
+  '@tonaljs/range@4.9.12':
+    resolution: {integrity: sha512-Xpq70Jr0ymjqpRxuTCtiSMGwchP7hSXJVWF9BKrA14VB5X9TxJZPSnOw4VsUS0tpfvhoQBkVW7w/TALqpFswyA==}
 
   '@tonaljs/rhythm-pattern@1.1.1':
     resolution: {integrity: sha512-MI5sW4l+fPr6+7cjii73AQ0SnonQi0zo1TDSL42LJymSBxpWz2bk9YJNr6p2WY1ny7W7U5Y8y4ehEkKojM+yfw==}
@@ -1065,26 +1065,26 @@ packages:
   '@tonaljs/roman-numeral@4.10.4':
     resolution: {integrity: sha512-xMvbcmkjXjqN1gWHd+j3fg9FMnow/APsfeHXOd0AHpkyxkfN80VTWasXOCdBomBAzLWBEiMLWNLJFIFpPdXmcg==}
 
-  '@tonaljs/scale-type@4.10.3':
-    resolution: {integrity: sha512-wnG7AN7da34kB0cHM/UIoIKRR80WPD5sgCJ9JL2AUXHCcZw7G1Khjk1HKH6xTyRmUXAW6sB2cBNIALEOElVySg==}
+  '@tonaljs/scale-type@4.11.0':
+    resolution: {integrity: sha512-3U9w4ehI6KA1fAY2i7MFpUCybNIS2/J8uVc2zQbnIfvpnxa6p5qrGB7CvVKOIJGo5ogiWT5ycJbfnowj8tBR0g==}
 
-  '@tonaljs/scale@4.17.1':
-    resolution: {integrity: sha512-tBqpFoTbRUTb+6M8NqDO4fFtQYDh+EswvDxn0XgCWc8h0foioGCNFCTZ7qcdnU9DVR1KglNSmW4hslwcbNtbjg==}
+  '@tonaljs/scale@4.17.2':
+    resolution: {integrity: sha512-Piv7UrYdQUXGTNI8IZsiOYe9j2yAGk28yofxcnuO/IIIyeeqAuYZjJdONTPRtSRdARCVuajSHAYj/XC5nfkTPw==}
 
   '@tonaljs/time-signature@4.10.4':
     resolution: {integrity: sha512-CWraMSKMdBijPbz9AuJLJ04T0jgAKyZU6ld77l0pPwwXx8C1yGiOOPMr4VLjr5k7t8ONFnpXDHWmusXJDPTTlw==}
 
-  '@tonaljs/time@1.0.1':
-    resolution: {integrity: sha512-42zzW0QCME965TV2CTV/JnEWoXWViuoJQoiGfunvIAph/Of8haGED7q3/EXfFF+DKB1Za33jz6J24KzZ2DDchw==}
+  '@tonaljs/time@1.1.0':
+    resolution: {integrity: sha512-Pagew83S8cAVGWI/450nZFwScTAwc2OLe8sPxgRprQz3UlHA/G4pCJTRj1tLGJWzZjNCpZY/MUiLjTflPQSSxQ==}
 
-  '@tonaljs/voice-leading@5.2.5':
-    resolution: {integrity: sha512-KgxrntCZkjuRe5Rz4s+xYyhAR2xH8N3Sgk9tvw3Bf2bnuX2DFYFrIFrscDb1Q1xNK+oLaMZgRWr+MWjasW2tgw==}
+  '@tonaljs/voice-leading@5.2.6':
+    resolution: {integrity: sha512-WHJmTV74QR0Oyrt93N8/D4urk/dXiBD3SM6xWlahIoN7nT4NW+SzB3eChSQNfTekNY4IShH1ML7DXD9gRU6MPA==}
 
-  '@tonaljs/voicing-dictionary@5.1.17':
-    resolution: {integrity: sha512-fCE+6sfC8kzFVwo7OXy5d4g1He7DosWzXA4AUxZ8APzsMjF3Hnnz7JbDu1oJEounBtW59xVvwQXmiXQT+JZryQ==}
+  '@tonaljs/voicing-dictionary@5.1.18':
+    resolution: {integrity: sha512-xtfEj4dFj3u4og8jOjbyFs4piU/aXO3KpO1hJyfG6Y4wAkNA8oOP73NnxDflo4SlPrn5kpYc/XW9iBxCCPwweA==}
 
-  '@tonaljs/voicing@5.4.4':
-    resolution: {integrity: sha512-/z5TdfDzQX+Kwl1JzdIgz2VyEizaB2VLbBMd+QtWJtUHoQLnZCnxlku1GBXARzQCrsH8V7RszA8bsMqoOaimsQ==}
+  '@tonaljs/voicing@5.4.6':
+    resolution: {integrity: sha512-TYodVa3a0K5PEjCOzERfKdulcUBFfwXGEelZzWlvIUR4SeWv1JhJzghHXgZ4JL21E02KkPfAgGhhMtgPQRrQiQ==}
 
   '@types/acorn@4.0.6':
     resolution: {integrity: sha512-veQTnWP+1D/xbxVrPC3zHnCZRjSrKfhbMUlEA43iMZLu7EsnTtkJklIuwrCPbOi8YkvDQAiW05VQQFvvz9oieQ==}
@@ -2571,8 +2571,8 @@ packages:
     resolution: {integrity: sha512-65P7iz6X5yEr1cwcgvQxbbIw7Uk3gOy5dIdtZ4rDveLqhrdJP+Li/Hx6tyK0NEb+2GCyneCMJiGqrADCSNk8sQ==}
     engines: {node: '>=8.0'}
 
-  tonal@6.19.0:
-    resolution: {integrity: sha512-rSheLaWMZtU9E6B4ZSkZ8I/KBrMXO+HJo4b5QbFQFJBJWv0qoLVsLZKD9DCrU9nS4St4nxqt67Z0RU6cXNNzLQ==}
+  tonal@6.20.0:
+    resolution: {integrity: sha512-LC1vqeatKg2Z4jKuSDC9bK/AcQJXe/YXYuq9fO1JwR3XyIXRA4IiOfEKZqmprfJVZm6pxCRKkOKIv4NP2ZhjCw==}
 
   trim-lines@3.0.1:
     resolution: {integrity: sha512-kRj8B+YHZCc9kQYdWfJB2/oUl9rA99qbowYYBtr4ui4mZyAQ2JpvVBd/6U2YloATfqBhBTSMhTpgBHtU0Mf3Rg==}
@@ -3494,34 +3494,34 @@ snapshots:
     dependencies:
       '@tonaljs/pitch-note': 6.2.2
 
-  '@tonaljs/chart@1.2.0':
+  '@tonaljs/chart@1.2.1':
     dependencies:
-      '@tonaljs/chord': 6.8.1
-      '@tonaljs/time': 1.0.1
+      '@tonaljs/chord': 6.9.0
+      '@tonaljs/time': 1.1.0
 
-  '@tonaljs/chord-detect@4.12.0':
+  '@tonaljs/chord-detect@4.12.1':
     dependencies:
-      '@tonaljs/chord-type': 5.4.3
+      '@tonaljs/chord-type': 5.5.0
       '@tonaljs/pcset': 4.10.9
       '@tonaljs/pitch-distance': 5.1.4
       '@tonaljs/pitch-interval': 6.4.2
       '@tonaljs/pitch-note': 6.2.2
 
-  '@tonaljs/chord-type@5.4.3':
+  '@tonaljs/chord-type@5.5.0':
     dependencies:
       '@tonaljs/pcset': 4.10.9
       '@tonaljs/pitch-interval': 6.4.2
 
-  '@tonaljs/chord@6.8.1':
+  '@tonaljs/chord@6.9.0':
     dependencies:
-      '@tonaljs/chord-detect': 4.12.0
-      '@tonaljs/chord-type': 5.4.3
+      '@tonaljs/chord-detect': 4.12.1
+      '@tonaljs/chord-type': 5.5.0
       '@tonaljs/collection': 4.9.4
       '@tonaljs/interval': 5.2.1
       '@tonaljs/pcset': 4.10.9
       '@tonaljs/pitch-distance': 5.1.4
       '@tonaljs/pitch-note': 6.2.2
-      '@tonaljs/scale-type': 4.10.3
+      '@tonaljs/scale-type': 4.11.0
 
   '@tonaljs/collection@4.9.4': {}
 
@@ -3540,38 +3540,39 @@ snapshots:
       '@tonaljs/pitch-distance': 5.1.4
       '@tonaljs/pitch-interval': 6.4.2
 
-  '@tonaljs/ireal@0.1.0':
+  '@tonaljs/ireal@0.1.1':
     dependencies:
-      '@tonaljs/chart': 1.2.0
-      '@tonaljs/chord': 6.8.1
+      '@tonaljs/chart': 1.2.1
+      '@tonaljs/chord': 6.9.0
 
-  '@tonaljs/key@4.14.1':
+  '@tonaljs/key@4.15.0':
     dependencies:
-      '@tonaljs/chord': 6.8.1
-      '@tonaljs/note': 4.14.1
+      '@tonaljs/chord': 6.9.0
+      '@tonaljs/note': 4.14.2
       '@tonaljs/pitch-distance': 5.1.4
       '@tonaljs/pitch-interval': 6.4.2
       '@tonaljs/pitch-note': 6.2.2
-      '@tonaljs/progression': 4.12.0
+      '@tonaljs/progression': 4.12.1
       '@tonaljs/roman-numeral': 4.10.4
-      '@tonaljs/scale-type': 4.10.3
+      '@tonaljs/scale-type': 4.11.0
+      '@tonaljs/time': 1.1.0
 
-  '@tonaljs/midi@4.11.3':
+  '@tonaljs/midi@4.12.0':
     dependencies:
       '@tonaljs/pitch-note': 6.2.2
 
-  '@tonaljs/mode@4.9.11':
+  '@tonaljs/mode@4.9.12':
     dependencies:
       '@tonaljs/collection': 4.9.4
       '@tonaljs/interval': 5.2.1
       '@tonaljs/pcset': 4.10.9
       '@tonaljs/pitch-distance': 5.1.4
       '@tonaljs/pitch-note': 6.2.2
-      '@tonaljs/scale-type': 4.10.3
+      '@tonaljs/scale-type': 4.11.0
 
-  '@tonaljs/note@4.14.1':
+  '@tonaljs/note@4.14.2':
     dependencies:
-      '@tonaljs/midi': 4.11.3
+      '@tonaljs/midi': 4.12.0
       '@tonaljs/pitch': 5.0.5
       '@tonaljs/pitch-distance': 5.1.4
       '@tonaljs/pitch-interval': 6.4.2
@@ -3603,19 +3604,19 @@ snapshots:
 
   '@tonaljs/pitch@5.0.5': {}
 
-  '@tonaljs/progression@4.12.0':
+  '@tonaljs/progression@4.12.1':
     dependencies:
-      '@tonaljs/chord': 6.8.1
-      '@tonaljs/chord-type': 5.4.3
+      '@tonaljs/chord': 6.9.0
+      '@tonaljs/chord-type': 5.5.0
       '@tonaljs/pitch-distance': 5.1.4
       '@tonaljs/pitch-interval': 6.4.2
       '@tonaljs/pitch-note': 6.2.2
       '@tonaljs/roman-numeral': 4.10.4
 
-  '@tonaljs/range@4.9.11':
+  '@tonaljs/range@4.9.12':
     dependencies:
       '@tonaljs/collection': 4.9.4
-      '@tonaljs/midi': 4.11.3
+      '@tonaljs/midi': 4.12.0
 
   '@tonaljs/rhythm-pattern@1.1.1': {}
 
@@ -3625,47 +3626,47 @@ snapshots:
       '@tonaljs/pitch-interval': 6.4.2
       '@tonaljs/pitch-note': 6.2.2
 
-  '@tonaljs/scale-type@4.10.3':
+  '@tonaljs/scale-type@4.11.0':
     dependencies:
       '@tonaljs/pcset': 4.10.9
 
-  '@tonaljs/scale@4.17.1':
+  '@tonaljs/scale@4.17.2':
     dependencies:
-      '@tonaljs/chord': 6.8.1
-      '@tonaljs/chord-detect': 4.12.0
-      '@tonaljs/chord-type': 5.4.3
+      '@tonaljs/chord': 6.9.0
+      '@tonaljs/chord-detect': 4.12.1
+      '@tonaljs/chord-type': 5.5.0
       '@tonaljs/collection': 4.9.4
-      '@tonaljs/note': 4.14.1
+      '@tonaljs/note': 4.14.2
       '@tonaljs/pcset': 4.10.9
       '@tonaljs/pitch-distance': 5.1.4
       '@tonaljs/pitch-note': 6.2.2
-      '@tonaljs/scale-type': 4.10.3
+      '@tonaljs/scale-type': 4.11.0
 
   '@tonaljs/time-signature@4.10.4': {}
 
-  '@tonaljs/time@1.0.1':
+  '@tonaljs/time@1.1.0':
     dependencies:
       '@tonaljs/duration-value': 4.9.3
       '@tonaljs/time-signature': 4.10.4
 
-  '@tonaljs/voice-leading@5.2.5':
+  '@tonaljs/voice-leading@5.2.6':
     dependencies:
-      '@tonaljs/note': 4.14.1
+      '@tonaljs/note': 4.14.2
 
-  '@tonaljs/voicing-dictionary@5.1.17':
+  '@tonaljs/voicing-dictionary@5.1.18':
     dependencies:
-      '@tonaljs/chord': 6.8.1
-      '@tonaljs/note': 4.14.1
-      '@tonaljs/voice-leading': 5.2.5
+      '@tonaljs/chord': 6.9.0
+      '@tonaljs/note': 4.14.2
+      '@tonaljs/voice-leading': 5.2.6
 
-  '@tonaljs/voicing@5.4.4':
+  '@tonaljs/voicing@5.4.6':
     dependencies:
-      '@tonaljs/chord': 6.8.1
+      '@tonaljs/chord': 6.9.0
       '@tonaljs/interval': 5.2.1
-      '@tonaljs/note': 4.14.1
-      '@tonaljs/range': 4.9.11
-      '@tonaljs/voice-leading': 5.2.5
-      '@tonaljs/voicing-dictionary': 5.1.17
+      '@tonaljs/note': 4.14.2
+      '@tonaljs/range': 4.9.12
+      '@tonaljs/voice-leading': 5.2.6
+      '@tonaljs/voicing-dictionary': 5.1.18
 
   '@types/acorn@4.0.6':
     dependencies:
@@ -5423,34 +5424,34 @@ snapshots:
     dependencies:
       is-number: 7.0.0
 
-  tonal@6.19.0:
+  tonal@6.20.0:
     dependencies:
       '@tonaljs/abc-notation': 4.9.8
       '@tonaljs/array': 4.8.10
-      '@tonaljs/chart': 1.2.0
-      '@tonaljs/chord': 6.8.1
-      '@tonaljs/chord-type': 5.4.3
+      '@tonaljs/chart': 1.2.1
+      '@tonaljs/chord': 6.9.0
+      '@tonaljs/chord-type': 5.5.0
       '@tonaljs/collection': 4.9.4
       '@tonaljs/core': 5.1.2
       '@tonaljs/duration-value': 4.9.3
       '@tonaljs/interval': 5.2.1
-      '@tonaljs/key': 4.14.1
-      '@tonaljs/midi': 4.11.3
-      '@tonaljs/mode': 4.9.11
-      '@tonaljs/note': 4.14.1
+      '@tonaljs/key': 4.15.0
+      '@tonaljs/midi': 4.12.0
+      '@tonaljs/mode': 4.9.12
+      '@tonaljs/note': 4.14.2
       '@tonaljs/pattern': 1.0.1
       '@tonaljs/pcset': 4.10.9
-      '@tonaljs/progression': 4.12.0
-      '@tonaljs/range': 4.9.11
+      '@tonaljs/progression': 4.12.1
+      '@tonaljs/range': 4.9.12
       '@tonaljs/rhythm-pattern': 1.1.1
       '@tonaljs/roman-numeral': 4.10.4
-      '@tonaljs/scale': 4.17.1
-      '@tonaljs/scale-type': 4.10.3
-      '@tonaljs/time': 1.0.1
+      '@tonaljs/scale': 4.17.2
+      '@tonaljs/scale-type': 4.11.0
+      '@tonaljs/time': 1.1.0
       '@tonaljs/time-signature': 4.10.4
-      '@tonaljs/voice-leading': 5.2.5
-      '@tonaljs/voicing': 5.4.4
-      '@tonaljs/voicing-dictionary': 5.1.17
+      '@tonaljs/voice-leading': 5.2.6
+      '@tonaljs/voicing': 5.4.6
+      '@tonaljs/voicing-dictionary': 5.1.18
 
   trim-lines@3.0.1: {}
 
