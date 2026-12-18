@@ -1,6 +1,6 @@
 {
   "name": "@tonaljs/chord-detect",
-  "version": "4.12.0",
+  "version": "4.12.1",
   "description": "Detect chord name based on note names",
   "keywords": [
     "chord-detect",
@@ -17,7 +17,7 @@
   "types": "dist/index.d.ts",
   "sideEffects": false,
   "dependencies": {
-    "@tonaljs/chord-type": "5.4.3",
+    "@tonaljs/chord-type": "5.5.0",
     "@tonaljs/pitch-distance": "5.1.4",
     "@tonaljs/pitch-interval": "6.4.2",
     "@tonaljs/pitch-note": "6.2.2",

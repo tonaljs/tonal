@@ -1,6 +1,6 @@
 {
   "name": "@tonaljs/midi",
-  "version": "4.11.3",
+  "version": "4.12.0",
   "description": "Functions to work with midi numbers",
   "keywords": [
     "note",

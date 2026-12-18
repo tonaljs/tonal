@@ -1,5 +1,12 @@
 # @tonaljs/mode
 
+## 4.9.12
+
+### Patch Changes
+
+- Updated dependencies [1cef604]
+  - @tonaljs/scale-type@4.11.0
+
 ## 4.9.11
 
 ### Patch Changes

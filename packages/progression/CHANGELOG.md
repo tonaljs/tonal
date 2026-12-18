@@ -1,5 +1,15 @@
 # @tonaljs/progression
 
+## 4.12.1
+
+### Patch Changes
+
+- Updated dependencies [f5e7797]
+- Updated dependencies [57d6bc6]
+- Updated dependencies [1cef604]
+  - @tonaljs/chord-type@5.5.0
+  - @tonaljs/chord@6.9.0
+
 ## 4.12.0
 
 ### Minor Changes

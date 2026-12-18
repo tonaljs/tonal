@@ -1,5 +1,15 @@
 # @tonaljs/chord-type
 
+## 5.5.0
+
+### Minor Changes
+
+- 1cef604: Chord and scale type names for editors to suggest: `ChordTypeName` and `ScaleTypeName` still accept any string, and list the names, symbols and aliases in the dictionary (`KnownChordTypeName`, `KnownScaleTypeName`), so `ChordType.get`, `ScaleType.get` and `Chord.getChord` suggest them.
+
+### Patch Changes
+
+- f5e7797: `ø7` is an alias of the half-diminished chord, like `h7` (and `ø9` and `h9` of the ninth): `Bø7` is B D F A. Before, `Chord.get("Bø7")` was empty, and so was the chord of the numeral `viiø7` in `Progression.fromRomanNumerals`.
+
 ## 5.4.3
 
 ### Patch Changes

@@ -1,6 +1,6 @@
 {
   "name": "@tonaljs/note",
-  "version": "4.14.1",
+  "version": "4.14.2",
   "description": "Parse and manipulate music notes in scientific notation",
   "keywords": [
     "note",
@@ -20,7 +20,7 @@
     "@tonaljs/pitch-interval": "6.4.2",
     "@tonaljs/pitch-distance": "5.1.4",
     "@tonaljs/pitch-note": "6.2.2",
-    "@tonaljs/midi": "4.11.3"
+    "@tonaljs/midi": "4.12.0"
   },
   "author": "danigb@gmail.com",
   "license": "MIT",

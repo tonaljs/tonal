@@ -1,5 +1,19 @@
 # @tonaljs/time
 
+## 1.1.0
+
+### Minor Changes
+
+- e63ed81: `Time.metricWeight(position, timeSignature)`: how strong a place in the bar is, 1 on the downbeat and half for each level below it, with the levels from the meter's pulses (in 4/4 the third beat is 1/2, the second and fourth 1/4; in 6/8 the second dotted quarter is 1/2; in 2+2+3/8 each group starts at 1/2). The beat strengths of music21, with triplets at the level of the eighths.
+
+### Patch Changes
+
+- e481ce3: Fixes from running the music-in-time packages over 230,000 MIDI files and scores:
+
+  - `BeatMap.quantize`: a beat whose notes are all on the grid of a candidate takes the smallest such candidate, so positions already on a grid stay where they are (a note at 5/6 of a beat went to the next downbeat with `[1, 2, 3, 4, 6]`). The docs say to quantize each voice on its own: voices can need different divisions in one beat.
+  - Grooves: a groove with two steps played at the same place (closer than 1e-9 of a beat) isn't valid, so `straighten` stays the exact inverse of `applyGroove`.
+  - `Time.metricWeight` is 4.5 times faster (integer arithmetic, and time signatures read once).
+
 ## 1.0.1
 
 ### Patch Changes

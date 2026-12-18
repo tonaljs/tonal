@@ -1,5 +1,12 @@
 # @tonaljs/scale-dictionary
 
+## 4.8.17
+
+### Patch Changes
+
+- Updated dependencies [1cef604]
+  - @tonaljs/scale-type@4.11.0
+
 ## 4.8.16
 
 ### Patch Changes
