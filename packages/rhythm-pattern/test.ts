@@ -65,6 +65,20 @@ describe("rhythm-pattern", () => {
     expect(R.euclid(4, 4)).toEqual([1, 1, 1, 1]);
     expect(R.euclid(0, 0)).toEqual([]);
   });
+
+  it("generates maximally even euclidian patterns for longer loops", () => {
+    // 22 * (30 / 44) is 14.999999999999998, so the beat on step 22 moved to 23
+    expect(R.euclid(44, 30).join("")).toBe(
+      "10110110110110110110111011011011011011011011",
+    );
+    for (let n = 25; n <= 128; n++) {
+      for (let k = 0; k <= n; k++) {
+        const p = R.euclid(n, k);
+        expect(R.isMaximallyEven(p), `euclid(${n}, ${k})`).toBe(true);
+        expect(p.filter((x) => x === 1).length).toBe(k);
+      }
+    }
+  });
 });
 
 // The six timelines of Toussaint's The Geometry of Musical Rhythm (ch. 7), as
