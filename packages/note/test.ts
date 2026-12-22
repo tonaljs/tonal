@@ -123,6 +123,13 @@ describe("note", () => {
     expect(Note.enharmonic("F2", "Eb")).toBe("");
   });
 
+  test("enharmonic keeps the octave of a note spelled as the destination", () => {
+    expect(Note.enharmonic("Cb4", "Cb")).toBe("Cb4");
+    expect(Note.enharmonic("B#3", "B#")).toBe("B#3");
+    expect(Note.enharmonic("Cbb4", "Cbb")).toBe("Cbb4");
+    expect(Note.enharmonic("B##3", "B##")).toBe("B##3");
+  });
+
   test("transposeFifths", () => {
     expect(Note.transposeFifths("G4", 3)).toEqual("E6");
     expect(Note.transposeFifths("G", 3)).toEqual("E");

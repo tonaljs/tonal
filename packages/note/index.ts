@@ -571,14 +571,9 @@ export function enharmonic(noteName: string, destName?: string) {
   // detect any octave overflow
   const srcChroma = src.chroma - src.alt;
   const destChroma = dest.chroma - dest.alt;
-  const destOctOffset =
-    srcChroma > 11 || destChroma < 0
-      ? -1
-      : srcChroma < 0 || destChroma > 11
-        ? +1
-        : 0;
+  const octavesOver = (chroma: number) => Math.floor(chroma / 12);
   // calculate the new octave
-  const destOct = src.oct + destOctOffset;
+  const destOct = src.oct - octavesOver(srcChroma) + octavesOver(destChroma);
   return dest.pc + destOct;
 }
 
