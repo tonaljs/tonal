@@ -123,6 +123,30 @@ describe("note", () => {
     expect(Note.enharmonic("F2", "Eb")).toBe("");
   });
 
+  test("enharmonic keeps the octave when the destination is the same pitch class", () => {
+    expect(Note.enharmonic("Cb4", "Cb")).toBe("Cb4");
+    expect(Note.enharmonic("Cbb4", "Cbb")).toBe("Cbb4");
+    expect(Note.enharmonic("B#4", "B#")).toBe("B#4");
+    expect(Note.enharmonic("B##4", "B##")).toBe("B##4");
+  });
+
+  test("enharmonic to a pitch class has the same height", () => {
+    const letters = "C D E F G A B".split(" ");
+    const pcs = ["bb", "b", "", "#", "##"].flatMap((acc) =>
+      letters.map((letter) => letter + acc),
+    );
+    pcs.forEach((pc) => {
+      const note = Note.get(pc + "4");
+      pcs
+        .filter((dest) => Note.chroma(dest) === note.chroma)
+        .forEach((dest) => {
+          const respelled = Note.get(Note.enharmonic(note.name, dest));
+          expect(respelled.pc).toBe(dest);
+          expect(respelled.height).toBe(note.height);
+        });
+    });
+  });
+
   test("transposeFifths", () => {
     expect(Note.transposeFifths("G4", 3)).toEqual("E6");
     expect(Note.transposeFifths("G", 3)).toEqual("E");
