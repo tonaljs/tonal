@@ -60,7 +60,7 @@ Chord.get("Cmaj7/B"); // =>
 //   intervals: [ '7M', '8P', '10M', '12P' ],
 //   quality: 'Major',
 //   family: 'major',
-//   aliases: [ 'maj7', 'Δ', 'ma7', 'M7', 'Maj7', '^7' ],
+//   aliases: [ 'maj7', 'Δ', 'Δ7', 'ma7', 'M7', 'Maj7', '^7' ],
 //   symbol: 'Cmaj7/B',
 //   tonic: 'C',
 //   type: 'major seventh',

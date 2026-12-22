@@ -8,7 +8,7 @@
 const CHORDS = [
   // ==Major==
   ["1P 3M 5P", "major", "M ^  maj"],
-  ["1P 3M 5P 7M", "major seventh", "maj7 Δ ma7 M7 Maj7 ^7"],
+  ["1P 3M 5P 7M", "major seventh", "maj7 Δ Δ7 ma7 M7 Maj7 ^7"],
   ["1P 3M 5P 7M 9M", "major ninth", "maj9 Δ9 ma9 M9 Maj9 ^9"],
   ["1P 3M 5P 7M 9M 11P", "major eleventh", "maj11 Maj11 M11 Δ11 ma11 ^11"],
   ["1P 3M 5P 7M 9M 13M", "major thirteenth", "maj13 Δ13 ma13 M13 Maj13 ^13"],
