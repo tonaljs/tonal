@@ -16,6 +16,17 @@ describe("tonal-chord", () => {
     expect(Chord.get("Bø7").symbol).toEqual("Bø7");
     expect(Chord.get("F#ø7/C").notes).toEqual(["C", "E", "F#", "A"]);
   });
+  test("the spellings of a major seventh also work for 9, 11 and 13", () => {
+    for (const spelling of ["maj", "Maj", "ma", "M", "Δ", "^"]) {
+      for (const number of ["9", "11", "13"]) {
+        const { notes, symbol } = Chord.get("C" + spelling + number);
+        expect(notes, symbol).toEqual(Chord.get("Cmaj" + number).notes);
+        expect(symbol).toEqual("C" + spelling + number);
+      }
+    }
+    expect(Chord.get("CM9").notes).toEqual(["C", "E", "G", "B", "D"]);
+    expect(Chord.get("FM13/A").notes).toEqual(["A", "C", "E", "G", "D", "F"]);
+  });
   test("tokenize", () => {
     expect(Chord.tokenize("Cmaj7")).toEqual(["C", "maj7", ""]);
     expect(Chord.tokenize("c7")).toEqual(["C", "7", ""]);
