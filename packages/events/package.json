@@ -1,6 +1,6 @@
 {
   "name": "@tonaljs/events",
-  "version": "0.1.0",
+  "version": "0.1.1",
   "description": "Events in musical time: query, move, cut, join and place notes and chords played over a chart",
   "keywords": [
     "events",
@@ -18,7 +18,7 @@
   "types": "dist/index.d.ts",
   "sideEffects": false,
   "dependencies": {
-    "@tonaljs/chart": "1.2.1",
+    "@tonaljs/chart": "1.2.2",
     "@tonaljs/time": "1.1.0"
   },
   "author": "danigb@gmail.com",

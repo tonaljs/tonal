@@ -1,6 +1,6 @@
 {
   "name": "@tonaljs/key",
-  "version": "4.15.0",
+  "version": "4.15.1",
   "description": "Functions to work with musical keys",
   "keywords": [
     "key",
@@ -16,18 +16,18 @@
   "types": "dist/index.d.ts",
   "sideEffects": false,
   "dependencies": {
-    "@tonaljs/chord": "6.9.0",
-    "@tonaljs/note": "4.14.2",
+    "@tonaljs/chord": "6.9.1",
+    "@tonaljs/note": "4.14.3",
     "@tonaljs/pitch-distance": "5.1.4",
     "@tonaljs/pitch-interval": "6.4.2",
     "@tonaljs/pitch-note": "6.2.2",
-    "@tonaljs/progression": "4.12.1",
+    "@tonaljs/progression": "4.12.2",
     "@tonaljs/roman-numeral": "4.10.4",
     "@tonaljs/scale-type": "4.11.0",
     "@tonaljs/time": "1.1.0"
   },
   "devDependencies": {
-    "@tonaljs/scale": "4.17.2"
+    "@tonaljs/scale": "4.17.3"
   },
   "author": "danigb@gmail.com",
   "license": "MIT",

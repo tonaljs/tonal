@@ -1,6 +1,6 @@
 {
   "name": "@tonaljs/harmony",
-  "version": "0.1.0",
+  "version": "0.1.1",
   "description": "Chords and keys from notes: the chords that explain some notes, and chords and keys over time",
   "keywords": [
     "harmony",
@@ -19,12 +19,12 @@
   "types": "dist/index.d.ts",
   "sideEffects": false,
   "dependencies": {
-    "@tonaljs/chart": "1.2.1",
-    "@tonaljs/chord": "6.9.0",
-    "@tonaljs/chord-type": "5.5.0",
+    "@tonaljs/chart": "1.2.2",
+    "@tonaljs/chord": "6.9.1",
+    "@tonaljs/chord-type": "5.5.1",
     "@tonaljs/pitch-distance": "5.1.4",
     "@tonaljs/pitch-note": "6.2.2",
-    "@tonaljs/progression": "4.12.1",
+    "@tonaljs/progression": "4.12.2",
     "@tonaljs/time": "1.1.0"
   },
   "author": "danigb@gmail.com",

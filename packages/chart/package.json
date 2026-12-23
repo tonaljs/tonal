@@ -1,6 +1,6 @@
 {
   "name": "@tonaljs/chart",
-  "version": "1.2.1",
+  "version": "1.2.2",
   "description": "Chord charts: bars, sections and meters, the played form, and the chord at a position",
   "keywords": [
     "chart",
@@ -18,7 +18,7 @@
   "types": "dist/index.d.ts",
   "sideEffects": false,
   "dependencies": {
-    "@tonaljs/chord": "6.9.0",
+    "@tonaljs/chord": "6.9.1",
     "@tonaljs/time": "1.1.0"
   },
   "author": "danigb@gmail.com",

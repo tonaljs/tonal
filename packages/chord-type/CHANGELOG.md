@@ -1,5 +1,12 @@
 # @tonaljs/chord-type
 
+## 5.5.1
+
+### Patch Changes
+
+- dfd9f5d: `Δ7` is an alias of the major seventh, like `Δ` and `^7`: `CΔ7` is C E G B. Before, `Chord.get("CΔ7")` was empty, and so were `CΔ7/E` and `CΔ7#11`.
+- 1f85c80: The spellings of the major seventh also work for the major 9, 11 and 13 chords: `CM9`, `CMaj9`, `Cma9`, `Cma11`, `CM13`, `Cma13` and `CΔ13` were empty. The names from `Chord.detect` don't change.
+
 ## 5.5.0
 
 ### Minor Changes

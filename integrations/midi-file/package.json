@@ -1,6 +1,6 @@
 {
   "name": "@tonaljs/midi-file",
-  "version": "0.1.0",
+  "version": "0.1.1",
   "description": "Read and write MIDI files: every event of their tracks, and their notes, tempo, bars and keys as tonal events, a beat map and a chart",
   "keywords": [
     "midi",
@@ -20,7 +20,7 @@
   "sideEffects": false,
   "dependencies": {
     "@tonaljs/beat-map": "0.1.0",
-    "@tonaljs/chart": "1.2.1",
+    "@tonaljs/chart": "1.2.2",
     "@tonaljs/midi": "4.12.0",
     "@tonaljs/time": "1.1.0"
   },
@@ -33,6 +33,6 @@
     "build": "tsdown"
   },
   "devDependencies": {
-    "@tonaljs/events": "0.1.0"
+    "@tonaljs/events": "0.1.1"
   }
 }

@@ -1,6 +1,6 @@
 {
   "name": "@tonaljs/modules",
-  "version": "4.8.31",
+  "version": "4.8.32",
   "description": "deprecated",
   "keywords": [],
   "main": "dist/index.js",
@@ -11,7 +11,7 @@
   "types": "dist/index.d.ts",
   "sideEffects": false,
   "dependencies": {
-    "tonal": "6.20.0"
+    "tonal": "6.20.1"
   },
   "author": "danigb@gmail.com",
   "license": "MIT",

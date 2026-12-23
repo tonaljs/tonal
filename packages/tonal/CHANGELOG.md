@@ -1,5 +1,29 @@
 # tonal
 
+## 6.20.1
+
+### Patch Changes
+
+- dfd9f5d: `Δ7` is an alias of the major seventh, like `Δ` and `^7`: `CΔ7` is C E G B. Before, `Chord.get("CΔ7")` was empty, and so were `CΔ7/E` and `CΔ7#11`.
+- 1577107: `RhythmPattern.euclid` places each beat with exact integer math. A rounded quotient put some beats one step late, so `euclid(44, 30)`, `euclid(46, 26)` and `euclid(52, 30)` (and 61 more longer loops up to 128 steps) were not maximally even.
+- 1f85c80: The spellings of the major seventh also work for the major 9, 11 and 13 chords: `CM9`, `CMaj9`, `Cma9`, `Cma11`, `CM13`, `Cma13` and `CΔ13` were empty. The names from `Chord.detect` don't change.
+- b485a00: `Note.enharmonic` keeps the octave of a note that is already spelled as the given pitch class: `Note.enharmonic("Cb4", "Cb")` is `"Cb4"`. Before, it was `"Cb3"` (and `Note.enharmonic("B#3", "B#")` was `"B#2"`).
+- Updated dependencies [dfd9f5d]
+- Updated dependencies [1577107]
+- Updated dependencies [1f85c80]
+- Updated dependencies [b485a00]
+  - @tonaljs/chord-type@5.5.1
+  - @tonaljs/rhythm-pattern@1.1.2
+  - @tonaljs/note@4.14.3
+  - @tonaljs/chord@6.9.1
+  - @tonaljs/progression@4.12.2
+  - @tonaljs/scale@4.17.3
+  - @tonaljs/key@4.15.1
+  - @tonaljs/voice-leading@5.2.7
+  - @tonaljs/voicing@5.4.7
+  - @tonaljs/voicing-dictionary@5.1.19
+  - @tonaljs/chart@1.2.2
+
 ## 6.20.0
 
 ### Minor Changes

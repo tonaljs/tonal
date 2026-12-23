@@ -1,5 +1,12 @@
 # @tonaljs/voice-leading
 
+## 5.2.7
+
+### Patch Changes
+
+- Updated dependencies [b485a00]
+  - @tonaljs/note@4.14.3
+
 ## 5.2.6
 
 ### Patch Changes

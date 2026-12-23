@@ -1,5 +1,14 @@
 # @tonaljs/key
 
+## 4.15.1
+
+### Patch Changes
+
+- Updated dependencies [b485a00]
+  - @tonaljs/note@4.14.3
+  - @tonaljs/chord@6.9.1
+  - @tonaljs/progression@4.12.2
+
 ## 4.15.0
 
 ### Minor Changes

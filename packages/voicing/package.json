@@ -1,6 +1,6 @@
 {
   "name": "@tonaljs/voicing",
-  "version": "5.4.6",
+  "version": "5.4.7",
   "description": "Voicings and Voice Leading for Chords",
   "keywords": [
     "chord",
@@ -18,12 +18,12 @@
   "types": "dist/index.d.ts",
   "sideEffects": false,
   "dependencies": {
-    "@tonaljs/chord": "6.9.0",
+    "@tonaljs/chord": "6.9.1",
     "@tonaljs/interval": "5.2.1",
-    "@tonaljs/note": "4.14.2",
+    "@tonaljs/note": "4.14.3",
     "@tonaljs/range": "4.9.12",
-    "@tonaljs/voice-leading": "5.2.6",
-    "@tonaljs/voicing-dictionary": "5.1.18"
+    "@tonaljs/voice-leading": "5.2.7",
+    "@tonaljs/voicing-dictionary": "5.1.19"
   },
   "author": "felix91@gmail.com",
   "license": "MIT",

@@ -1,6 +1,6 @@
 {
   "name": "@tonaljs/chord",
-  "version": "6.9.0",
+  "version": "6.9.1",
   "description": "Musical chords and its relations",
   "keywords": [
     "chord",
@@ -17,8 +17,8 @@
   "types": "dist/index.d.ts",
   "sideEffects": false,
   "dependencies": {
-    "@tonaljs/chord-detect": "4.12.1",
-    "@tonaljs/chord-type": "5.5.0",
+    "@tonaljs/chord-detect": "4.12.2",
+    "@tonaljs/chord-type": "5.5.1",
     "@tonaljs/collection": "4.9.4",
     "@tonaljs/interval": "^5.2.1",
     "@tonaljs/pcset": "4.10.9",

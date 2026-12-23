@@ -1,6 +1,6 @@
 {
   "name": "@tonaljs/progression",
-  "version": "4.12.1",
+  "version": "4.12.2",
   "description": "Build musical chord progressions",
   "keywords": [
     "chord",
@@ -18,8 +18,8 @@
   "types": "dist/index.d.ts",
   "sideEffects": false,
   "dependencies": {
-    "@tonaljs/chord": "6.9.0",
-    "@tonaljs/chord-type": "5.5.0",
+    "@tonaljs/chord": "6.9.1",
+    "@tonaljs/chord-type": "5.5.1",
     "@tonaljs/pitch-distance": "5.1.4",
     "@tonaljs/pitch-interval": "6.4.2",
     "@tonaljs/pitch-note": "6.2.2",
