@@ -74,6 +74,16 @@ describe("time-signature", () => {
     expect(TimeSignature.get("3+2+2/8").type).toEqual("irregular");
   });
 
+  test("parses multi-digit groups anywhere in an additive signature", () => {
+    for (const upper of ["12+3", "3+12", "3+12+4"]) {
+      expect(TimeSignature.get(`${upper}/16`)).toEqual(
+        TimeSignature.get([upper, "16"]),
+      );
+    }
+    expect(TimeSignature.parse("3+12+4/16")).toEqual([[3, 12, 4], 16]);
+    expect(TimeSignature.get("3++12/16").empty).toBe(true);
+  });
+
   test("irrational", () => {
     expect(TimeSignature.get("12/10").type).toEqual("irrational");
     expect(TimeSignature.get("12/19").type).toEqual("irrational");
