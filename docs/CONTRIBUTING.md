@@ -2,6 +2,14 @@
 
 We're really glad you're reading this, because we need volunteers to help this project.
 
+## Before you open a pull request
+
+- **Search first.** Look for an open issue or pull request about the same thing. If there is one, comment there instead of opening another.
+- **Open an issue first** for a new feature or a change of behavior, so we can agree on it before you write the code. A small, clear bug fix can go straight to a pull request.
+- **Say how you found it and who it affects.** Show the code a user of tonal would write, what it returns and what it should return. If you found it by reading or scanning the code, say that too.
+- **Disclose AI use.** AI tools are welcome (we use them too, see [AI usage](../README.md#ai-usage)), but say which one you used and for what, and whether a person has reviewed the change. Read and understand what you submit: you should be able to answer questions about it.
+- **Keep it small.** One fix or feature per pull request.
+
 ## Prerequisites
 
 You will need node installed on your computer to run the code. And git to download it:
