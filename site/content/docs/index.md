@@ -4,11 +4,11 @@ title: Getting started
 
 [![npm version](https://img.shields.io/npm/v/tonal.svg?style=flat-square)](https://www.npmjs.com/package/tonal)
 
-`tonal` is a music theory library. Contains functions to manipulate tonal
-elements of music (note, intervals, chords, scales, modes, keys), to voice
-chords and progressions, to read chord charts, and to build note patterns
-(arpeggios, melodic sequences) and rhythm patterns. It deals with abstractions (not actual music or
-sound).
+`tonal` is a music theory library for JavaScript and TypeScript: notes,
+intervals, chords, scales, keys, voicings, progressions, chord charts, note
+patterns and rhythm patterns. Use it for analysis, composition, education,
+music apps or anything else that works with symbolic music. It deals with
+abstractions, not with sound.
 
 `tonal` is implemented in Typescript and published as a collection of Javascript
 npm packages.

@@ -348,6 +348,7 @@ The destination pitch class can be enforced to calculate the octave:
 Note.enharmonic("F2", "E#"); // => "E#2"
 Note.enharmonic("B2", "Cb"); // => "Cb3"
 Note.enharmonic("C2", "B#"); // => "B#1"
+Note.enharmonic("Cb4", "Cb"); // => "Cb4"
 ```
 
 Enforced pitch class must have the same chroma as the note, otherwise "" is returned:
