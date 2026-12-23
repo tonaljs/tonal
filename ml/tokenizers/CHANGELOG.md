@@ -1,5 +1,11 @@
 # @tonaljs/tokenizers
 
+## 0.1.1
+
+### Patch Changes
+
+- @tonaljs/chart@1.2.2
+
 ## 0.1.0
 
 ### Minor Changes

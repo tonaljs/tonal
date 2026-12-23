@@ -1,5 +1,14 @@
 # @tonaljs/voicing-dictionary
 
+## 5.1.19
+
+### Patch Changes
+
+- Updated dependencies [b485a00]
+  - @tonaljs/note@4.14.3
+  - @tonaljs/chord@6.9.1
+  - @tonaljs/voice-leading@5.2.7
+
 ## 5.1.18
 
 ### Patch Changes

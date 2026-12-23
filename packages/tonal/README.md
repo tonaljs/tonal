@@ -4,9 +4,10 @@
 
 [![npm version](https://img.shields.io/npm/v/tonal.svg?style=flat-square)](https://www.npmjs.com/package/tonal)
 
-`tonal` is a music theory library for building composition tools: notes,
+`tonal` is a music theory library for JavaScript and TypeScript: notes,
 intervals, chords, scales, keys, voicings, progressions, chord charts, note
-patterns and rhythm patterns.
+patterns and rhythm patterns. Use it for analysis, composition, education,
+music apps or anything else that works with symbolic music.
 
 - **Pure functions, data in and out:** no mutation, no classes. Invalid input
   gives an empty value (`""`, `[]`, `null` or `{ empty: true }`) instead of an
@@ -220,6 +221,13 @@ Read [contributing document](https://github.com/tonaljs/tonal/blob/main/docs/CON
 - If it changes a published package, add a changeset (`npx changeset`).
 - If it changes a public function or its JSDoc, regenerate the API list for agents (`npm run docs:api`).
 - All tests are green (`npm run test:all`)
+- If you used AI, say so in the PR (see [the contributing document](https://github.com/tonaljs/tonal/blob/main/docs/CONTRIBUTING.md#before-you-open-a-pull-request)).
+
+## AI usage
+
+tonal is developed with the help of AI coding agents. They're used to research, write code, tests and documentation, and review pull requests. The maintainer decides what goes into the library and merges every change, and AI-assisted changes pass the same tests and checks as any other.
+
+The library itself is plain code: it runs no AI models and calls no AI services.
 
 ## Inspiration
 

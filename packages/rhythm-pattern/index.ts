@@ -259,7 +259,7 @@ export function euclid(steps: number, beats: number): RhythmPattern {
 
   for (let i = 0; i < steps; i++) {
     // i * beats / steps, not i * (beats / steps): the rounded quotient can put
-    // an exact multiple just below an integer and move a beat one step early
+    // an exact multiple just below an integer and move a beat one step late
     const v = Math.floor((i * beats) / steps);
     pattern[i] = beats > 0 && v !== d ? 1 : 0;
     d = v;

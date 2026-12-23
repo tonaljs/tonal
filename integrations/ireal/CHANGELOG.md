@@ -1,5 +1,12 @@
 # @tonaljs/ireal
 
+## 0.1.2
+
+### Patch Changes
+
+- @tonaljs/chord@6.9.1
+- @tonaljs/chart@1.2.2
+
 ## 0.1.1
 
 ### Patch Changes

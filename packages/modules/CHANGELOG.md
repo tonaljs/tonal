@@ -1,5 +1,15 @@
 # @tonaljs/modules
 
+## 4.8.32
+
+### Patch Changes
+
+- Updated dependencies [dfd9f5d]
+- Updated dependencies [1577107]
+- Updated dependencies [1f85c80]
+- Updated dependencies [b485a00]
+  - tonal@6.20.1
+
 ## 4.8.31
 
 ### Patch Changes

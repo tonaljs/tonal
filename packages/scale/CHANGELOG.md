@@ -1,5 +1,17 @@
 # @tonaljs/scale
 
+## 4.17.3
+
+### Patch Changes
+
+- Updated dependencies [dfd9f5d]
+- Updated dependencies [1f85c80]
+- Updated dependencies [b485a00]
+  - @tonaljs/chord-type@5.5.1
+  - @tonaljs/note@4.14.3
+  - @tonaljs/chord@6.9.1
+  - @tonaljs/chord-detect@4.12.2
+
 ## 4.17.2
 
 ### Patch Changes

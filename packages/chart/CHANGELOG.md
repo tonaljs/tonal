@@ -1,5 +1,11 @@
 # @tonaljs/chart
 
+## 1.2.2
+
+### Patch Changes
+
+- @tonaljs/chord@6.9.1
+
 ## 1.2.1
 
 ### Patch Changes

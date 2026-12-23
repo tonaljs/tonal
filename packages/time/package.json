@@ -22,7 +22,7 @@
     "@tonaljs/time-signature": "4.10.4"
   },
   "devDependencies": {
-    "@tonaljs/rhythm-pattern": "1.1.1"
+    "@tonaljs/rhythm-pattern": "1.1.2"
   },
   "author": "danigb@gmail.com",
   "license": "MIT",
