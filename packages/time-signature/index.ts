@@ -47,7 +47,7 @@ export function names() {
   return NAMES.slice();
 }
 
-const REGEX = /^(\d*\d(?:\+\d)*)\/(\d+)$/;
+const REGEX = /^(\d+(?:\+\d+)*)\/(\d+)$/;
 // Common time and cut time symbols
 const ALIASES = new Map([
   ["C", "4/4"],
