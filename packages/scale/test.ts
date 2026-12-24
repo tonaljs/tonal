@@ -167,6 +167,15 @@ describe("@tonaljs/scale", () => {
         }),
       ).toEqual(["A minor"]);
     });
+
+    test("no valid tonic", () => {
+      const notes = ["C", "D", "E", "F", "G", "A", "B"];
+      expect(Scale.detect(notes, { tonic: "x" })).toEqual([]);
+      expect(Scale.detect(notes, { tonic: "" })).toEqual([]);
+      expect(Scale.detect(["x", ...notes])).toEqual([]);
+      expect(Scale.detect(["x", ...notes], { match: "exact" })).toEqual([]);
+      expect(Scale.detect([])).toEqual([]);
+    });
   });
 
   test("Ukrainian Dorian scale", () => {
