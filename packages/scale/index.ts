@@ -152,10 +152,8 @@ export function detect(
   if (!Array.isArray(notes)) return [];
   const notesChroma = chroma(notes);
   const tonic = note(options.tonic ?? notes[0] ?? "");
+  if (tonic.empty) return [];
   const tonicChroma = tonic.chroma;
-  if (tonicChroma === undefined) {
-    return [];
-  }
 
   const pitchClasses = notesChroma.split("");
   pitchClasses[tonicChroma] = "1";
