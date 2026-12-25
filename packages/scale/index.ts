@@ -323,11 +323,8 @@ function getNoteNameOf(scale: string | string[]) {
       typeof noteOrMidi === "number"
         ? note(fromMidi(noteOrMidi))
         : note(noteOrMidi);
-    const height = currNote.height;
-
-    if (height === undefined) return undefined;
-    const chroma = height % 12;
-    const position = chromas.indexOf(chroma);
+    if (currNote.empty) return undefined;
+    const position = chromas.indexOf(currNote.chroma);
     if (position === -1) return undefined;
     return enharmonic(currNote.name, names[position]);
   };
