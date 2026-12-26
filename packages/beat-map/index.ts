@@ -62,9 +62,21 @@ export function fromTempos(
   );
   if (sorted.length === 0) return [];
   const map: BeatMap = [];
-  // position 0 at 0 seconds, at the first tempo when the first change is later
-  let time = (num(sorted[0].position) * 60) / sorted[0].qpm;
-  for (let i = 0; i < sorted.length; i++) {
+  // Anchor at the tempo in effect at zero (or the first tempo if it is later).
+  let anchor = 0;
+  while (anchor + 1 < sorted.length && sorted[anchor + 1].position[0] <= 0) {
+    anchor++;
+  }
+  const origin = sorted[anchor];
+  let time = (num(origin.position) * 60) / origin.qpm;
+  let earlierTime = time;
+  for (let i = anchor - 1; i >= 0; i--) {
+    const { position, qpm } = sorted[i];
+    const quarters = num(sorted[i + 1].position) - num(position);
+    earlierTime -= (quarters * 60) / qpm;
+    map[i] = { position, time: earlierTime };
+  }
+  for (let i = anchor; i < sorted.length; i++) {
     const { position, qpm } = sorted[i];
     map.push({ position, time });
     const next = sorted[i + 1];
