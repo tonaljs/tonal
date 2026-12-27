@@ -223,6 +223,14 @@ describe("@tonaljs/progression", () => {
     expect(roman).toEqual(["Imaj7", "IIm7", "V7"]);
   });
 
+  test("toRomanNumerals keeps the bass note", () => {
+    const chords = $("C/E G7/B Am7/G Cm/Eb Dm7");
+    const roman = Progression.toRomanNumerals("C", chords);
+    expect(roman).toEqual($("I/E V7/B VIm7/G Im/Eb IIm7"));
+    expect(Progression.fromRomanNumerals("C", roman)).toEqual(chords);
+    expect(Progression.toRomanNumerals("D", ["D/F#"])).toEqual(["I/F#"]);
+  });
+
   test("toRomanNumerals and back", () => {
     const chords = $("Bdim7 Bdim Cmin7 Dmi7 Fdim C#dim7 Cmaj7 Bm7b5 G7");
     const roman = Progression.toRomanNumerals("C", chords);

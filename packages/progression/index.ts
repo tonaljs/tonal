@@ -124,14 +124,16 @@ const sameIntervals = (a: string[], b: string[]) =>
 /**
  * Convert a list of chord symbols to roman numerals relative to the given
  * tonic. The chord type is kept as written, and the numeral is always
- * uppercase ("IIm7", not "ii7"). A chord that can't be parsed is returned
- * unchanged.
+ * uppercase ("IIm7", not "ii7"). A bass note after a slash is kept too, as
+ * in `fromRomanNumerals`: "C/E" is "I/E" in C. A chord that can't be parsed
+ * is returned unchanged.
  *
  * @param tonic - the tonic of the key, like "C"
  * @param chords - chord symbols, like ["Dm7", "G7"]
  * @example
  * Progression.toRomanNumerals("C", ["CMaj7", "Dm7", "G7"]); // => ["IMaj7", "IIm7", "V7"]
  * Progression.toRomanNumerals("C", ["Am", "Bb7"]); // => ["VIm", "bVII7"]
+ * Progression.toRomanNumerals("C", ["C/E", "G7/B"]); // => ["I/E", "V7/B"]
  */
 export function toRomanNumerals(
   tonic: NoteLiteral,
@@ -139,10 +141,12 @@ export function toRomanNumerals(
 ): string[] {
   if (!Array.isArray(chords)) return [];
   return chords.map((chord) => {
-    const [note, chordType] = tokenize(chord);
+    const [note, chordType, bass] = tokenize(chord);
     const intervalName = distance(tonic, note);
     const roman = romanNumeral(interval(intervalName));
-    return roman.name + chordType;
+    return roman.name
+      ? roman.name + chordType + (bass ? "/" + bass : "")
+      : chord;
   });
 }
 

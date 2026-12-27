@@ -71,7 +71,7 @@ Progression.fromRomanNumerals("C", ["I/E", "V65", "It6"]);
 
 `toRomanNumerals(keyTonic: string, chordProgression: string[]) => string[]`
 
-The opposite of `fromRomanNumerals`. Given a tonic and a chord progression expressed in leadsheet chords, returns the progression using roman numeral analysis chords.
+The opposite of `fromRomanNumerals`. Given a tonic and a chord progression expressed in leadsheet chords, returns the progression using roman numeral analysis chords. A bass note after a slash is kept: `C/E` is `I/E` in C.
 
 ```js
 Progression.toRomanNumerals("C", ["CMaj7", "Dm7", "G7"]);

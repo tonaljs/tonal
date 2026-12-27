@@ -1620,9 +1620,10 @@ Progression.patterns(): Pattern[]
   Progression.patterns().filter((p) => p.family === "turnaround").map((p) => p.name); // => ["iii–VI7–ii–V", "I–vi–ii–V", "I–VI7–ii–V", "I–I7–IV", "I–#io–ii", "I–I7–IV–iv", "I–#io–ii–#iio", "I–bIII7–ii–V", "I–bIII7–bVI–bII7", "i–bVI–iiø–V"]
 
 Progression.toRomanNumerals(tonic: NoteLiteral, chords: string[]): string[]
-  Convert a list of chord symbols to roman numerals relative to the given tonic. The chord type is kept as written, and the numeral is always uppercase ("IIm7", not "ii7"). A chord that can't be parsed is returned unchanged.
+  Convert a list of chord symbols to roman numerals relative to the given tonic. The chord type is kept as written, and the numeral is always uppercase ("IIm7", not "ii7"). A bass note after a slash is kept too, as in `fromRomanNumerals`: "C/E" is "I/E" in C. A chord that can't be parsed is returned unchanged.
   Progression.toRomanNumerals("C", ["CMaj7", "Dm7", "G7"]); // => ["IMaj7", "IIm7", "V7"]
   Progression.toRomanNumerals("C", ["Am", "Bb7"]); // => ["VIm", "bVII7"]
+  Progression.toRomanNumerals("C", ["C/E", "G7/B"]); // => ["I/E", "V7/B"]
 
 Types:
 
