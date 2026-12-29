@@ -45,6 +45,14 @@ describe("tonal-chord", () => {
     expect(Chord.get("CΔ7#11").notes).toEqual(Chord.get("CΔ#11").notes);
     expect(Chord.get("CΔ7sus4").notes).toEqual(["C", "F", "G", "B"]);
   });
+  test("m6/9 is the minor sixth added ninth, like m69", () => {
+    expect(Chord.get("Cm6/9").notes).toEqual(["C", "Eb", "G", "A", "D"]);
+    expect(Chord.get("Cm6/9").symbol).toEqual("Cm6/9");
+    expect(Chord.get("C-6/9").notes).toEqual(Chord.get("Cm69").notes);
+    expect(Chord.get("Dm6/9/F").notes).toEqual(["F", "A", "B", "E", "D"]);
+    expect(Chord.get("C6/9/E").notes).toEqual(["E", "G", "A", "D", "C"]);
+    expect(Chord.get("C6/9").notes).toEqual(["C", "E", "G", "A", "D"]);
+  });
   test("tokenize", () => {
     expect(Chord.tokenize("Cmaj7")).toEqual(["C", "maj7", ""]);
     expect(Chord.tokenize("c7")).toEqual(["C", "7", ""]);

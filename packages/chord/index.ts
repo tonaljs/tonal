@@ -134,10 +134,12 @@ function tokenizeBass(note: string, chord: string): ChordNameTokens {
   if (split.length === 1) {
     return [note, split[0], ""];
   }
-  const [letter, acc, oct, type] = tokenizeNote(split[1]);
+  // The bass is after the last slash, so a type that contains a slash
+  // (like "6/9" or "m6/9") can still have a bass: "Cm6/9/F"
+  const [letter, acc, oct, type] = tokenizeNote(split[split.length - 1]);
   // Only a pitch class is accepted as bass note
   if (letter !== "" && oct === "" && type === "") {
-    return [note, split[0], letter + acc];
+    return [note, split.slice(0, -1).join("/"), letter + acc];
   } else {
     return [note, chord, ""];
   }
