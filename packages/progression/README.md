@@ -60,18 +60,18 @@ Progression.fromRomanNumerals("C", ["V7(b9)", "IV(add9)", "ii(add9)"]);
 // => ["G7(b9)", "F(add9)", "Dm(add9)"]
 ```
 
-A note after a slash is the bass: `I/E` is `C/E`. A numeral whose chord type isn't a known chord type gives an empty string:
+A bass after a slash is a degree of the chord root: `I/3` is `C/E` and `I/b7` is `C/Bb`, so it transposes with the chord (`I/3` is `G/B` in G). A bass note name is still accepted: `I/E` is `C/E`. `I6/9` stays a 6/9 chord. A numeral whose chord type isn't a known chord type gives an empty string:
 
 ```js
-Progression.fromRomanNumerals("C", ["I/E", "V65", "It6"]);
-// => ["C/E", "", ""]
+Progression.fromRomanNumerals("C", ["I/3", "I/E", "V65", "It6"]);
+// => ["C/E", "C/E", "", ""]
 ```
 
 ### `Progression.toRomanNumerals`
 
 `toRomanNumerals(keyTonic: string, chordProgression: string[]) => string[]`
 
-The opposite of `fromRomanNumerals`. Given a tonic and a chord progression expressed in leadsheet chords, returns the progression using roman numeral analysis chords. A bass note after a slash is kept: `C/E` is `I/E` in C.
+The opposite of `fromRomanNumerals`. Given a tonic and a chord progression expressed in leadsheet chords, returns the progression using roman numeral analysis chords. The bass of a slash chord is kept as a degree of the chord root: `C/E` is `I/3` and `C/Bb` is `I/b7` in C.
 
 ```js
 Progression.toRomanNumerals("C", ["CMaj7", "Dm7", "G7"]);

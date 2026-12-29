@@ -189,7 +189,7 @@ describe("@tonaljs/progression", () => {
   test("unknown chord types give an empty chord", () => {
     const inC = (chords: string[]) =>
       Progression.fromRomanNumerals("C", chords);
-    expect(inC($("V65 It6 N6 Cad64 VIIb5 bIIImaj4 I/b3 V7/"))).toEqual([
+    expect(inC($("V65 It6 N6 Cad64 VIIb5 bIIImaj4 I/x V7/"))).toEqual([
       "",
       "",
       "",
@@ -210,6 +210,18 @@ describe("@tonaljs/progression", () => {
     expect(inC($("I/E V7/B i/Eb vi7/G"))).toEqual($("C/E G7/B Cm/Eb Am7/G"));
   });
 
+  test("a bass degree after a slash", () => {
+    const inC = (chords: string[]) =>
+      Progression.fromRomanNumerals("C", chords);
+    expect(inC($("I/3 V7/3 I/b7 i/b3 vi7/b7 I6/3"))).toEqual(
+      $("C/E G7/B C/Bb Cm/Eb Am7/G C6/E"),
+    );
+    // the degree is relative to the chord root, so it transposes
+    expect(Progression.fromRomanNumerals("G", ["I/3"])).toEqual(["G/B"]);
+    // a 6/9 chord is not a 6 chord over its 9th
+    expect(inC($("I6/9 ii6/9"))).toEqual($("C6/9 Dm69"));
+  });
+
   test("chord types with an i or a v", () => {
     const inC = (chords: string[]) =>
       Progression.fromRomanNumerals("C", chords);
@@ -223,12 +235,16 @@ describe("@tonaljs/progression", () => {
     expect(roman).toEqual(["Imaj7", "IIm7", "V7"]);
   });
 
-  test("toRomanNumerals keeps the bass note", () => {
-    const chords = $("C/E G7/B Am7/G Cm/Eb Dm7");
+  test("toRomanNumerals keeps the bass as a degree of the chord", () => {
+    const chords = $("C/E G7/B C/Bb Am7/G Cm/Eb Dm7");
     const roman = Progression.toRomanNumerals("C", chords);
-    expect(roman).toEqual($("I/E V7/B VIm7/G Im/Eb IIm7"));
+    expect(roman).toEqual($("I/3 V7/3 I/b7 VIm7/b7 Im/b3 IIm7"));
     expect(Progression.fromRomanNumerals("C", roman)).toEqual(chords);
-    expect(Progression.toRomanNumerals("D", ["D/F#"])).toEqual(["I/F#"]);
+    expect(Progression.toRomanNumerals("D", ["D/F#"])).toEqual(["I/3"]);
+    // and the numeral reads back in another key
+    expect(Progression.fromRomanNumerals("G", roman.slice(0, 1))).toEqual([
+      "G/B",
+    ]);
   });
 
   test("toRomanNumerals and back", () => {
