@@ -200,13 +200,9 @@ function chordTypeOf(intervals: string[]): ChordType {
 
 // Same rule as the chord type dictionary
 function qualityOf(intervals: string[]): ChordQuality {
-  return intervals.includes("5A")
-    ? "Augmented"
-    : intervals.includes("3M")
-      ? "Major"
-      : intervals.includes("5d")
-        ? "Diminished"
-        : intervals.includes("3m")
-          ? "Minor"
-          : "Unknown";
+  if (intervals.includes("5A")) return "Augmented";
+  if (intervals.includes("3M")) return "Major";
+  if (intervals.includes("5d")) return "Diminished";
+  if (intervals.includes("3m")) return "Minor";
+  return "Unknown";
 }
