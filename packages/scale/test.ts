@@ -403,6 +403,17 @@ describe("@tonaljs/scale", () => {
       );
     });
 
+    test("includes an in-scale note below MIDI zero", () => {
+      const range = Scale.rangeOf(["D"]);
+      expect(range("D-2", "D-2")).toEqual(["D-2"]);
+    });
+
+    test("keeps the scale spelling when a range crosses MIDI zero", () => {
+      const range = Scale.rangeOf(["Cb", "C"]);
+      expect(range("Cb-1", "C-1")).toEqual(["Cb-1", "C-1"]);
+      expect(range("C-1", "Cb-1")).toEqual(["C-1", "Cb-1"]);
+    });
+
     test("range of a scale without tonic", () => {
       const range = Scale.rangeOf("pentatonic");
       expect(range("C4", "C5")).toEqual([]);
