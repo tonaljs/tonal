@@ -219,7 +219,7 @@ describe("@tonaljs/progression", () => {
     // the degree is relative to the chord root, so it transposes
     expect(Progression.fromRomanNumerals("G", ["I/3"])).toEqual(["G/B"]);
     // a 6/9 chord is not a 6 chord over its 9th
-    expect(inC($("I6/9 ii6/9"))).toEqual($("C6/9 Dm69"));
+    expect(inC($("I6/9 ii6/9"))).toEqual($("C6/9 Dm6/9"));
   });
 
   test("chord types with an i or a v", () => {
