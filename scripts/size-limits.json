@@ -1,7 +1,7 @@
 {
   "import { Note } from \"tonal\"": 8900,
   "import { Interval } from \"tonal\"": 6500,
-  "import { Chord } from \"tonal\"": 37500,
+  "import { Chord } from \"tonal\"": 41300,
   "import { Scale } from \"tonal\"": 36700,
   "import { Key } from \"tonal\"": 51100,
   "import { Progression } from \"tonal\"": 29100,

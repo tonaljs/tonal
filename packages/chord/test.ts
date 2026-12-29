@@ -27,6 +27,17 @@ describe("tonal-chord", () => {
     expect(Chord.get("CM9").notes).toEqual(["C", "E", "G", "B", "D"]);
     expect(Chord.get("FM13/A").notes).toEqual(["A", "C", "E", "G", "D", "F"]);
   });
+  test("the spellings of a minor seventh also work for 6, 9, 11 and 13", () => {
+    for (const spelling of ["m", "min", "mi", "-"]) {
+      for (const number of ["6", "9", "11", "13"]) {
+        const { notes, symbol } = Chord.get("C" + spelling + number);
+        expect(notes, symbol).toEqual(Chord.get("Cm" + number).notes);
+        expect(symbol).toEqual("C" + spelling + number);
+      }
+    }
+    expect(Chord.get("Cmin9").notes).toEqual(["C", "Eb", "G", "Bb", "D"]);
+    expect(Chord.get("Amin6/C").notes).toEqual(["C", "E", "F#", "A"]);
+  });
   test("Δ7 is the major seventh, like Δ", () => {
     expect(Chord.get("CΔ7").notes).toEqual(["C", "E", "G", "B"]);
     expect(Chord.get("CΔ7").symbol).toEqual("CΔ7");
