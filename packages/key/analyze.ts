@@ -280,13 +280,17 @@ function tonicTarget(key: KeyForms): Target {
   };
 }
 
-// The numeral of a degree of the key, with the case of the next chord when
-// given, or of the key's chord on it
+// The numeral of a degree of the key (in a minor key, also the raised 6th and
+// 7th), with the case of the next chord when given, or of the key's chord on it
 function targetOn(key: KeyForms, root: string, chord?: Parsed): string {
-  const index = key.scale.findIndex((n) => chroma(n) === chroma(root));
-  if (index === -1) return "";
-  const grade = key.grades[index];
-  const lower = chord ? isLower(chord) : key.triads[index] === "m";
+  const degree = key.own
+    .flatMap((s) => s.notes)
+    .find((n) => chroma(n) === chroma(root));
+  if (!degree) return "";
+  const grade = degreeOf(key.tonic, degree);
+  const lower = chord
+    ? isLower(chord)
+    : key.triads[key.scale.indexOf(degree)] === "m";
   return lower ? grade.toLowerCase() : grade;
 }
 
