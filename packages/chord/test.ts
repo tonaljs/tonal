@@ -52,6 +52,17 @@ describe("tonal-chord", () => {
     expect(Chord.get("Dm6/9/F").notes).toEqual(["F", "A", "B", "E", "D"]);
     expect(Chord.get("C6/9/E").notes).toEqual(["E", "G", "A", "D", "C"]);
     expect(Chord.get("C6/9").notes).toEqual(["C", "E", "G", "A", "D"]);
+    for (const type of ["min69", "mi69", "min6/9", "mi6/9"]) {
+      expect(Chord.get("C" + type).notes, type).toEqual(
+        Chord.get("Cm69").notes,
+      );
+      expect(Chord.get("C" + type).symbol).toEqual("C" + type);
+    }
+  });
+  test("only one bass note", () => {
+    expect(Chord.tokenize("C/E/G")).toEqual(["C", "/E", "G"]);
+    expect(Chord.get("C/E/G").empty).toBe(true);
+    expect(Chord.get("Cmaj7/E/G").empty).toBe(true);
   });
   test("tokenize", () => {
     expect(Chord.tokenize("Cmaj7")).toEqual(["C", "maj7", ""]);

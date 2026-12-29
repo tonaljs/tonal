@@ -217,7 +217,7 @@ const isAscii = (s: string) => /^[\x20-\x7e]*$/.test(s);
 // The chord type written after a numeral: as written after an uppercase
 // numeral, and after a lowercase one the spelling that gives the chord back
 // with Progression.fromRomanNumerals: the written type without its leading
-// "m", or an alias without it, or the shortest alias
+// "m", "mi" or "min", or an alias without it, or the shortest alias
 function typeAfter(chord: Parsed): string {
   if (!isLower(chord)) return chord.type;
   const target = getChord("C" + chord.type).chroma;
@@ -225,7 +225,7 @@ function typeAfter(chord: Parsed): string {
     const [back] = fromRomanNumerals("C", ["i" + suffix]);
     return !!back && getChord(back).chroma === target;
   };
-  const strip = (s: string) => s.replace(/^(m(?!aj)|-)/, "");
+  const strip = (s: string) => s.replace(/^(min|mi|m(?!aj)|-)/, "");
   const aliases = getChord("C" + chord.type).aliases.filter(isAscii);
   const written = strip(chord.type);
   if (written !== chord.type && works(written)) return written;

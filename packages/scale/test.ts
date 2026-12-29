@@ -414,6 +414,15 @@ describe("@tonaljs/scale", () => {
       expect(range("C-1", "Cb-1")).toEqual(["C-1", "Cb-1"]);
     });
 
+    test("notes without octave or not valid have no range", () => {
+      const range = Scale.rangeOf("C major");
+      expect(range("C4", "E")).toEqual([]);
+      expect(range("C", "E4")).toEqual([]);
+      expect(range("C", "E")).toEqual([]);
+      expect(range("C4", "x")).toEqual([]);
+      expect(range("", "C4")).toEqual([]);
+    });
+
     test("range of a scale without tonic", () => {
       const range = Scale.rangeOf("pentatonic");
       expect(range("C4", "C5")).toEqual([]);
