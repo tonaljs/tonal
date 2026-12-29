@@ -17,8 +17,8 @@
   "types": "dist/index.d.ts",
   "sideEffects": false,
   "devDependencies": {
-    "@tonaljs/chord": "6.9.1",
-    "@tonaljs/scale": "4.17.3"
+    "@tonaljs/chord": "6.9.2",
+    "@tonaljs/scale": "4.17.4"
   },
   "author": "danigb@gmail.com",
   "license": "MIT",

@@ -1,5 +1,12 @@
 # @tonaljs/time
 
+## 1.1.1
+
+### Patch Changes
+
+- Updated dependencies [65ce7d8]
+  - @tonaljs/time-signature@4.10.5
+
 ## 1.1.0
 
 ### Minor Changes

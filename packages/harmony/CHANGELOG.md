@@ -1,5 +1,18 @@
 # @tonaljs/harmony
 
+## 0.1.2
+
+### Patch Changes
+
+- Updated dependencies [a6f1788]
+- Updated dependencies [8f31565]
+- Updated dependencies [7cde729]
+  - @tonaljs/chord-type@5.5.2
+  - @tonaljs/chord@6.9.2
+  - @tonaljs/progression@4.12.3
+  - @tonaljs/chart@1.2.3
+  - @tonaljs/time@1.1.1
+
 ## 0.1.1
 
 ### Patch Changes

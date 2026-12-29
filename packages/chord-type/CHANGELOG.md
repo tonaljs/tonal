@@ -1,5 +1,13 @@
 # @tonaljs/chord-type
 
+## 5.5.2
+
+### Patch Changes
+
+- a6f1788: The spellings of the minor seventh also work for the minor 6, 9, 11 and 13 chords: `Cmin6`, `Cmi6`, `Cmin9`, `Cmi9`, `Cmin11`, `Cmi11`, `Cmin13` and `Cmi13` were empty. The names from `Chord.detect` don't change.
+- 8f31565: `Cmin69`, `Cmi69`, `Cmin6/9` and `Cmi6/9` are the minor sixth added ninth, like `Cm69`. The names from `Chord.detect` don't change.
+- 7cde729: `Cm6/9` and `C-6/9` are the minor sixth added ninth, like `Cm69`. A chord type with a slash can also have a bass note now, so `Dm6/9/F` and `C6/9/E` parse instead of returning an empty chord. A symbol with two bass notes isn't valid: `C/E/G` was read as `C/E`, and now it's empty.
+
 ## 5.5.1
 
 ### Patch Changes
