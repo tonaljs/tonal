@@ -106,7 +106,8 @@ const isNoChord = (name: string) => /^N\.?C\.?$/i.test(name);
  * `""` when missing, and a name without tonic is all type. It never throws.
  *
  * It only splits the name: it doesn't check that the chord type exists, nor
- * that the bass is a chord note. The bass is only accepted as a pitch class.
+ * that the bass is a chord note. The bass is only accepted as a pitch class,
+ * after the last slash (a type can have a slash too, like "6/9").
  *
  * @function
  * @param {string} name - the chord name
@@ -114,6 +115,7 @@ const isNoChord = (name: string) => /^N\.?C\.?$/i.test(name);
  * @example
  * Chord.tokenize("Cmaj7"); // => ["C", "maj7", ""]
  * Chord.tokenize("Cmaj7/E"); // => ["C", "maj7", "E"]
+ * Chord.tokenize("C6/9/E"); // => ["C", "6/9", "E"]
  * Chord.tokenize("mMaj7"); // => ["", "mMaj7", ""]
  * Chord.tokenize("Cnonsense"); // => ["C", "nonsense", ""]
  */

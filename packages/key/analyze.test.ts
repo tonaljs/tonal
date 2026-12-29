@@ -280,6 +280,20 @@ describe("Key.analyzeChord", () => {
     }
   });
 
+  test("every spelling of a minor chord has the same numeral", () => {
+    for (const spelling of ["m", "mi", "min", "-"]) {
+      for (const number of ["6", "7", "9", "11", "13", "69", "6/9"]) {
+        const chord = "D" + spelling + number;
+        const numeral = (key: string) => analyzeChord(key, chord)[0].numeral;
+        expect(numeral("C major"), chord).toBe("ii" + number);
+        expect(numeral("A minor"), chord).toBe("iv" + number);
+      }
+    }
+    expect(analyzeChord("C major", "Dmi7", { next: "G7" })[0].numeral).toBe(
+      "ii7",
+    );
+  });
+
   test("numerals give the chord back (except subV)", () => {
     const cases: [string, string, string?, string?][] = [
       ["C major", "Dm7b5", "G7"],

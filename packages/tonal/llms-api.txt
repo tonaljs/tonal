@@ -514,7 +514,7 @@ Chord.tokenize(name: string): ChordNameTokens
   Split a chord name into `[tonic, type, bass]`. Each part is a string that is `""` when missing, and a name without tonic is all type. It never throws.
   Chord.tokenize("Cmaj7"); // => ["C", "maj7", ""]
   Chord.tokenize("Cmaj7/E"); // => ["C", "maj7", "E"]
-  Chord.tokenize("mMaj7"); // => ["", "mMaj7", ""]
+  Chord.tokenize("C6/9/E"); // => ["C", "6/9", "E"]
 
 Chord.transpose(chordName: string, interval: string): string
   Transpose a chord symbol by an interval, keeping its type and transposing its tonic and bass. It returns the symbol as is if it has no tonic (or isn't a chord), so it doesn't check that the type is valid.
@@ -1923,7 +1923,7 @@ Scale.outside(scale: string | string[], chord: string | string[]): string[]
   Scale.outside("C major", "Dm7"); // => []
 
 Scale.rangeOf(scale: string | string[]): (fromNote: string, toNote: string) => (string | undefined)[]
-  Get a function that lists the scale notes between two notes, both included. The notes are spelled as in the scale. The function takes two note names with octave and returns `[]` if one isn't valid. The scale is a name or a list of notes.
+  Get a function that lists the scale notes between two notes, both included. The notes are spelled as in the scale. The function takes two note names with octave and returns `[]` if one isn't valid or has no octave. The scale is a name or a list of notes.
   Scale.rangeOf("C pentatonic")("C4", "C5"); // => ["C4", "D4", "E4", "G4", "A4", "C5"]
   Scale.rangeOf(["C", "D", "E"])("C4", "E5"); // => ["C4", "D4", "E4", "C5", "D5", "E5"]
   Scale.rangeOf("C major")("C4", "x"); // => []
