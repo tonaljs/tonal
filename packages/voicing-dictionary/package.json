@@ -1,6 +1,6 @@
 {
   "name": "@tonaljs/voicing-dictionary",
-  "version": "5.1.19",
+  "version": "5.1.20",
   "description": "Collections of chord voicings",
   "keywords": [
     "chord",
@@ -18,7 +18,7 @@
   "types": "dist/index.d.ts",
   "sideEffects": false,
   "dependencies": {
-    "@tonaljs/chord": "6.9.1",
+    "@tonaljs/chord": "6.9.2",
     "@tonaljs/note": "4.14.3",
     "@tonaljs/voice-leading": "5.2.7"
   },

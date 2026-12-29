@@ -1,5 +1,16 @@
 # @tonaljs/key
 
+## 4.15.2
+
+### Patch Changes
+
+- 5d31c6b: `Key.analyzeChord`: a diminished chord before a chord on the raised 6th or 7th of a minor key has its target. `E#o7` before `F#m7b5` in A minor is `viio7/vi`. Before, the numeral was cut off, `viio7/`, and the target was empty.
+- 8f31565: `Key.analyzeChord`: the numeral of a minor chord written with `mi` is right. `Dmi7` in C major is `ii7`; before, it was `iii7`.
+- Updated dependencies [7cde729]
+  - @tonaljs/chord@6.9.2
+  - @tonaljs/progression@4.12.3
+  - @tonaljs/time@1.1.1
+
 ## 4.15.1
 
 ### Patch Changes

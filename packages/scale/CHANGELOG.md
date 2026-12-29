@@ -1,5 +1,19 @@
 # @tonaljs/scale
 
+## 4.17.4
+
+### Patch Changes
+
+- 56085cd: `Scale.detect` returns `[]` when the tonic is not a valid note. Before, it returned names without a tonic, like `" major"`, for the notes read from C.
+- d7dfe7e: Keep notes below MIDI zero in `Scale.rangeOf`, preserving their scale spelling.
+- 8f31565: `Scale.rangeOf` returns `[]` when a note has no octave, as documented. Before, `Scale.rangeOf("C major")("C4", "E")` went down to octave -100.
+- Updated dependencies [a6f1788]
+- Updated dependencies [8f31565]
+- Updated dependencies [7cde729]
+  - @tonaljs/chord-type@5.5.2
+  - @tonaljs/chord@6.9.2
+  - @tonaljs/chord-detect@4.12.3
+
 ## 4.17.3
 
 ### Patch Changes

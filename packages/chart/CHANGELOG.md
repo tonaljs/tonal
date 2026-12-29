@@ -1,5 +1,13 @@
 # @tonaljs/chart
 
+## 1.2.3
+
+### Patch Changes
+
+- Updated dependencies [7cde729]
+  - @tonaljs/chord@6.9.2
+  - @tonaljs/time@1.1.1
+
 ## 1.2.2
 
 ### Patch Changes

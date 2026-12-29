@@ -1,5 +1,38 @@
 # tonal
 
+## 6.20.2
+
+### Patch Changes
+
+- a6f1788: The spellings of the minor seventh also work for the minor 6, 9, 11 and 13 chords: `Cmin6`, `Cmi6`, `Cmin9`, `Cmi9`, `Cmin11`, `Cmi11`, `Cmin13` and `Cmi13` were empty. The names from `Chord.detect` don't change.
+- 5d31c6b: `Key.analyzeChord`: a diminished chord before a chord on the raised 6th or 7th of a minor key has its target. `E#o7` before `F#m7b5` in A minor is `viio7/vi`. Before, the numeral was cut off, `viio7/`, and the target was empty.
+- 8f31565: `Cmin69`, `Cmi69`, `Cmin6/9` and `Cmi6/9` are the minor sixth added ninth, like `Cm69`. The names from `Chord.detect` don't change.
+- 7cde729: `Cm6/9` and `C-6/9` are the minor sixth added ninth, like `Cm69`. A chord type with a slash can also have a bass note now, so `Dm6/9/F` and `C6/9/E` parse instead of returning an empty chord. A symbol with two bass notes isn't valid: `C/E/G` was read as `C/E`, and now it's empty.
+- 8f31565: `Key.analyzeChord`: the numeral of a minor chord written with `mi` is right. `Dmi7` in C major is `ii7`; before, it was `iii7`.
+- 65ce7d8: `TimeSignature.get` parses numbers of more than one digit after a plus sign in additive time signatures, matching the tuple form.
+- 56085cd: `Scale.detect` returns `[]` when the tonic is not a valid note. Before, it returned names without a tonic, like `" major"`, for the notes read from C.
+- d7dfe7e: Keep notes below MIDI zero in `Scale.rangeOf`, preserving their scale spelling.
+- 8f31565: `Scale.rangeOf` returns `[]` when a note has no octave, as documented. Before, `Scale.rangeOf("C major")("C4", "E")` went down to octave -100.
+- Updated dependencies [a6f1788]
+- Updated dependencies [5d31c6b]
+- Updated dependencies [8f31565]
+- Updated dependencies [7cde729]
+- Updated dependencies [8f31565]
+- Updated dependencies [65ce7d8]
+- Updated dependencies [56085cd]
+- Updated dependencies [d7dfe7e]
+- Updated dependencies [8f31565]
+  - @tonaljs/chord-type@5.5.2
+  - @tonaljs/key@4.15.2
+  - @tonaljs/chord@6.9.2
+  - @tonaljs/time-signature@4.10.5
+  - @tonaljs/scale@4.17.4
+  - @tonaljs/progression@4.12.3
+  - @tonaljs/chart@1.2.3
+  - @tonaljs/voicing@5.4.8
+  - @tonaljs/voicing-dictionary@5.1.20
+  - @tonaljs/time@1.1.1
+
 ## 6.20.1
 
 ### Patch Changes

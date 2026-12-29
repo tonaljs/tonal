@@ -1,5 +1,11 @@
 # @tonaljs/time-signature
 
+## 4.10.5
+
+### Patch Changes
+
+- 65ce7d8: Parse multi-digit groups after a plus sign in additive time signatures, matching the tuple form.
+
 ## 4.10.4
 
 ### Patch Changes

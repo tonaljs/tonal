@@ -1,5 +1,16 @@
 # @tonaljs/chord
 
+## 6.9.2
+
+### Patch Changes
+
+- 7cde729: `Cm6/9` and `C-6/9` are the minor sixth added ninth, like `Cm69`. A chord type with a slash can also have a bass note now, so `Dm6/9/F` and `C6/9/E` parse instead of returning an empty chord. A symbol with two bass notes isn't valid: `C/E/G` was read as `C/E`, and now it's empty.
+- Updated dependencies [a6f1788]
+- Updated dependencies [8f31565]
+- Updated dependencies [7cde729]
+  - @tonaljs/chord-type@5.5.2
+  - @tonaljs/chord-detect@4.12.3
+
 ## 6.9.1
 
 ### Patch Changes

@@ -1,6 +1,6 @@
 {
   "name": "@tonaljs/time",
-  "version": "1.1.0",
+  "version": "1.1.1",
   "description": "Musical time as exact fractions of quarter notes: positions, durations, meters and bar:beat",
   "keywords": [
     "time",
@@ -19,7 +19,7 @@
   "sideEffects": false,
   "dependencies": {
     "@tonaljs/duration-value": "4.9.3",
-    "@tonaljs/time-signature": "4.10.4"
+    "@tonaljs/time-signature": "4.10.5"
   },
   "devDependencies": {
     "@tonaljs/rhythm-pattern": "1.1.2"
