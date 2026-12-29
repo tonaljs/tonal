@@ -203,6 +203,30 @@ describe("Key.analyzeChord", () => {
     expect(readings("C major", "Co7")).toEqual(["io7 chromatic"]);
   });
 
+  test("diminished chords before the raised 6th and 7th of a minor key", () => {
+    expect(readings("A minor", "E#o7", "F#m7b5")).toEqual([
+      "viio7/vi passing diminished D -> vi functioning",
+    ]);
+    // the target is spelled in the key, whatever the spelling of the chords
+    expect(readings("A minor", "Fo7", "Gbm7b5")).toEqual([
+      "viio7/vi passing diminished D -> vi functioning",
+    ]);
+    expect(readings("A minor", "Go7", "G#o7")).toEqual([
+      "viio7/vii passing diminished D -> vii functioning",
+    ]);
+    // the natural 6th keeps its flat
+    expect(readings("A minor", "Eo7", "Fmaj7")).toEqual([
+      "viio7/bVI passing diminished D -> bVI functioning",
+    ]);
+    // down between two chords a whole step apart
+    expect(readings("C minor", "Bbo7", "Am7b5", "Bo7")[0]).toBe(
+      "bviio7 passing diminished -> vi functioning",
+    );
+    expect(readings("A minor", "F#o7", "F#m7b5")).toEqual([
+      "vio7 common-tone diminished -> vi functioning",
+    ]);
+  });
+
   test("chromatic chords", () => {
     expect(readings("C major", "F#maj7")).toEqual(["#IVmaj7 chromatic"]);
     expect(analyzeChord("C major", "F#maj7")[0].chordScale).toBe("F# major");
@@ -254,6 +278,20 @@ describe("Key.analyzeChord", () => {
         });
       }
     }
+  });
+
+  test("every spelling of a minor chord has the same numeral", () => {
+    for (const spelling of ["m", "mi", "min", "-"]) {
+      for (const number of ["6", "7", "9", "11", "13", "69", "6/9"]) {
+        const chord = "D" + spelling + number;
+        const numeral = (key: string) => analyzeChord(key, chord)[0].numeral;
+        expect(numeral("C major"), chord).toBe("ii" + number);
+        expect(numeral("A minor"), chord).toBe("iv" + number);
+      }
+    }
+    expect(analyzeChord("C major", "Dmi7", { next: "G7" })[0].numeral).toBe(
+      "ii7",
+    );
   });
 
   test("numerals give the chord back (except subV)", () => {

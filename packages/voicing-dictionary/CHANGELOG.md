@@ -1,5 +1,12 @@
 # @tonaljs/voicing-dictionary
 
+## 5.1.20
+
+### Patch Changes
+
+- Updated dependencies [7cde729]
+  - @tonaljs/chord@6.9.2
+
 ## 5.1.19
 
 ### Patch Changes

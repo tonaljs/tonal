@@ -1,5 +1,13 @@
 # @tonaljs/ireal
 
+## 0.1.3
+
+### Patch Changes
+
+- Updated dependencies [7cde729]
+  - @tonaljs/chord@6.9.2
+  - @tonaljs/chart@1.2.3
+
 ## 0.1.2
 
 ### Patch Changes

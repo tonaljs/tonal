@@ -238,16 +238,13 @@ export function coordToInterval(
 }
 
 function qToAlt(type: Type, q: string): number {
-  return (q === "M" && type === "majorable") ||
-    (q === "P" && type === "perfectable")
-    ? 0
-    : q === "m" && type === "majorable"
-      ? -1
-      : /^A+$/.test(q)
-        ? q.length
-        : /^d+$/.test(q)
-          ? -1 * (type === "perfectable" ? q.length : q.length + 1)
-          : 0;
+  if (q === "M" && type === "majorable") return 0;
+  if (q === "P" && type === "perfectable") return 0;
+  if (q === "m" && type === "majorable") return -1;
+  if (/^A+$/.test(q)) return q.length;
+  if (!/^d+$/.test(q)) return 0;
+  if (type === "perfectable") return -q.length;
+  return -(q.length + 1);
 }
 
 // return the interval name of a pitch

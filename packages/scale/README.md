@@ -239,6 +239,12 @@ const range = Scale.rangeOf("C pentatonic");
 range("C4", "C5"); // => ["C4", "D4", "E4", "G4", "A4", "C5"]
 ```
 
+Both notes need an octave:
+
+```js
+range("C4", "E"); // => []
+```
+
 Please note that the scale name _must_ have tonic:
 
 ```js

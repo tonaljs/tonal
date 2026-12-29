@@ -323,11 +323,8 @@ function getNoteNameOf(scale: string | string[]) {
       typeof noteOrMidi === "number"
         ? note(fromMidi(noteOrMidi))
         : note(noteOrMidi);
-    const height = currNote.height;
-
-    if (height === undefined) return undefined;
-    const chroma = height % 12;
-    const position = chromas.indexOf(chroma);
+    if (currNote.empty) return undefined;
+    const position = chromas.indexOf(currNote.chroma);
     if (position === -1) return undefined;
     return enharmonic(currNote.name, names[position]);
   };
@@ -336,22 +333,24 @@ function getNoteNameOf(scale: string | string[]) {
 /**
  * Get a function that lists the scale notes between two notes, both included.
  * The notes are spelled as in the scale. The function takes two note names
- * with octave and returns `[]` if one isn't valid. The scale
+ * with octave and returns `[]` if one isn't valid or has no octave. The scale
  * is a name or a list of notes.
  *
  * @example
  * Scale.rangeOf("C pentatonic")("C4", "C5"); // => ["C4", "D4", "E4", "G4", "A4", "C5"]
  * Scale.rangeOf(["C", "D", "E"])("C4", "E5"); // => ["C4", "D4", "E4", "C5", "D5", "E5"]
  * Scale.rangeOf("C major")("C4", "x"); // => []
+ * Scale.rangeOf("C major")("C4", "E"); // => []
  */
 export function rangeOf(scale: string | string[]) {
   const getName = getNoteNameOf(scale);
   return (fromNote: string, toNote: string) => {
-    const from = note(fromNote).height;
-    const to = note(toNote).height;
-    if (from === undefined || to === undefined) return [];
+    const from = note(fromNote);
+    const to = note(toNote);
+    // a pitch class, without octave, has a height too
+    if (from.oct === undefined || to.oct === undefined) return [];
 
-    return nums(from, to)
+    return nums(from.height, to.height)
       .map(getName)
       .filter((x) => x);
   };

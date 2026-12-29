@@ -1,5 +1,12 @@
 # @tonaljs/beat-map
 
+## 0.1.1
+
+### Patch Changes
+
+- 9987a6d: Keep beat zero at zero seconds when a beat map includes tempo changes before the origin.
+  - @tonaljs/time@1.1.1
+
 ## 0.1.0
 
 ### Minor Changes

@@ -27,12 +27,42 @@ describe("tonal-chord", () => {
     expect(Chord.get("CM9").notes).toEqual(["C", "E", "G", "B", "D"]);
     expect(Chord.get("FM13/A").notes).toEqual(["A", "C", "E", "G", "D", "F"]);
   });
+  test("the spellings of a minor seventh also work for 6, 9, 11 and 13", () => {
+    for (const spelling of ["m", "min", "mi", "-"]) {
+      for (const number of ["6", "9", "11", "13"]) {
+        const { notes, symbol } = Chord.get("C" + spelling + number);
+        expect(notes, symbol).toEqual(Chord.get("Cm" + number).notes);
+        expect(symbol).toEqual("C" + spelling + number);
+      }
+    }
+    expect(Chord.get("Cmin9").notes).toEqual(["C", "Eb", "G", "Bb", "D"]);
+    expect(Chord.get("Amin6/C").notes).toEqual(["C", "E", "F#", "A"]);
+  });
   test("Δ7 is the major seventh, like Δ", () => {
     expect(Chord.get("CΔ7").notes).toEqual(["C", "E", "G", "B"]);
     expect(Chord.get("CΔ7").symbol).toEqual("CΔ7");
     expect(Chord.get("BbΔ7/D").notes).toEqual(["D", "F", "A", "Bb"]);
     expect(Chord.get("CΔ7#11").notes).toEqual(Chord.get("CΔ#11").notes);
     expect(Chord.get("CΔ7sus4").notes).toEqual(["C", "F", "G", "B"]);
+  });
+  test("m6/9 is the minor sixth added ninth, like m69", () => {
+    expect(Chord.get("Cm6/9").notes).toEqual(["C", "Eb", "G", "A", "D"]);
+    expect(Chord.get("Cm6/9").symbol).toEqual("Cm6/9");
+    expect(Chord.get("C-6/9").notes).toEqual(Chord.get("Cm69").notes);
+    expect(Chord.get("Dm6/9/F").notes).toEqual(["F", "A", "B", "E", "D"]);
+    expect(Chord.get("C6/9/E").notes).toEqual(["E", "G", "A", "D", "C"]);
+    expect(Chord.get("C6/9").notes).toEqual(["C", "E", "G", "A", "D"]);
+    for (const type of ["min69", "mi69", "min6/9", "mi6/9"]) {
+      expect(Chord.get("C" + type).notes, type).toEqual(
+        Chord.get("Cm69").notes,
+      );
+      expect(Chord.get("C" + type).symbol).toEqual("C" + type);
+    }
+  });
+  test("only one bass note", () => {
+    expect(Chord.tokenize("C/E/G")).toEqual(["C", "/E", "G"]);
+    expect(Chord.get("C/E/G").empty).toBe(true);
+    expect(Chord.get("Cmaj7/E/G").empty).toBe(true);
   });
   test("tokenize", () => {
     expect(Chord.tokenize("Cmaj7")).toEqual(["C", "maj7", ""]);

@@ -57,7 +57,7 @@ describe("@tonaljs/progression", () => {
       $("DmMaj7 DmM7 DmΔ DmMaj7 DmMaj7 DmMaj7 DmMaj7"),
     );
     expect(inC($("ii69 ii6/9 ii6add9 iiM69"))).toEqual(
-      $("Dm69 Dm69 Dm69 Dm69"),
+      $("Dm69 Dm6/9 Dm69 Dm69"),
     );
     expect(inC($("iiadd9 iiMadd9 iiadd2 ii2"))).toEqual(
       $("Dmadd9 Dmadd9 Dmadd2 Dmadd9"),

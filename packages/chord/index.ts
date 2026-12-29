@@ -106,7 +106,8 @@ const isNoChord = (name: string) => /^N\.?C\.?$/i.test(name);
  * `""` when missing, and a name without tonic is all type. It never throws.
  *
  * It only splits the name: it doesn't check that the chord type exists, nor
- * that the bass is a chord note. The bass is only accepted as a pitch class.
+ * that the bass is a chord note. The bass is only accepted as a pitch class,
+ * after the last slash (a type can have a slash too, like "6/9").
  *
  * @function
  * @param {string} name - the chord name
@@ -114,6 +115,7 @@ const isNoChord = (name: string) => /^N\.?C\.?$/i.test(name);
  * @example
  * Chord.tokenize("Cmaj7"); // => ["C", "maj7", ""]
  * Chord.tokenize("Cmaj7/E"); // => ["C", "maj7", "E"]
+ * Chord.tokenize("C6/9/E"); // => ["C", "6/9", "E"]
  * Chord.tokenize("mMaj7"); // => ["", "mMaj7", ""]
  * Chord.tokenize("Cnonsense"); // => ["C", "nonsense", ""]
  */
@@ -134,10 +136,12 @@ function tokenizeBass(note: string, chord: string): ChordNameTokens {
   if (split.length === 1) {
     return [note, split[0], ""];
   }
-  const [letter, acc, oct, type] = tokenizeNote(split[1]);
+  // The bass is after the last slash, so a type that contains a slash
+  // (like "6/9" or "m6/9") can still have a bass: "Cm6/9/F"
+  const [letter, acc, oct, type] = tokenizeNote(split[split.length - 1]);
   // Only a pitch class is accepted as bass note
   if (letter !== "" && oct === "" && type === "") {
-    return [note, split[0], letter + acc];
+    return [note, split.slice(0, -1).join("/"), letter + acc];
   } else {
     return [note, chord, ""];
   }

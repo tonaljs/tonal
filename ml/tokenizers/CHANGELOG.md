@@ -1,5 +1,14 @@
 # @tonaljs/tokenizers
 
+## 0.1.2
+
+### Patch Changes
+
+- Updated dependencies [9987a6d]
+  - @tonaljs/beat-map@0.1.1
+  - @tonaljs/chart@1.2.3
+  - @tonaljs/time@1.1.1
+
 ## 0.1.1
 
 ### Patch Changes

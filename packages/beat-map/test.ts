@@ -30,6 +30,28 @@ describe("@tonaljs/beat-map", () => {
       ]);
     });
 
+    test.each([null, 0, 3])(
+      "anchors position 0 when negative tempo changes precede a change at %s",
+      (position) => {
+        const changes = [
+          { position: -4, qpm: 60 },
+          { position: -2, qpm: 120 },
+        ];
+        if (position !== null) changes.push({ position, qpm: 60 });
+        const map = BeatMap.fromTempos(changes);
+
+        expect(BeatMap.toSeconds(map, 0)).toBe(0);
+        expect(BeatMap.toPosition(map, 0)).toBe(0);
+        expect(map.slice(0, 2)).toEqual([
+          { position: [-4, 1], time: -3 },
+          { position: [-2, 1], time: -1 },
+        ]);
+        expect(BeatMap.tempos(map).map((tempo) => tempo.qpm)).toEqual(
+          changes.map((tempo) => tempo.qpm),
+        );
+      },
+    );
+
     test("in any order, positions as fractions and strings", () => {
       expect(
         BeatMap.fromTempos([
