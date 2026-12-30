@@ -58,6 +58,12 @@ describe("@tonaljs/array", () => {
     expect(shuffle($("a b c d"), rnd)).toEqual(["b", "c", "d", "a"]);
   });
 
+  test("shuffle with a random function that returns 1", () => {
+    // 1 is the top of the documented 0 to 1 range: it must not read past
+    // the end of the array and leave an undefined behind.
+    expect(shuffle($("a b c d"), () => 1)).toEqual($("a b c d"));
+  });
+
   it("permutations", () => {
     expect(permutations(["a", "b", "c"])).toEqual([
       ["a", "b", "c"],

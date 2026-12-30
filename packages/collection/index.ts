@@ -87,7 +87,8 @@ export function shuffle(arr: any[], rnd = Math.random): any[] {
   let t: any;
   let m: number = arr.length;
   while (m) {
-    i = Math.floor(rnd() * m--);
+    // rnd may return 1, the top of its range: clamp to the last index
+    i = Math.min(m - 1, Math.floor(rnd() * m--));
     t = arr[m];
     arr[m] = arr[i];
     arr[i] = t;
