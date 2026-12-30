@@ -345,7 +345,8 @@ B: "| F |" }, "A A B A")` builds a chart from named sections and a form.
 `Chart.transpose(chart, "2M")` transposes its chords, `Chart.toText(chart)`
 writes it back as text, and `Chart.barAt(played, position)` gives the played
 bar at a position. Several chords in a bar without `@` are
-placed by the meter's pulses (`| C F G |` is 2+1+1 beats). Check
+placed by the meter's pulses (`| C F G |` is 2+1+1 beats), or by its beats if
+there are more chords than pulses (`6/4 | C F G A |` is 2+2+1+1). Check
 `Chart.problems(chart)`: words it can't read are left out, not errors.
 `N.C.` (or `NC`) is a rest: its chord has `rest: true`, so check it before
 playing a chord (`Chord.get("N.C.")` has no notes and no tonic).
