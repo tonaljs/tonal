@@ -34,6 +34,10 @@ describe("@tonaljs/collection", () => {
     expect(Collection.shuffle($("a b c d"), rnd)).toEqual(["b", "c", "d", "a"]);
   });
 
+  test("shuffle with a random function that returns 1", () => {
+    expect(Collection.shuffle($("a b c d"), () => 1)).toEqual($("a b c d"));
+  });
+
   it("permutations", () => {
     expect(Collection.permutations(["a", "b", "c"])).toEqual([
       ["a", "b", "c"],
