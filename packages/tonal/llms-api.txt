@@ -1785,8 +1785,10 @@ RhythmPattern.probability(probabilities: number[], rnd?: () => number): RhythmPa
   RhythmPattern.probability([0.6, 0, 0.2, 0.5], () => 0.5) // => [1, 0, 0, 1]
 
 RhythmPattern.random(length: number, probability?: number, rnd?: () => number): RhythmPattern
-  Create a random rhythm pattern of the given length: each step is 1 when `rnd()` is at least `probability`. Pass `rnd` to make it deterministic.
-  RhythmPattern.random(4, 0.5, () => 0.7) // => [1, 1, 1, 1]
+  Create a random rhythm pattern of the given length: each step is 1 with the given `probability`, as in `RhythmPattern.probability`, so a probability of 1 gives all beats and 0 gives all rests. Pass `rnd` to make it deterministic.
+  RhythmPattern.random(4, 0.5, () => 0.3) // => [1, 1, 1, 1]
+  RhythmPattern.random(4, 1) // => [1, 1, 1, 1]
+  RhythmPattern.random(4, 0) // => [0, 0, 0, 0]
 
 RhythmPattern.rotate<T extends number>(pattern: T[], rotations: number): T[]
   Rotate a pattern to the right (a negative number rotates to the left). It returns a new pattern of the same type, so it rotates any array of numbers (probabilities or accents too), or `[]` if it isn't an array.

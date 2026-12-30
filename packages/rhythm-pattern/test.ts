@@ -30,7 +30,11 @@ describe("rhythm-pattern", () => {
   it("generates random patterns", () => {
     expect(R.random(10)).toHaveLength(10);
     const rnd = sequential(0.25, 0.1);
-    expect(R.random(5, 0.5, rnd)).toEqual([0, 0, 1, 1, 1]);
+    expect(R.random(5, 0.5, rnd)).toEqual([1, 1, 0, 0, 0]);
+    // the probability is of a beat, as in `probability`: 1 is all beats,
+    // 0 is all rests
+    expect(R.random(4, 1, () => 0.99)).toEqual([1, 1, 1, 1]);
+    expect(R.random(4, 0, () => 0)).toEqual([0, 0, 0, 0]);
   });
 
   it("generates probabilistic patterns", () => {
