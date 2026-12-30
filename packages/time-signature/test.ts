@@ -42,6 +42,10 @@ describe("time-signature", () => {
     expect(TimeSignature.get("3/4").type).toEqual("simple");
     expect(TimeSignature.get("2/4").type).toEqual("simple");
     expect(TimeSignature.get("2/2").type).toEqual("simple");
+    // whatever the lower number is
+    expect(TimeSignature.get("2/8").type).toEqual("simple");
+    expect(TimeSignature.get("4/8").type).toEqual("simple");
+    expect(TimeSignature.get("4/16").type).toEqual("simple");
   });
   test("compound", () => {
     expect(TimeSignature.get("3/8").type).toEqual("compound");
@@ -52,6 +56,10 @@ describe("time-signature", () => {
     expect(TimeSignature.get("9/16").type).toEqual("compound");
     expect(TimeSignature.get("12/16").type).toEqual("compound");
     expect(TimeSignature.get("6/32").type).toEqual("compound");
+    expect(TimeSignature.get("6/4").type).toEqual("compound");
+    expect(TimeSignature.get("9/4").type).toEqual("compound");
+    expect(TimeSignature.get("12/4").type).toEqual("compound");
+    expect(TimeSignature.get("6/2").type).toEqual("compound");
   });
 
   test("get invalid numbers", () => {
@@ -72,6 +80,9 @@ describe("time-signature", () => {
   test("irregular", () => {
     expect(TimeSignature.get("2+3+3/8").type).toEqual("irregular");
     expect(TimeSignature.get("3+2+2/8").type).toEqual("irregular");
+    expect(TimeSignature.get("2+2/8").type).toEqual("irregular");
+    expect(TimeSignature.get("5/8").type).toEqual("irregular");
+    expect(TimeSignature.get("7/8").type).toEqual("irregular");
   });
 
   test("parses multi-digit groups anywhere in an additive signature", () => {
