@@ -124,6 +124,28 @@ describe("@tonaljs/chart", () => {
       expect(bars("7/8 | C F |")).toEqual(["C@0/1 F@2/1"]);
     });
 
+    test("more chords than pulses go by the beats", () => {
+      expect(bars("6/4 | C F | C F G | C F G A | C F G A D |")).toEqual([
+        "C@0/1 F@3/1",
+        "C@0/1 F@2/1 G@4/1",
+        "C@0/1 F@2/1 G@4/1 A@5/1",
+        "C@0/1 F@2/1 G@3/1 A@4/1 D@5/1",
+      ]);
+      expect(bars("6/8 | C F G A |")).toEqual(["C@0/1 F@1/1 G@2/1 A@5/2"]);
+      expect(bars("2+2+3/8 | C F G A |")).toEqual(["C@0/1 F@1/1 G@2/1 A@3/1"]);
+      // more chords than beats split the bar equally
+      expect(bars("3/8 | C F G A |")).toEqual(["C@0/1 F@3/8 G@3/4 A@9/8"]);
+      // after the last pulse, a chord without a position is on the next beat
+      const chart = Chart.parse("6/4 | C@1 F G A |");
+      expect(chart.problems).toEqual([]);
+      expect(chart.bars[0].chords.map((c) => c.at)).toEqual([
+        [0, 1],
+        [3, 1],
+        [4, 1],
+        [5, 1],
+      ]);
+    });
+
     test("explicit positions", () => {
       expect(bars("| Em7 A7@4 | C@2+1/2 | Dm7@1 G7@3 |")).toEqual([
         "Em7@0/1 A7@3/1",

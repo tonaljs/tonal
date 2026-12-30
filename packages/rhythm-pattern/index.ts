@@ -201,12 +201,12 @@ export function random(
 
 /**
  * Create a rhythm pattern with one step per probability: a step is 1 when
- * `rnd()` is at most its probability. Pass `rnd` to make it deterministic.
+ * `rnd()` is less than its probability. Pass `rnd` to make it deterministic.
  * @param probabilities An array with the probability of each step to be a beat
  * @param rnd A random function (Math.random by default)
  * @returns an array of 0s and 1s representing the rhythm pattern
  * @example
- * RhythmPattern.probability([0.6, 0, 0.2, 0.5], () => 0.5) // => [1, 0, 0, 1]
+ * RhythmPattern.probability([0.6, 0, 0.2, 0.5], () => 0.4) // => [1, 0, 0, 1]
  */
 export function probability(
   probabilities: number[],
@@ -214,7 +214,7 @@ export function probability(
 ): RhythmPattern {
   if (!Array.isArray(probabilities)) return [];
   if (typeof rnd !== "function") rnd = Math.random;
-  return probabilities.map((probability) => (rnd() <= probability ? 1 : 0));
+  return probabilities.map((probability) => (rnd() < probability ? 1 : 0));
 }
 
 /**

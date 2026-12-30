@@ -2,6 +2,7 @@ import { get as getChord, transpose as transposeChord } from "@tonaljs/chord";
 import {
   add,
   compare,
+  div,
   Fraction,
   fromBarBeat,
   meter as getMeter,
@@ -11,6 +12,7 @@ import {
   TimeValue,
   toBarBeat,
   fraction as toFraction,
+  toNumber,
 } from "@tonaljs/time";
 
 /** A chord of a written bar: its symbol (`value`) and where it starts. */
@@ -289,9 +291,11 @@ function splitPosition(word: string): [string, string | undefined] {
  * felt in, from `Time.meter`): with n chords in p pulses, each chord gets
  * `floor(p / n)` pulses and the first `p mod n` one more, so 3 chords in 4/4
  * are 2+1+1 beats, 2 chords in 3/4 are 2+1 and 2 chords in 6/8 split the bar
- * in half. More chords than pulses split the bar equally. In a bar where some
- * chords have a position, a chord without one starts on beat 1 if it's
- * first, or on the next pulse after the chord before.
+ * in half. More chords than pulses are placed in the same way by the beats
+ * (the lower note), so 4 chords in 6/4 are 2+2+1+1 beats, and more chords than
+ * beats split the bar equally. In a bar where some chords have a position, a
+ * chord without one starts on beat 1 if it's first, or on the next pulse after
+ * the chord before (the next beat if there are no more pulses).
  *
  * Words it can't read are left out and listed in `problems`, by bar. It
  * returns a chart with `empty: true` if there are no bars.
@@ -418,14 +422,18 @@ function place(
   problem: (message: string) => void,
 ): ChartChord[] {
   const n = items.length;
-  const pulses = m.pulses;
   // the start of each pulse
-  const starts: Fraction[] = [];
+  const pulses: Fraction[] = [];
   let at: Fraction = [0, 1];
-  for (const pulse of pulses) {
-    starts.push(at);
+  for (const pulse of m.pulses) {
+    pulses.push(at);
     at = add(at, pulse) as Fraction;
   }
+  const inBeats = (x: Fraction) =>
+    toNumber(div(x, m.beat) as Fraction) as number;
+  // the beats of the bar, a whole number of them
+  const beats = inBeats(m.bar);
+  const beat = (i: number) => mul(m.beat, i) as Fraction;
   const explicit = items.map((item) => {
     if (!item.position) return undefined;
     const position = fromBarBeat(`1:${item.position}`, m);
@@ -434,13 +442,18 @@ function place(
   });
 
   if (explicit.every((p) => p === undefined)) {
-    if (n <= pulses.length) {
-      const each = Math.floor(pulses.length / n);
-      const extra = pulses.length % n;
-      let pulse = 0;
+    const byPulse = n <= pulses.length;
+    const count = byPulse ? pulses.length : beats;
+    if (n <= count) {
+      const each = Math.floor(count / n);
+      const extra = count % n;
+      let start = 0;
       return items.map((item, i) => {
-        const chord = { value: item.value, at: starts[pulse] };
-        pulse += each + (i < extra ? 1 : 0);
+        const chord = {
+          value: item.value,
+          at: byPulse ? pulses[start] : beat(start),
+        };
+        start += each + (i < extra ? 1 : 0);
         return chord;
       });
     }
@@ -450,7 +463,14 @@ function place(
     }));
   }
 
-  // some chords have a position: the others go on the next pulse
+  // some chords have a position: the others go on the next pulse, or on the
+  // next beat after the last one
+  const next = (before: Fraction): Fraction => {
+    const pulse = pulses.find((start) => compare(start, before) > 0);
+    if (pulse) return pulse;
+    const i = Math.floor(inBeats(before)) + 1;
+    return i < beats ? beat(i) : before;
+  };
   const chords: ChartChord[] = [];
   items.forEach((item, i) => {
     const before = chords[i - 1]?.at;
@@ -459,9 +479,7 @@ function place(
       problem(`"${item.value}" is placed before the chord before it`);
     }
     if (!position) {
-      position = before
-        ? (starts.find((s) => compare(s, before) > 0) ?? before)
-        : [0, 1];
+      position = before ? next(before) : [0, 1];
       if (before && compare(position, before) <= 0) {
         problem(`no room for "${item.value}" after the chord before it`);
       }

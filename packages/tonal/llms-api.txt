@@ -1781,8 +1781,8 @@ RhythmPattern.onsets(...numbers: number[]): RhythmPattern
   RhythmPattern.onsets(1, 2, 2, 1) // => [1, 0, 1, 0, 0, 1, 0, 0, 1, 0]
 
 RhythmPattern.probability(probabilities: number[], rnd?: () => number): RhythmPattern
-  Create a rhythm pattern with one step per probability: a step is 1 when `rnd()` is at most its probability. Pass `rnd` to make it deterministic.
-  RhythmPattern.probability([0.6, 0, 0.2, 0.5], () => 0.5) // => [1, 0, 0, 1]
+  Create a rhythm pattern with one step per probability: a step is 1 when `rnd()` is less than its probability. Pass `rnd` to make it deterministic.
+  RhythmPattern.probability([0.6, 0, 0.2, 0.5], () => 0.4) // => [1, 0, 0, 1]
 
 RhythmPattern.random(length: number, probability?: number, rnd?: () => number): RhythmPattern
   Create a random rhythm pattern of the given length: each step is 1 with the given `probability`, as in `RhythmPattern.probability`, so a probability of 1 gives all beats and 0 gives all rests. Pass `rnd` to make it deterministic.

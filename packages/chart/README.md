@@ -79,17 +79,18 @@ Bar lines with only spaces between them are one bar line (`:| |2` is `:|2`, `|| 
 
 ### Where chords start in a bar
 
-Chords without `@` are placed by the meter's pulses (the groups it's felt in, from [`Time.meter`](/packages/time)), the way a musician reads a chart: with n chords in p pulses, each chord gets `floor(p / n)` pulses and the first `p mod n` chords one more. More chords than pulses split the bar equally.
+Chords without `@` are placed by the meter's pulses (the groups it's felt in, from [`Time.meter`](/packages/time)), the way a musician reads a chart: with n chords in p pulses, each chord gets `floor(p / n)` pulses and the first `p mod n` chords one more. More chords than pulses are placed in the same way by the beats (the meter's lower note), and more chords than beats split the bar equally.
 
-| Bar              | Chords start at (quarters)   |
-| ---------------- | ---------------------------- |
-| `\| C F \|`      | 0, 2                         |
-| `\| C F G \|`    | 0, 2, 3 (2 + 1 + 1 beats)    |
-| `3/4 \| C F \|`  | 0, 2                         |
-| `6/8 \| C F \|`  | 0, 3/2 (two dotted quarters) |
-| `\| Em7 A7@4 \|` | 0, 3                         |
+| Bar                 | Chords start at (quarters)       |
+| ------------------- | -------------------------------- |
+| `\| C F \|`         | 0, 2                             |
+| `\| C F G \|`       | 0, 2, 3 (2 + 1 + 1 beats)        |
+| `3/4 \| C F \|`     | 0, 2                             |
+| `6/8 \| C F \|`     | 0, 3/2 (two dotted quarters)     |
+| `6/4 \| C F G A \|` | 0, 2, 4, 5 (2 + 2 + 1 + 1 beats) |
+| `\| Em7 A7@4 \|`    | 0, 3                             |
 
-In a bar where some chords have `@`, a chord without it starts on beat 1 if it's first, or on the next pulse after the chord before.
+In a bar where some chords have `@`, a chord without it starts on beat 1 if it's first, or on the next pulse after the chord before (the next beat if there are no more pulses).
 
 ### `Chart.fromForm`
 
