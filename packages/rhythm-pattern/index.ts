@@ -174,14 +174,18 @@ export function toDurations(pattern: number[]): number[] {
 }
 
 /**
- * Create a random rhythm pattern of the given length: each step is 1 when
- * `rnd()` is at least `probability`. Pass `rnd` to make it deterministic.
+ * Create a random rhythm pattern of the given length: each step is 1 with
+ * the given `probability`, as in `RhythmPattern.probability`, so a
+ * probability of 1 gives all beats and 0 gives all rests. Pass `rnd` to make
+ * it deterministic.
  * @param length length of the pattern
- * @param probability Threshold where random number is considered a beat (defaults to 0.5)
+ * @param probability The probability of each step to be a beat (defaults to 0.5)
  * @param rnd A random function (Math.random by default)
  * @returns an array of 0s and 1s representing the rhythm pattern
  * @example
- * RhythmPattern.random(4, 0.5, () => 0.7) // => [1, 1, 1, 1]
+ * RhythmPattern.random(4, 0.5, () => 0.3) // => [1, 1, 1, 1]
+ * RhythmPattern.random(4, 1) // => [1, 1, 1, 1]
+ * RhythmPattern.random(4, 0) // => [0, 0, 0, 0]
  */
 export function random(
   length: number,
@@ -190,7 +194,7 @@ export function random(
 ): RhythmPattern {
   const pattern: RhythmPattern = [];
   for (let i = 0; i < length; i++) {
-    pattern.push(rnd() >= probability ? 1 : 0);
+    pattern.push(rnd() < probability ? 1 : 0);
   }
   return pattern;
 }

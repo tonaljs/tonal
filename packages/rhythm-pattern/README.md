@@ -94,11 +94,11 @@ RhythmPattern.fromDurations([2, 3, 3, 2]); // => [1, 0, 1, 0, 0, 1, 0, 0, 1, 0]
 
 Create a random rhythm pattern with a specified length
 
-| Param       | Description                                                          |
-| ----------- | -------------------------------------------------------------------- |
-| length      | length of the pattern                                                |
-| probability | Threshold where random number is considered a beat (defaults to 0.5) |
-| rnd         | A random function (Math.random by default)                           |
+| Param       | Description                                                 |
+| ----------- | ----------------------------------------------------------- |
+| length      | length of the pattern                                       |
+| probability | The probability of each step to be a beat (defaults to 0.5) |
+| rnd         | A random function (Math.random by default)                  |
 
 ```js
 RhythmPattern.random(4); // => for example [1, 0, 0, 1]
