@@ -18,6 +18,10 @@ import { RomanNumeral, get as romanNumeral } from "@tonaljs/roman-numeral";
  * An applied chord, like "V7/V", is a chord on a degree of another degree's
  * major scale: "V7/V" is "D7" in C. Applied chords can nest ("V/V/V" is "A").
  *
+ * A bass after a slash is a degree of the chord root ("I/3" is "C/E" and
+ * "I/b7" is "C/Bb" in C), so it transposes with the chord; a bass note name
+ * is still accepted ("I/E" is "C/E"). "I6/9" stays a 6/9 chord.
+ *
  * @param tonic - the tonic of the key, like "C"
  * @param chords - roman numeral chords, like ["I", "ii7", "V7"]
  * @example
@@ -35,25 +39,52 @@ export function fromRomanNumerals(
     const rn = romanNumeral(chord);
     if (rn.empty) return "";
     const root = transpose(tonic, interval(rn));
-    const type = leadsheetType(rn);
+    const type = leadsheetType(rn, root);
     return root && type !== undefined ? root + type : "";
   });
 }
 
 // The chord type of a roman numeral in leadsheet notation, with an optional
-// bass note ("I/E" is "C/E"), or undefined when it isn't a known chord type.
-function leadsheetType(rn: RomanNumeral): string | undefined {
+// bass ("I/3" and "I/E" are both "C/E"), or undefined when it isn't a known
+// chord type. A written chord type is read first, so "I6/9" is a 6/9 chord,
+// not a 6 chord over its 9th.
+function leadsheetType(rn: RomanNumeral, root: string): string | undefined {
   const written = rn.chordType;
   if (isChordType(written)) return chordTypeOf(rn.major, written);
 
   const slash = written.lastIndexOf("/");
   if (slash === -1) return undefined;
   const type = written.slice(0, slash);
-  const bass = note(written.slice(slash + 1));
-  if (!isChordType(type) || bass.empty || bass.name !== bass.pc) {
-    return undefined;
+  if (!isChordType(type)) return undefined;
+  const bass = bassNote(root, written.slice(slash + 1));
+  return bass ? chordTypeOf(rn.major, type) + "/" + bass : undefined;
+}
+
+// The bass note of a slash chord: a degree of the chord root ("3", "b7"),
+// counted from the major scale of the root as in chord symbols, or a note
+// name ("E", "Eb") as written before degrees were supported.
+function bassNote(root: string, bass: string): string | undefined {
+  const degree = /^(b+|#+)?([1-7])$/.exec(bass);
+  if (degree) {
+    const acc = degree[1] ?? "";
+    const alt = acc.startsWith("b") ? -acc.length : acc.length;
+    const name = transpose(
+      root,
+      interval({ step: +degree[2] - 1, alt, dir: 1 }).name,
+    );
+    return name || undefined;
   }
-  return chordTypeOf(rn.major, type) + "/" + bass.pc;
+  const parsed = note(bass);
+  return !parsed.empty && parsed.name === parsed.pc ? parsed.pc : undefined;
+}
+
+// The degree of a bass note counted from the chord root, as in chord
+// symbols: the third of C is "3", its minor seventh "b7".
+function bassDegree(root: string, bass: string): string {
+  const ivl = interval(distance(root, bass));
+  if (ivl.empty) return bass;
+  const acc = ivl.alt < 0 ? "b".repeat(-ivl.alt) : "#".repeat(ivl.alt);
+  return acc + ivl.num;
 }
 
 // A listed chord type, or a listed type plus alterations, like "7(b9)".
@@ -124,14 +155,17 @@ const sameIntervals = (a: string[], b: string[]) =>
 /**
  * Convert a list of chord symbols to roman numerals relative to the given
  * tonic. The chord type is kept as written, and the numeral is always
- * uppercase ("IIm7", not "ii7"). A chord that can't be parsed is returned
- * unchanged.
+ * uppercase ("IIm7", not "ii7"). The bass of a slash chord is kept as a
+ * degree of the chord root, as in `fromRomanNumerals`: "C/E" is "I/3" and
+ * "C/Bb" is "I/b7" in C, so the numeral transposes to another key. A chord
+ * that can't be parsed is returned unchanged.
  *
  * @param tonic - the tonic of the key, like "C"
  * @param chords - chord symbols, like ["Dm7", "G7"]
  * @example
  * Progression.toRomanNumerals("C", ["CMaj7", "Dm7", "G7"]); // => ["IMaj7", "IIm7", "V7"]
  * Progression.toRomanNumerals("C", ["Am", "Bb7"]); // => ["VIm", "bVII7"]
+ * Progression.toRomanNumerals("C", ["C/E", "G7/B"]); // => ["I/3", "V7/3"]
  */
 export function toRomanNumerals(
   tonic: NoteLiteral,
@@ -139,10 +173,12 @@ export function toRomanNumerals(
 ): string[] {
   if (!Array.isArray(chords)) return [];
   return chords.map((chord) => {
-    const [note, chordType] = tokenize(chord);
+    const [note, chordType, bass] = tokenize(chord);
     const intervalName = distance(tonic, note);
     const roman = romanNumeral(interval(intervalName));
-    return roman.name + chordType;
+    return roman.name
+      ? roman.name + chordType + (bass ? "/" + bassDegree(note, bass) : "")
+      : chord;
   });
 }
 
