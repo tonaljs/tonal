@@ -293,6 +293,16 @@ Lowercase numerals are minor (`"ii7"` is the same as `"IIm7"`). Applied
 chords such as `"V7/V"` are supported. `RomanNumeral.get` parses one numeral
 into its parts.
 
+A bass after a slash is a degree of the chord, so it transposes with it.
+Without accidentals it's the note of the chord with that number; with them
+(or if the chord doesn't have it) it's counted from the major scale of the
+chord root. `toRomanNumerals` always writes the accidentals:
+
+```js
+Progression.fromRomanNumerals("C", ["I/3", "ii7/3", "V7/7", "I/b7"]); // => ["C/E", "Dm7/F", "G7/F", "C/Bb"]
+Progression.toRomanNumerals("C", ["C/E", "Dm7/F", "G7/F"]); // => ["I/3", "IIm7/b3", "V7/b7"]
+```
+
 Named progressions (ii–V–I, turnarounds, the backdoor cadence…) are a
 catalogue, `Progression.patterns()`, ordered by how common they are in jazz
 standards. `Progression.find(chords, "ii–V–I")` finds one in any key (by

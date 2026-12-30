@@ -1599,7 +1599,7 @@ Progression.fromPattern(pattern: string | string[], tonic: string, options?: Pat
   Progression.fromPattern("andalusian cadence", "A"); // => ["Am", "G", "F", "E"]
 
 Progression.fromRomanNumerals(tonic: NoteLiteral, chords: string[]): string[]
-  Convert a list of roman numeral chords to chord symbols in the given tonic. Returns one chord symbol per numeral, and "" for a numeral that is not valid or has an unknown chord type.
+  Convert a list of roman numeral chords to chord symbols in the given tonic. Returns one chord symbol per numeral, and "" for a numeral that is not valid or has an unknown chord type. A bass after a slash is a degree of the chord: "I/3" is "C/E" and "ii7/3" is "Dm7/F" in C.
   Progression.fromRomanNumerals("C", ["I", "IIm7", "V7"]); // => ["C", "Dm7", "G7"]
   Progression.fromRomanNumerals("C", ["I", "vi", "ii7", "V7"]); // => ["C", "Am", "Dm7", "G7"]
   Progression.fromRomanNumerals("C", ["I", "V7/ii", "ii", "V7"]); // => ["C", "A7", "Dm", "G7"]
@@ -1620,7 +1620,7 @@ Progression.patterns(): Pattern[]
   Progression.patterns().filter((p) => p.family === "turnaround").map((p) => p.name); // => ["iii–VI7–ii–V", "I–vi–ii–V", "I–VI7–ii–V", "I–I7–IV", "I–#io–ii", "I–I7–IV–iv", "I–#io–ii–#iio", "I–bIII7–ii–V", "I–bIII7–bVI–bII7", "i–bVI–iiø–V"]
 
 Progression.toRomanNumerals(tonic: NoteLiteral, chords: string[]): string[]
-  Convert a list of chord symbols to roman numerals relative to the given tonic. The chord type is kept as written, and the numeral is always uppercase ("IIm7", not "ii7"). The bass of a slash chord is kept as a degree of the chord root, as in `fromRomanNumerals`: "C/E" is "I/3" and "C/Bb" is "I/b7" in C, so the numeral transposes to another key. A chord that can't be parsed is returned unchanged.
+  Convert a list of chord symbols to roman numerals relative to the given tonic. The chord type is kept as written, and the numeral is always uppercase ("IIm7", not "ii7"). The bass of a slash chord is a degree of the major scale of the chord root: "C/E" is "I/3" and "Dm7/F" is "IIm7/b3" in C, so the numeral transposes to another key. A bass that clashes with the chord's own third, fifth, sixth or seventh, like "Dm7/F#", keeps its note name ("IIm7/F#"). A chord that can't be parsed is returned unchanged.
   Progression.toRomanNumerals("C", ["CMaj7", "Dm7", "G7"]); // => ["IMaj7", "IIm7", "V7"]
   Progression.toRomanNumerals("C", ["Am", "Bb7"]); // => ["VIm", "bVII7"]
   Progression.toRomanNumerals("C", ["C/E", "G7/B"]); // => ["I/3", "V7/3"]
