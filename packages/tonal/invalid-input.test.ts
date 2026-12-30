@@ -119,6 +119,7 @@ describe("invalid input", () => {
     expect(T.Note.sortedNames(null as never)).toEqual([]);
     expect(T.Pcset.filter(["C"])(null as never)).toEqual([]);
     expect(T.Progression.toRomanNumerals("C", null as never)).toEqual([]);
+    expect(T.Progression.toRomanNumerals("C", [null as never])).toEqual([""]);
     expect(T.Range.chromatic(null as never)).toEqual([]);
     expect(T.Scale.detect(null as never)).toEqual([]);
     expect(T.Scale.scaleNotes(5 as never)).toEqual([]);

@@ -60,7 +60,17 @@ Progression.fromRomanNumerals("C", ["V7(b9)", "IV(add9)", "ii(add9)"]);
 // => ["G7(b9)", "F(add9)", "Dm(add9)"]
 ```
 
-A bass after a slash is a degree of the chord root: `I/3` is `C/E` and `I/b7` is `C/Bb`, so it transposes with the chord (`I/3` is `G/B` in G). A bass note name is still accepted: `I/E` is `C/E`. `I6/9` stays a 6/9 chord. A numeral whose chord type isn't a known chord type gives an empty string:
+A bass after a slash is a degree of the chord, so it transposes with it (`I/3` is `C/E` in C and `G/B` in G):
+
+- Without accidentals, it's the note of the chord with that number: `ii7/3` is `Dm7/F` and `V7/7` is `G7/F`. If the chord doesn't have it, it's counted from the major scale of the chord root: `vi/7` is `Am/G#`.
+- With accidentals, it's always counted from the major scale of the chord root: `I/b7` is `C/Bb`, and `ii7/b3` is also `Dm7/F`.
+
+```js
+Progression.fromRomanNumerals("C", ["vi", "vi/7", "vi/b7", "vi/6"]);
+// => ["Am", "Am/G#", "Am/G", "Am/F#"]
+```
+
+The bass can also be a note name (`I/E` is `C/E`), which doesn't transpose. `I6/9` is a 6/9 chord. A numeral whose chord type isn't a known chord type gives an empty string:
 
 ```js
 Progression.fromRomanNumerals("C", ["I/3", "I/E", "V65", "It6"]);
@@ -71,7 +81,7 @@ Progression.fromRomanNumerals("C", ["I/3", "I/E", "V65", "It6"]);
 
 `toRomanNumerals(keyTonic: string, chordProgression: string[]) => string[]`
 
-The opposite of `fromRomanNumerals`. Given a tonic and a chord progression expressed in leadsheet chords, returns the progression using roman numeral analysis chords. The bass of a slash chord is kept as a degree of the chord root: `C/E` is `I/3` and `C/Bb` is `I/b7` in C.
+The opposite of `fromRomanNumerals`. Given a tonic and a chord progression expressed in leadsheet chords, returns the progression using roman numeral analysis chords. The bass of a slash chord is a degree of the major scale of the chord root: `C/E` is `I/3`, `C/Bb` is `I/b7` and `Dm7/F` is `IIm7/b3` in C. A bass that clashes with the chord's own third, fifth, sixth or seventh keeps its note name: `Dm7/F#` is `IIm7/F#`, because the `3` of `IIm7` is F.
 
 ```js
 Progression.toRomanNumerals("C", ["CMaj7", "Dm7", "G7"]);

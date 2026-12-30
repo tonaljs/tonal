@@ -222,6 +222,24 @@ describe("@tonaljs/progression", () => {
     expect(inC($("I6/9 ii6/9"))).toEqual($("C6/9 Dm6/9"));
   });
 
+  test("a bass degree without accidentals is the note of the chord", () => {
+    const inC = (chords: string[]) =>
+      Progression.fromRomanNumerals("C", chords);
+    expect(inC($("ii/3 ii7/3 IIm7/3 ii7/b3 ii7/7 V7/7 viio/5"))).toEqual(
+      $("Dm/F Dm7/F Dm7/F Dm7/F Dm7/C G7/F Bo/F"),
+    );
+    expect(inC($("viio7/7 I+/5 Im6/6 I7b5/5"))).toEqual(
+      $("Bo7/Ab C+/G# Cm6/A C7b5/Gb"),
+    );
+    expect(Progression.fromRomanNumerals("G", ["ii7/3"])).toEqual(["Am7/C"]);
+    // from the major scale of the root when the chord doesn't have it
+    expect(inC($("vi vi/7 vi/b7 vi/6 I/7 I7sus4/3"))).toEqual(
+      $("Am Am/G# Am/G Am/F# C/B C7sus4/E"),
+    );
+    // a 9th isn't a 2nd
+    expect(inC($("V7b9/2"))).toEqual($("G7b9/A"));
+  });
+
   test("chord types with an i or a v", () => {
     const inC = (chords: string[]) =>
       Progression.fromRomanNumerals("C", chords);
@@ -245,6 +263,21 @@ describe("@tonaljs/progression", () => {
     expect(Progression.fromRomanNumerals("G", roman.slice(0, 1))).toEqual([
       "G/B",
     ]);
+  });
+
+  test("a bass that clashes with a note of the chord keeps its name", () => {
+    const chords = $("Dm7/F# G7/F# Caug/G Dm7/F G7/F Am/G#");
+    const roman = Progression.toRomanNumerals("C", chords);
+    expect(roman).toEqual($("IIm7/F# V7/F# Iaug/G IIm7/b3 V7/b7 VIm/7"));
+    expect(Progression.fromRomanNumerals("C", roman)).toEqual(chords);
+  });
+
+  test("every bass reads back", () => {
+    const basses = $("C Db D D# Eb E F F# Gb G G# Ab A Bbb Bb B Cb");
+    const types = allChordTypes().flatMap((type) => type.aliases);
+    const chords = types.flatMap((t) => basses.map((b) => `C${t}/${b}`));
+    const roman = Progression.toRomanNumerals("Eb", chords);
+    expect(Progression.fromRomanNumerals("Eb", roman)).toEqual(chords);
   });
 
   test("toRomanNumerals and back", () => {
