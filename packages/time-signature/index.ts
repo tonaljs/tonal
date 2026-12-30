@@ -136,14 +136,14 @@ function build([up, down]: ParsedTimeSignature): TimeSignature {
 
   const name = Array.isArray(up) ? `${up.join("+")}/${down}` : `${up}/${down}`;
   const additive = Array.isArray(up) ? up : [];
-  const type =
-    lower === 4 || lower === 2
-      ? "simple"
-      : lower >= 8 && isPowerOfTwo(lower) && upper % 3 === 0
-        ? "compound"
-        : isPowerOfTwo(lower)
-          ? "irregular"
-          : "irrational";
+  const single = !Array.isArray(up);
+  const type = !isPowerOfTwo(lower)
+    ? "irrational"
+    : upper % 3 === 0 && (lower >= 8 || (single && upper > 3))
+      ? "compound"
+      : lower === 4 || lower === 2 || (single && upper <= 4)
+        ? "simple"
+        : "irregular";
 
   return {
     empty: false,

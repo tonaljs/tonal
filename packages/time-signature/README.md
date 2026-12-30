@@ -52,7 +52,7 @@ TimeSignature.get("3/4"); // =>
 // };
 ```
 
-`type` can be `simple`, `compound`, `regular`, `irregular` or `irrational`
+`type` can be `simple` (3/4, 4/8), `compound` (6/8, 6/4), `irregular` or `irrational`
 
 Common time (`C`) and cut time (`C|` or `¢`) symbols are accepted:
 

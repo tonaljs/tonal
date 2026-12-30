@@ -125,8 +125,8 @@ A [time signature](/packages/time-signature) in quarter notes: the length of a b
 
 - The **beat** is the lower note: what `"bar:beat"` counts, as MEI, DAWs and most music software count. A quarter in 4/4, a half note in 2/2, an eighth in 6/8 and in 7/8.
 - The **pulses** are the groups the meter is felt in, used to place chords in a bar:
-  - simple meters (the lower number is 2 or 4): one per lower note, so 4/4 has four quarters and 2/2 two half notes;
-  - compound meters (6/8, 9/8, 12/8, 3/8): a dotted note per three, so 6/8 has two dotted quarters;
+  - simple meters (3/4, 4/4, 2/2, 4/8): one per lower note, so 4/4 has four quarters and 2/2 two half notes;
+  - compound meters (6/8, 9/8, 12/8, 3/8, 6/4): a dotted note per three, so 6/8 has two dotted quarters;
   - additive meters: one per group, so 2+2+3/8 has a quarter, a quarter and a dotted quarter;
   - other meters (5/8, 7/8): one per lower note (groupings such as 2+2+3 for 7/8 aren't guessed: write the additive meter).
 

@@ -290,6 +290,10 @@ describe("@tonaljs/time", () => {
       });
       expect(Time.meter("12/8").pulses).toHaveLength(4);
       expect(Time.meter("3/8").pulses).toEqual([[3, 2]]);
+      expect(Time.meter("6/4").pulses).toEqual([
+        [3, 1],
+        [3, 1],
+      ]);
       // additive: one pulse per group
       expect(Time.meter("2+2+3/8").bar).toEqual([7, 2]);
       expect(Time.meter("2+2+3/8").beat).toEqual([1, 2]);
