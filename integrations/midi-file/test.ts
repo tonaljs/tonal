@@ -742,7 +742,7 @@ describe("@tonaljs/midi-file", () => {
     test("events with sustain are Events.sustain, channel by channel", () => {
       // absolute ticks, in two tracks: retriggers, a note played over itself,
       // releases at the pedal's edges, a pedal up and down at one tick, a
-      // pedal never released, the same note on another channel
+      // pedal never released, a grace note, the same note on another channel
       const at = (events: [number, number, number, number][]) =>
         events
           .sort((a, b) => a[0] - b[0])
@@ -757,6 +757,8 @@ describe("@tonaljs/midi-file", () => {
               [0, 0xb0, 64, 127],
               [0, 0x90, 60, 80],
               [48, 0x80, 60, 0],
+              [72, 0x90, 60, 80],
+              [72, 0x80, 60, 0],
               [96, 0x90, 60, 80],
               [96, 0x90, 62, 80],
               [144, 0x80, 62, 0],

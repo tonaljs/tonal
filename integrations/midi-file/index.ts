@@ -515,6 +515,7 @@ function sustained(file: MidiFile, list: MidiNote[]): number[] {
   // the starts of each note of each channel, sorted
   const starts = new Map<number, number[]>();
   for (const n of list) {
+    if (n.ticks === 0) continue;
     const key = n.channel * 128 + n.note;
     const s = starts.get(key) ?? [];
     starts.set(key, s);
@@ -522,6 +523,7 @@ function sustained(file: MidiFile, list: MidiNote[]): number[] {
   }
   for (const s of starts.values()) s.sort((a, b) => a - b);
   return list.map((n) => {
+    if (n.ticks === 0) return n.tick;
     const released = n.tick + n.ticks;
     const s = spans.get(n.channel);
     if (!s) return released;

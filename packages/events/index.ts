@@ -456,6 +456,7 @@ export function sustain<E extends Timed & { value?: unknown }>(
   // the starts of each value, sorted, to find where it's played again
   const startsOf = new Map<unknown, Fraction[]>();
   for (const e of sort(notes)) {
+    if (compare(e.duration, 0) === 0) continue;
     const starts = startsOf.get(e.value) ?? [];
     startsOf.set(e.value, starts);
     starts.push(fraction(e.start) as Fraction);
@@ -472,6 +473,7 @@ export function sustain<E extends Timed & { value?: unknown }>(
     return starts[lo];
   };
   return notes.map((e) => {
+    if (compare(e.duration, 0) === 0) return { ...e };
     const released = add(e.start, e.duration) as Fraction;
     const span = spanAt(released);
     if (!span) return { ...e };
