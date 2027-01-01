@@ -156,6 +156,12 @@ describe("@tonaljs/events", () => {
       ]);
     });
 
+    test("a grace note stays silent and leaves the held note sounding", () => {
+      const grace = { ...note(60, 2, 0), grace: true };
+      const held = Events.sustain([note(60, 0, 1), grace], [pedal(0, 4)]);
+      expect(held).toEqual([{ ...note(60, 0, 4), keyDuration: [1, 1] }, grace]);
+    });
+
     test("until the same value starts again", () => {
       const held = Events.sustain(
         [note(60, 0, 1), note(60, 2, 1), note(60, 2.5, 0.25)],
