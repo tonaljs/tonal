@@ -326,6 +326,14 @@ describe("named progressions", () => {
       { name: "", start: 2, length: 3, tonic: "C" },
     ]);
     expect(find(chords, ["IIm7|IIm7b5", "V7"])).toHaveLength(2);
+    // lowercase numerals are minor, as in fromRomanNumerals
+    expect(find($("Dm G C"), ["ii", "V", "I"])).toEqual([
+      { name: "", start: 0, length: 3, tonic: "C" },
+    ]);
+    expect(find($("Dm7 G7 C"), "ii7 V7 I")).toEqual([
+      { name: "", start: 0, length: 3, tonic: "C" },
+    ]);
+    expect(find($("D G C"), ["ii", "V", "I"])).toEqual([]);
   });
 
   test("a chord fits a numeral by its family", () => {
@@ -438,6 +446,19 @@ describe("named progressions", () => {
       "Bb7",
       "Cmaj7",
     ]);
+    // lowercase numerals are minor, as in fromRomanNumerals
+    expect(fromPattern(["ii", "V", "I"], "C")).toEqual(["Dm", "G", "C"]);
+    expect(fromPattern("ii7 V7 I", "C")).toEqual(["Dm7", "G7", "C"]);
+    expect(fromPattern(["vi", "viio", "iim7"], "C")).toEqual([
+      "Am",
+      "Bo",
+      "Dm7",
+    ]);
+    expect(
+      fromPattern("lower two-five", "C", {
+        patterns: [{ name: "lower two-five", numerals: ["ii7", "V7"] }],
+      }),
+    ).toEqual(["Dm7", "G7"]);
   });
 
   test("patterns() is a copy", () => {
