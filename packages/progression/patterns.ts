@@ -4,6 +4,7 @@ import { transpose } from "@tonaljs/pitch-distance";
 import { interval } from "@tonaljs/pitch-interval";
 import { note } from "@tonaljs/pitch-note";
 import { get as romanNumeral } from "@tonaljs/roman-numeral";
+import { chordTypeOf } from "./chord-type";
 
 /** What a named progression does. */
 export type PatternFamily =
@@ -377,8 +378,10 @@ function slotsOf(numerals: string[]): Slot[] | undefined {
     for (const text of String(numeral).split("|")) {
       const rn = romanNumeral(text.trim());
       if (rn.empty) return undefined;
-      const type = getChordType(rn.chordType);
-      if (type.empty && rn.chordType !== "") return undefined;
+      // a lowercase numeral is minor, as in fromRomanNumerals
+      const typeName = chordTypeOf(rn.major, rn.chordType);
+      const type = getChordType(typeName);
+      if (type.empty && typeName !== "") return undefined;
       const ivl = interval(rn);
       alternatives.push({
         chroma: ivl.chroma,
@@ -541,7 +544,8 @@ export function fromPattern(
   if (!found || !slotsOf(found.numerals) || note(tonic).empty) return [];
   return found.numerals.map((numeral) => {
     const rn = romanNumeral(String(numeral).split("|")[0].trim());
+    if (rn.empty) return "";
     const root = transpose(tonic, interval(rn));
-    return root ? root + rn.chordType : "";
+    return root ? root + chordTypeOf(rn.major, rn.chordType) : "";
   });
 }
